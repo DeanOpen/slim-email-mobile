@@ -10,6 +10,7 @@ import { initSounds } from "@core/lib/sound";
 import { useBackendEvents } from "@core/queries/events";
 import { useUi } from "@core/stores/ui";
 import { useDesktopInput } from "./input/desktop";
+import { keepTypingInView } from "./input/reveal";
 import { useBackButton } from "./input/useBackButton";
 import { widthAt, type Rect } from "./layout/layout";
 import { useFold } from "./layout/posture";
@@ -172,6 +173,7 @@ function useShared() {
     initSounds();
     return startCommands();
   }, []);
+  useEffect(keepTypingInView, []);
   const { data: accounts } = useAccounts();
   const archive = useUi((s) => s.archiveFolderPrompt);
   const panel = useUi((s) => s.panel);

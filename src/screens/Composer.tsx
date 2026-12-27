@@ -96,6 +96,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const ai = useAiStatus().data?.configured === true;
   const reply = state.mode === "reply" || state.mode === "reply_all";
   const editor = useRef<HTMLDivElement>(null);
+  /** The caret is in the text. With the keyboard up, a low window has no room for suggestions as well. */
+  const [writing, setWriting] = useState(false);
   /** Which signature, until another account is chosen: undefined follows the settings. */
   const [chosenSignature, setChosenSignature] = useState<string | null | undefined>(undefined);
   const signatures = fields.accountId != null ? signaturesForAccount(settings, fields.accountId) : [];
@@ -595,6 +597,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           data-placeholder={t("mobile:message")}
           className="editor flex-1 px-4 py-4 text-lg leading-relaxed"
           onInput={body.onInput}
+          onFocus={() => setWriting(true)}
+          onBlur={() => setWriting(false)}
           onPaste={(e) => {
             const files = fromFiles(e.clipboardData.files);
             if (files.length > 0) {
@@ -631,7 +635,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
                 if (prefill) newEvent({ ...prefill, accountId: fields.accountId, attendees: [...fields.to, ...fields.cc] });
               }}
             />
-          ) : quick && reply && body.empty && <QuickReplies list={quick.list} onPick={answerWith} />}
+          ) : quick && reply && body.empty && !(layout.short && writing) && <QuickReplies list={quick.list} onPick={answerWith} />}
       {tool === "format" && <FormatBar body={body} />}
       {(plan || remindAt) && (
         <div className="flex shrink-0 flex-wrap gap-2 border-t border-line-soft px-3 py-2">
