@@ -137,7 +137,9 @@ export function paneRects(
   const fixed = layout.posture === "book";
   const end = area.x + area.width;
   const three = layout.panes === 3 && open.composer !== "none" && open.thread;
-  const wanted = sizes[left] ?? (layout.size === "medium" ? 300 : Math.min(400, Math.round(area.width * 0.4)));
+  const wanted = sizes[left] ?? (layout.size === "medium" ? 300
+    // A very wide window gives the list some of the room, up to where its lines get long.
+    : Math.min(Math.round(area.width * 0.4), Math.max(400, Math.min(480, Math.round(area.width * 0.24)))));
   const listMax = Math.max(LIST_MIN, area.width - READER_MIN - (three ? COMPOSER_MIN : 0));
   const split = fixed ? hingeSplit(area, width, hinge) : cutAt(area, clamp(wanted, LIST_MIN, listMax));
   const between: Divider = { id: left, x: split.right.x, min: area.x + LIST_MIN, max: area.x + listMax, edge: area.x };
@@ -145,7 +147,7 @@ export function paneRects(
   if (open.composer !== "none") {
     if (three) {
       const composerMax = Math.max(COMPOSER_MIN, split.right.width - READER_MIN);
-      const composerW = clamp(sizes.composer ?? Math.min(480, Math.round(split.right.width * 0.48)), COMPOSER_MIN, composerMax);
+      const composerW = clamp(sizes.composer ?? Math.min(Math.round(split.right.width * 0.48), Math.max(480, Math.min(720, Math.round(split.right.width * 0.4)))), COMPOSER_MIN, composerMax);
       return {
         ...none,
         list: split.left,

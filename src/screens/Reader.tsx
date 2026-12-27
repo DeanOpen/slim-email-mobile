@@ -176,7 +176,7 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
           role="toolbar"
           aria-label={t("mobile:more")}
           className="flex shrink-0 items-center gap-1 border-t border-line-soft bg-bg1 px-2 py-1"
-          style={{ paddingBottom: "calc(var(--safe-bottom) + 4px)", paddingRight: "calc(var(--safe-right) + 8px)" }}
+          style={{ paddingBottom: "calc(var(--safe-bottom) + 4px)", paddingLeft: "max(8px, calc(50% - 24rem))", paddingRight: "max(calc(var(--safe-right) + 8px), calc(50% - 24rem))" }}
         >
           <ToolbarActions actions={toolbar.map((x) => all[x])} more={more} bare={layout.short} />
           <TextButton primary className="ml-auto px-5!" disabled={!detail} onClick={answers.reply.run}>

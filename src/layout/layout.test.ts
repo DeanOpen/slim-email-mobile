@@ -116,4 +116,18 @@ describe("dividers", () => {
     expect(rects(840, { thread: true, composer: "none" }, {}, "tabletop").dividers).toEqual([]);
     expect(rects(390, { thread: false, composer: "none" }).dividers).toEqual([]);
   });
+
+  it("share out a very wide window instead of leaving it empty", () => {
+    const usual = rects(1280, reply);
+    expect(usual.list!.width).toBe(400);
+    for (const w of [1920, 2560]) {
+      const r = rects(w, reply);
+      expect(r.list!.width).toBeGreaterThan(400);
+      expect(r.list!.width).toBeLessThanOrEqual(480);
+      expect(r.composer!.width).toBeGreaterThan(480);
+      expect(r.composer!.width).toBeLessThanOrEqual(720);
+      expect(r.reader!.width).toBeGreaterThanOrEqual(768);
+      expect(r.list!.width + r.reader!.width + r.composer!.width + r.nav.width).toBe(w);
+    }
+  });
 });

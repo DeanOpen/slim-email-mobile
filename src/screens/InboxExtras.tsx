@@ -6,6 +6,7 @@ import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import { addressName, relativeTime } from "@core/lib/format";
 import type { Bundle } from "@core/lib/listItems";
+import { bundleRowTargets } from "@core/keyboard/hoverTarget";
 import { queryClient } from "@core/queries/client";
 import { useAccounts, useUnreadCounts } from "@core/queries/hooks";
 import { openSettings } from "../state/mobile";
@@ -79,6 +80,7 @@ export function BundleRow({ bundle, look, self, expanded }: { bundle: Bundle; lo
         type="button"
         aria-expanded={expanded}
         data-bundle={bundle.key}
+        data-bundle-threads={bundleRowTargets(bundle)}
         onClick={() => (expanded === undefined ? useUi.getState().selectInboxTab(bundle) : useUi.getState().toggleBundle(bundle.key))}
         className={cx("flex w-full items-center text-left active:bg-bg2 over:bg-over", look.density === "compact" ? "py-1.5" : "py-3")}
       >

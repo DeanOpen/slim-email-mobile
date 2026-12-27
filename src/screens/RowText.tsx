@@ -1,6 +1,9 @@
 import { useMemo, type ReactNode } from "react";
 import { Paperclip, Star } from "lucide-react";
-import { useSettings } from "@core/queries/hooks";
+import type { AccountMarker } from "@core/ipc/types";
+import { accountColor, accountShortName } from "@core/lib/format";
+import { useAccounts, useSettings } from "@core/queries/hooks";
+import { useUi } from "@core/stores/ui";
 import { useShallow } from "zustand/react/shallow";
 import { useLook, type Look } from "../state/look";
 import { cx } from "../ui/basics";
@@ -16,14 +19,32 @@ export function useRowLook(): RowLook {
   return useMemo(() => ({ density, pictures, lines: shown }), [density, pictures, shown]);
 }
 
+/** Whose mail a row is, while several accounts share the list. */
+export interface AccountMark { name: string; color: string; as: AccountMarker }
+
+export function useAccountMarks(look: RowLook): Map<number, AccountMark> | null {
+  const { data: accounts } = useAccounts();
+  const { data: settings } = useSettings();
+  const all = useUi((s) => s.accountFilter == null);
+  const { pictures } = look;
+  return useMemo(() => {
+    if (!all || !accounts || accounts.length < 2 || settings?.showAccountBadges === false) return null;
+    const chosen = settings?.accountMarker ?? "label";
+    // A ring needs a picture to go around.
+    const as = chosen === "ring" && !pictures ? "stripe" : chosen;
+    return new Map(accounts.map((a) => [a.id, { as, name: accountShortName(a, settings?.accountShortNames), color: accountColor(a, settings?.accountColors) }]));
+  }, [all, accounts, settings?.showAccountBadges, settings?.accountMarker, settings?.accountShortNames, settings?.accountColors, pictures]);
+}
+
 /** The picture column: gutter for the unread dot, the picture, and the gap to the text. */
 export const pictureSize = (look: RowLook) => (!look.pictures ? 22 : look.density === "compact" ? 32 : 44);
 export const pictureColumn = (look: RowLook) => `${(pictureSize(look) + (look.density === "compact" || !look.pictures ? 32 : 34)) / 16}rem`;
 
 /** What a conversation says about itself in the list. The Layout page shows the same thing as a preview. */
-export function RowText({ look, name, count, unread, time, subject, snippet, files, starred, hover }: {
+export function RowText({ look, name, count, unread, time, subject, snippet, files, starred, account, hover }: {
   look: RowLook; name: string; count: number; unread: boolean; time: string; subject: string; snippet: string;
   files: boolean; starred: boolean;
+  account?: AccountMark;
   /** Leaves the end of the first line free for the buttons a mouse brings up. */
   hover?: boolean;
 }) {
@@ -42,6 +63,12 @@ export function RowText({ look, name, count, unread, time, subject, snippet, fil
       </span>
       <span className={cx("flex items-center gap-1.5 text-sm", unread ? "font-medium" : "text-soft")}>
         <span className="min-w-0 flex-1 truncate">{subject}</span>
+        {account?.as === "label" && (
+          <span className="flex max-w-28 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-normal" style={{ color: `color-mix(in oklab, ${account.color} 60%, var(--foreground))`, background: `color-mix(in oklab, ${account.color} 12%, transparent)` }}>
+            <span className="size-1.5 shrink-0 rounded-full" style={{ background: account.color }} aria-hidden />
+            <span className="truncate">{account.name}</span>
+          </span>
+        )}
         {look.lines === 0 && marks}
       </span>
       {look.lines > 0 && (

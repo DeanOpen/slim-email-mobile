@@ -524,6 +524,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       </header>
 
       <div className="scroll flex min-h-0 flex-1 flex-col" style={{ paddingRight: "var(--safe-right)" }}>
+        {/* Lines stay readable however wide the pane is. */}
+        <div className="mx-auto flex w-full max-w-3xl shrink-0 grow flex-col">
         {error && <p role="alert" className="mx-4 mb-1 rounded-2xl bg-danger/12 px-4 py-3 font-medium text-danger">{error}</p>}
         {accounts.length > 1 && (
           <div className="from-account flex shrink-0 items-center gap-2 border-b border-line-soft py-1 pl-4">
@@ -614,8 +616,10 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
             {showQuote && <p className="mt-3 border-l-2 border-line pl-3 text-sm whitespace-pre-wrap text-soft select-text">{htmlToText(quote)}</p>}
           </div>
         )}
+        </div>
       </div>
 
+      <div className="mx-auto w-full max-w-3xl shrink-0">
       {body.mention ? <Mentions mention={body.mention} />
         : tool === "write" && !writer.busy ? <WriteBar writer={writer} empty={body.empty} reply={reply} voiced={voiced} onClose={() => { setTool(null); body.focus(); }} />
           : writer.busy || writer.result || writer.offers.length > 0 ? (
@@ -635,12 +639,13 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           {remindAt && <Button variant="secondary" className="h-9! rounded-full! px-3! text-sm!" title={t("compose:followUp.clear")} onClick={() => setRemindAt(null)}><Bell size={16} strokeWidth={1.75} aria-hidden />{t("compose:followUp.set", { when: dayAndTime(remindAt) })}<X size={14} strokeWidth={1.75} aria-hidden /></Button>}
         </div>
       )}
+      </div>
       {!deck && (
         <div
           role="toolbar"
           aria-label={t("mobile:message")}
           className="flex shrink-0 items-center gap-2 border-t border-line-soft px-3 py-2"
-          style={{ paddingBottom: "calc(var(--safe-bottom) + 8px)", paddingRight: "calc(var(--safe-right) + 12px)" }}
+          style={{ paddingBottom: "calc(var(--safe-bottom) + 8px)", paddingLeft: "max(12px, calc(50% - 24rem))", paddingRight: "max(calc(var(--safe-right) + 12px), calc(50% - 24rem))" }}
           // Tapping a tool must not close the on-screen keyboard.
           onPointerDown={(e) => e.preventDefault()}
         >

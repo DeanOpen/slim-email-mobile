@@ -6,6 +6,7 @@ import { useAccounts, useSettings } from "@core/queries/hooks";
 import { call } from "@core/ipc/commands";
 import { setKeyOverrides } from "@core/keyboard/registry";
 import { checkNotice } from "@core/lib/notice";
+import { initSounds } from "@core/lib/sound";
 import { useBackendEvents } from "@core/queries/events";
 import { useUi } from "@core/stores/ui";
 import { useDesktopInput } from "./input/desktop";
@@ -168,6 +169,7 @@ function useShared() {
     // The backend holds its first sync back until there is something on screen.
     void call("ui_ready", {});
     void checkNotice();
+    initSounds();
     return startCommands();
   }, []);
   const { data: accounts } = useAccounts();
@@ -226,7 +228,11 @@ function Pane({
 /** Theme, accent and language from the shared settings. Returns the theme shown. */
 function useAppearance(): string {
   const { data: settings } = useSettings();
-  const chosen = useUi((s) => s.theme);
+  const everywhere = useUi((s) => s.theme);
+  const account = useUi((s) => s.accountFilter);
+  // An account can have a look of its own; "system" there means it follows the rest.
+  const own = account == null ? undefined : settings?.accountThemes?.[String(account)];
+  const chosen = own && own !== "system" ? own : everywhere;
   const [shown, setShown] = useState(() => document.documentElement.dataset.theme ?? "snow");
 
   useEffect(() => {

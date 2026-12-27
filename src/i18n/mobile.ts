@@ -3,7 +3,7 @@ import i18n from "@core/i18n";
 /** Words only this app needs. Everything else comes from the shared catalogs. */
 export const en = {
   nav: { mail: "Mail", search: "Search", calendar: "Calendar", settings: "Settings", outbox: "Outbox", assistant: "Assistant", subscriptions: "Subscriptions", onboarding: "Setup", label: "Main" },
-  notYet: { title: "{{name}} comes later", body: "This preview covers the inbox, reading and writing." },
+  broken: { title: "{{name}} didn't open", body: "Your mail is safe. Try again, or go back and come here once more." },
   compose: "Compose",
   back: "Back",
   close: "Close",

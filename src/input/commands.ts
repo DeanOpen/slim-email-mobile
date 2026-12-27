@@ -3,13 +3,15 @@ import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import type { Settings, View } from "@core/ipc/types";
 import { ALL_COMMANDS, fireComposerAction, threadSelectionText, type ComposerAction } from "@core/keyboard/commands";
+import { hoverTarget, installHoverTarget, markPointerStale } from "@core/keyboard/hoverTarget";
 import { dispatchKeyboardEvent, installIframeFocusGuard, registerCommands, type Command } from "@core/keyboard/registry";
 import { unsubscribeThread } from "@core/lib/unsubscribe";
 import { createRuleFromThread } from "@core/lib/ruleFromThread";
 import { syncNowAndRefresh } from "@core/lib/syncNow";
 import { queryClient } from "@core/queries/client";
 import { updateSettings } from "@core/queries/settings";
-import { useUi } from "@core/stores/ui";
+import { activeInboxTabKey } from "@core/lib/splitOrder";
+import { SPLIT_IMPORTANT, useUi } from "@core/stores/ui";
 import { screenLayout } from "../layout/useLayout";
 import { openLink, print } from "../native";
 import {
@@ -47,11 +49,18 @@ const uncovered = () => inMail() && !(ui().composer && screenLayout().panes === 
 const reading = () => uncovered() && ui().openThreadId != null;
 const listing = () => uncovered() && (ui().openThreadId == null || screenLayout().panes > 1);
 const writing = () => inMail() && ui().composer != null;
+const saved = () => queryClient.getQueryData<Settings>(["settings"]);
 const target = () => ui().openThreadId ?? ui().selectedThreadId;
 const targets = () => {
-  const { selection } = ui();
+  const { selection, openThreadId, visibleThreadIds } = ui();
+  if (selection.length > 0) return selection;
+  if (openThreadId != null) return [openThreadId];
+  // With the mouse resting on a row, that row is meant; on another tab's row, all of its mail.
+  const hovered = saved()?.hoverActions === false ? null : hoverTarget();
+  if (hovered?.bundle) return hovered.ids;
+  if (hovered && visibleThreadIds.includes(hovered.ids[0])) return hovered.ids;
   const one = target();
-  return selection.length > 0 ? selection : one != null ? [one] : [];
+  return one != null ? [one] : [];
 };
 const from = () => (ui().openThreadId != null ? "reader" : "list") as "reader" | "list";
 const filing = () => uncovered() && targets().length > 0;
@@ -79,6 +88,7 @@ const theme = (next: Settings["theme"]): Entry => ({
 function move(delta: 1 | -1) {
   const next = step(delta);
   if (next == null) return;
+  markPointerStale();
   if (ui().openThreadId != null || screenLayout().panes > 1) ui().openThread(next);
   else ui().set({ selectedThreadId: next });
 }
@@ -109,6 +119,10 @@ function back() {
   if (u.selection.length > 0) return u.clearSelection();
   if (u.composer) return u.closeComposer();
   if (u.openThreadId != null) return u.openThread(null);
+  // Folders, labels and other views are a detour; so is another tab, unless the settings say to stay.
+  if (u.view !== "inbox" || u.folderFilter != null) return u.setView("inbox");
+  const tab = activeInboxTabKey(u.splitId, u.labelFilter, u.folderFilter);
+  if (tab != null && tab !== "important" && saved()?.escToPrimaryTab !== false) u.selectInboxTab({ splitId: SPLIT_IMPORTANT });
 }
 
 const ENTRIES: Record<string, Entry> = {
@@ -127,8 +141,7 @@ const ENTRIES: Record<string, Entry> = {
     when: () => uncovered() && target() != null,
     run: () => {
       ui().toggleSelect(target()!);
-      const saved = queryClient.getQueryData<Settings>(["settings"]);
-      if (saved?.selectAdvance !== false && ui().openThreadId == null) move(1);
+      if (saved()?.selectAdvance !== false && ui().openThreadId == null) move(1);
     },
   },
   "select-all": {
@@ -267,9 +280,11 @@ export function onKey(e: KeyboardEvent) {
 export function startCommands() {
   registerCommands(ALL_COMMANDS.map(adopt).filter((c) => c != null));
   window.addEventListener("keydown", onKey);
+  const unhover = installHoverTarget();
   const unguard = installIframeFocusGuard();
   return () => {
     window.removeEventListener("keydown", onKey);
     unguard();
+    unhover();
   };
 }

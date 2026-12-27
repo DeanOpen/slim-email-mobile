@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useUi } from "@core/stores/ui";
 import { continueDraft, newMessage, openRow } from "../state/actions";
 import { useMobile, type Tab } from "../state/mobile";
-import { Empty } from "../ui/basics";
+import { Empty, TextButton } from "../ui/basics";
 
 /** What a plugged screen gets; each uses the ones it needs. */
 export interface ScreenProps {
@@ -32,7 +32,7 @@ const navigation: ScreenProps = {
 
 /**
  * Where the other screens plug in. A folder src/screens/<tab>/index.tsx that
- * exports <Tab>Screen shows up under that tab; until then the tab says so.
+ * exports <Tab>Screen shows up under that tab.
  */
 const found = import.meta.glob<Record<string, ComponentType<ScreenProps>>>("./*/index.tsx");
 
@@ -47,10 +47,16 @@ const screens = Object.fromEntries(
 export function Plugged({ tab }: { tab: Exclude<Tab, "mail"> }) {
   const { t } = useTranslation("mobile");
   const Screen = screens[tab];
-  const later = <Empty title={t("notYet.title", { name: t(`nav.${tab}`) })} body={t("notYet.body")} />;
-  if (!Screen) return later;
   return (
-    <Boundary key={tab} fallback={later}>
+    <Boundary
+      key={tab}
+      fallback={(retry) => (
+        <Empty title={t("broken.title", { name: t(`nav.${tab}`) })} body={t("broken.body")}>
+          <TextButton onClick={retry}>{t("retry")}</TextButton>
+          <TextButton onClick={toMail}>{t("back")}</TextButton>
+        </Empty>
+      )}
+    >
       <Suspense>
         <Screen {...navigation} />
       </Suspense>
@@ -59,12 +65,12 @@ export function Plugged({ tab }: { tab: Exclude<Tab, "mail"> }) {
 }
 
 /** One broken screen must not take the mail down with it. */
-class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+class Boundary extends Component<{ fallback: (retry: () => void) => ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? this.props.fallback(() => this.setState({ failed: false })) : this.props.children;
   }
 }

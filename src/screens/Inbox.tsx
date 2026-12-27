@@ -20,6 +20,7 @@ import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { Skeleton } from "@kit/skeleton/skeleton";
 import { StretchRefresh } from "../kit/stretch-refresh/stretch-refresh";
 import { SwipeActions, SwipeActionsRow, type SwipeAction as RowAction } from "../kit/swipe-actions/swipe-actions";
+import { useDragSelect } from "../input/dragSelect";
 import type { Layout } from "../layout/layout";
 import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction } from "../state/actions";
 import { composeFloats, useLook } from "../state/look";
@@ -28,7 +29,7 @@ import { useInboxTabs } from "../state/tabs";
 import { Alerts, AsideRow, BundleMore, BundleRow } from "./InboxExtras";
 import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
-import { pictureColumn, pictureSize, RowText, useRowLook, type RowLook } from "./RowText";
+import { pictureColumn, pictureSize, RowText, useAccountMarks, useRowLook, type AccountMark, type RowLook } from "./RowText";
 
 export function Inbox({ layout }: { layout: Layout }) {
   const { t } = useTranslation();
@@ -91,6 +92,8 @@ export function Inbox({ layout }: { layout: Layout }) {
     known.current = { list, last: threads.at(-1)?.id ?? -1 };
   }, [list, threads]);
   const look = useRowLook();
+  const marks = useAccountMarks(look);
+  useDragSelect(scroller);
   const floating = useLook((s) => composeFloats(s, layout)) && !selecting;
   return (
     <>
@@ -124,6 +127,7 @@ export function Inbox({ layout }: { layout: Layout }) {
                     self={self}
                     swipe={swipe}
                     look={look}
+                    account={marks?.get(thread.accountId)}
                     grow={threads.indexOf(thread) < before}
                     selecting={selecting}
                     selected={selection.includes(thread.id)}
@@ -320,6 +324,7 @@ interface RowProps {
   self: Set<string>;
   swipe: { left: SwipeAction; right: SwipeAction };
   look: RowLook;
+  account?: AccountMark;
   /** Opens its height on arrival. */
   grow: boolean;
   selecting: boolean;
@@ -342,7 +347,7 @@ function rowActions(action: SwipeAction, id: number): RowAction[] {
   }];
 }
 
-const Row = memo(function Row({ thread, self, swipe, look, grow, selecting, selected, current, cursor }: RowProps) {
+const Row = memo(function Row({ thread, self, swipe, look, account, grow, selecting, selected, current, cursor }: RowProps) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const unread = thread.unreadCount > 0;
@@ -355,13 +360,14 @@ const Row = memo(function Row({ thread, self, swipe, look, grow, selecting, sele
   const menu = (x: number, y: number) => useMobile.getState().openSheet({ kind: "thread", ids: [id], at: { x, y } }, "list");
   const spoken = [
     unread && t("mobile:unreadMark"), name, displaySubject(thread.subject) || t("thread:noSubject"),
-    relativeTime(thread.lastMessageAt), thread.isStarred && t("mobile:starredMark"), thread.hasAttachments && t("mobile:filesMark"),
+    relativeTime(thread.lastMessageAt), thread.isStarred && t("mobile:starredMark"), thread.hasAttachments && t("mobile:filesMark"), account?.name,
   ].filter(Boolean).join(", ");
 
   return (
     <SwipeActionsRow leading={rowActions(swipe.right, id)} trailing={rowActions(swipe.left, id)} disabled={selecting} grow={grow} onLongPress={toggle}>
       <div
         data-thread={id}
+        data-thread-row={id}
         className={cx("group relative flex items-stretch", selected || current ? "bg-chosen" : "over:bg-over", cursor && "keys:shadow-[inset_3px_0_0_var(--accent)]")}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -369,6 +375,7 @@ const Row = memo(function Row({ thread, self, swipe, look, grow, selecting, sele
         }}
         onPointerEnter={(e) => e.pointerType === "mouse" && void prefetchThread(id)}
       >
+        {account?.as === "stripe" && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.75 rounded-full" style={{ background: account.color }} />}
         {/* The dot has a gutter of its own, clear of the avatar. */}
         {unread && <span aria-hidden className="absolute top-1/2 left-1.5 -mt-1 size-2 rounded-full bg-accent" />}
         <button
@@ -392,7 +399,9 @@ const Row = memo(function Row({ thread, self, swipe, look, grow, selecting, sele
               ) : selecting || !look.pictures ? (
                 <span className="rounded-full border-2 border-line-strong" style={{ width: size, height: size }} />
               ) : (
-                <Avatar person={who} size={size} />
+                <span className="grid rounded-full" style={account?.as === "ring" ? { boxShadow: `0 0 0 2px var(--surface), 0 0 0 4px ${account.color}` } : undefined} title={account?.as === "ring" ? account.name : undefined}>
+                  <Avatar person={who} size={size} />
+                </span>
               )}
             </motion.span>
           </AnimatePresence>
@@ -419,12 +428,13 @@ const Row = memo(function Row({ thread, self, swipe, look, grow, selecting, sele
             snippet={thread.snippet}
             files={thread.hasAttachments}
             starred={thread.isStarred}
+            account={account}
             hover={!selecting}
           />
         </button>
         {/* With a mouse there is no swipe: the same actions appear on hover. */}
         {!selecting && (
-          <div className={cx("absolute right-3 hidden mouse:group-hover:flex", look.density === "compact" ? "top-1" : "top-2.5")}>
+          <div data-row-actions className={cx("absolute right-3 hidden mouse:group-hover:flex", look.density === "compact" ? "top-1" : "top-2.5")}>
             {[actions.archive, actions.snooze, actions.trash].map((a) => (
               <button key={a.id} type="button" tabIndex={-1} aria-label={a.label} title={a.label} onClick={a.run} className="grid size-7 place-items-center rounded-lg text-soft over:bg-bg3 over:text-ink">
                 <a.icon size={18} strokeWidth={1.75} aria-hidden />

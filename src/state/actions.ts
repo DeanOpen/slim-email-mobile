@@ -8,6 +8,7 @@ import { errorMessage } from "@core/ipc/errors";
 import type { Account, ActionKind, MessageDetail, Settings, ThreadDetail } from "@core/ipc/types";
 import { deleteThreadDrafts, performPermanentDelete, performThreadAction, findCachedSummary, undoLastAction } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
+import { markPointerStale } from "@core/keyboard/hoverTarget";
 import { ASIDE_AT, isSetAside } from "@core/lib/aside";
 import { startOfDayMs } from "@core/lib/calendarGrid";
 import { prepareComposeSource } from "@core/lib/composeSource";
@@ -70,6 +71,11 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number;
   const mine = ++sequence;
   const open = ui.openThreadId;
   const leaving = LEAVES.includes(kind) && open != null && ids.includes(open);
+  if (LEAVES.includes(kind)) {
+    // The rows below move up under a still mouse; nobody pointed at those.
+    markPointerStale();
+    if (open == null) follow(ids);
+  }
   if (leaving) leave(ids);
   if (LEAVES.includes(kind) || kind === "mark_read" || kind === "mark_unread") ui.clearSelection();
   // Marking the open email unread only makes sense once it is closed.
@@ -100,6 +106,14 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number;
   void done.then((accepted) => {
     if (!accepted) useUi.getState().dismissToast(toast);
   });
+}
+
+/** The cursor of a keyboard goes to the row that takes the place of these. */
+function follow(ids: number[]) {
+  const ui = useUi.getState();
+  const at = ui.selectedThreadId;
+  if (at == null || !ids.includes(at)) return;
+  ui.set({ selectedThreadId: neighbour(at, ids) });
 }
 
 /** Close the open conversation if it is one of these, and go where the settings say. */
