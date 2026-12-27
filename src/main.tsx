@@ -8,6 +8,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/inter";
 import "./styles/app.css";
 import App from "./App";
+import { DemoBar } from "./demo/DemoBar";
 
 // Shared code takes the look off again where storage is blocked.
 document.documentElement.dataset.ui = "beta";
@@ -16,6 +17,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <App />
+      <DemoBar />
     </QueryClientProvider>
   </React.StrictMode>,
 );

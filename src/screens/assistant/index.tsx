@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowUp, Ellipsis, History, PenLine, Pencil, Plus, Square, Trash2, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowUp, Ellipsis, Flag, History, PenLine, Pencil, Plus, Square, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@kit/button/button";
 import i18n from "@core/i18n";
 import { CopyButton } from "@kit/copy-button/copy-button";
@@ -18,6 +18,7 @@ import { performThreadAction } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
 import { assistantChatsKey, isBusy, useAssistant } from "@core/stores/assistant";
 import { useUi } from "@core/stores/ui";
+import { SUPPORT_EMAIL } from "../../links";
 import { InDeck } from "../../ui/deck";
 import type { ScreenProps } from "../Plugged";
 import { IconButton } from "../../ui/basics";
@@ -210,11 +211,21 @@ function Turn({
           ))}
           {turn.steps.map((s) => <PutBack key={s.id} step={s} />)}
           {turn.answer && <CopyButton value={turn.answer} variant="plain" label={t("common:assistant.copy")} />}
+          {turn.answer && SUPPORT_EMAIL && <IconButton icon={Flag} label={t("mobile:assistant.report")} onClick={() => report(turn)} />}
           {onRetry && turn.status !== "done" && <Button variant="ghost" onClick={onRetry}>{t("common:assistant.retry")}</Button>}
         </div>
       )}
     </article>
   );
+}
+
+/** Opens an email with the answer in it. The person reads it, changes it and sends it, or doesn't. */
+function report(turn: AssistantTurn) {
+  const t = i18n.getFixedT(null, "mobile");
+  useUi.getState().openComposer({
+    mode: "new",
+    initial: { to: [{ name: null, email: SUPPORT_EMAIL }], cc: [], subject: t("assistant.reportSubject"), body: t("assistant.reportBody", { question: turn.question, answer: turn.answer }) },
+  });
 }
 
 /** Undo for mail an approved step archived, deleted, snoozed or marked spam. */

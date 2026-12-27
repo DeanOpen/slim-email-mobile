@@ -1,83 +1,75 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, BellRing, CircleCheck, Laptop, Server, ShieldCheck, Smartphone, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BellRing, CircleCheck } from "lucide-react";
 import { Button } from "@kit/button/button";
 import { useAccounts } from "@core/queries/hooks";
+import { updateSettings } from "@core/queries/settings";
+import { startDemo } from "../../demo/mode";
 import { useBackButton } from "../../input/useBackButton";
-import { RadioCards } from "../../kit/radio-cards/radio-cards";
 import type { Rect } from "../../layout/layout";
 import { useFold } from "../../layout/posture";
 import { useLayout } from "../../layout/useLayout";
+import { LINKS } from "../../links";
+import { openLink } from "../../native";
+import { askToNotify, mayNotify } from "../../native/permission";
 import { IconButton, Logo } from "../../ui/basics";
 import { css as shared, RegionContext } from "../settings/parts";
 import { AddAccount } from "./AddAccount";
 import { ConnectServer } from "./ConnectServer";
-import { useConnection } from "./connection";
+import { SERVER_READY, useConnection } from "./connection";
 import css from "./onboarding.module.css";
 
-type Mode = "direct" | "server";
-type Step = "mode" | "server" | "account" | "done";
-
-const FACT_ICONS: Record<Mode, LucideIcon[]> = { direct: [BellRing, Smartphone], server: [Laptop, ShieldCheck, TriangleAlert] };
+type Step = "welcome" | "server" | "account" | "notify" | "done";
 
 /** First run. Fills the whole window: there is nothing to navigate to yet. */
 export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBack?: () => void }) {
   const { t } = useTranslation("mobile");
   const connection = useConnection();
   const { data: accounts } = useAccounts();
-  const [step, setStep] = useState<Step>("mode");
-  const [mode, setMode] = useState<Mode | null>(connection.mode);
-  const steps: Step[] = mode === "server" ? ["mode", "server", "account"] : ["mode", "account"];
-  const at = steps.indexOf(step);
-  const back = () => setStep(step === "done" ? "account" : steps[Math.max(0, at - 1)]);
-  useBackButton(step === "mode" ? 0 : 1, back);
+  // Whoever had an account already was asked about notifications before.
+  const [first] = useState(!accounts?.length);
+  const [step, setStep] = useState<Step>("welcome");
+  const [asking, setAsking] = useState(false);
+  const before: Record<Step, Step> = { welcome: "welcome", server: "welcome", account: connection.mode === "server" ? "server" : "welcome", notify: "account", done: "account" };
+  useBackButton(step === "welcome" ? 0 : 1, () => setStep(before[step]));
 
-  const next = () => {
-    if (mode === "server") return setStep("server");
+  const direct = () => {
     connection.set({ mode: "direct", server: null });
     setStep("account");
   };
-  const intro = (title: string, body?: string, first?: boolean) => (
+  const allow = async () => {
+    setAsking(true);
+    if (await askToNotify()) await updateSettings({ notificationsEnabled: true });
+    setAsking(false);
+    setStep("done");
+  };
+  const intro = (title: string, body?: string) => (
     <div className={css.intro}>
-      {first && <p className={css.brand}><Logo size={40} />Slim Email</p>}
       <h1>{title}</h1>
       {body && <p>{body}</p>}
     </div>
   );
-  const facts = mode && (
-    <section className={css.facts} aria-live="polite">
-      <h2>{t("onboarding.mode.about")}</h2>
-      <ul>
-        {FACT_ICONS[mode].map((Icon, i) => (
-          <li key={i}>
-            <Icon size={20} strokeWidth={1.75} aria-hidden />
-            <span>{t(`onboarding.mode.${mode}Facts.f${i + 1}`)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  const legal = (["privacy", "terms"] as const).filter((k) => LINKS[k]);
 
   const view: Record<Step, { lead: ReactNode; body: ReactNode; foot?: ReactNode }> = {
-    mode: {
-      lead: intro(t("onboarding.mode.title"), t("onboarding.mode.body"), true),
-      body: (
-        <>
-          <RadioCards
-            className={css.cards}
-            layout="list"
-            aria-label={t("onboarding.mode.title")}
-            value={mode}
-            onValueChange={(v) => setMode(v as Mode)}
-            options={[
-              { value: "direct", label: t("onboarding.mode.direct"), description: t("onboarding.mode.directText"), icon: <Smartphone strokeWidth={1.75} /> },
-              { value: "server", label: t("onboarding.mode.server"), description: t("onboarding.mode.serverText"), icon: <Server strokeWidth={1.75} /> },
-            ]}
-          />
-          {facts}
-        </>
+    welcome: {
+      lead: (
+        <div className={`${css.intro} ${css.hello}`}>
+          <Logo size={72} />
+          <h1>Slim Email</h1>
+          <p>{t("onboarding.welcome.text")}</p>
+        </div>
       ),
-      foot: <Button size="lg" disabled={!mode} onClick={next}>{t("onboarding.continue")}</Button>,
+      body: (
+        <div className={css.tight}>
+          <Button size="lg" onClick={direct}>{t("onboarding.welcome.add")}</Button>
+          {SERVER_READY && <Button size="lg" variant="secondary" onClick={() => setStep("server")}>{t("onboarding.welcome.server")}</Button>}
+          <Button size="lg" variant="secondary" onClick={startDemo}>{t("onboarding.welcome.demo")}</Button>
+          <p className={css.legal}>
+            {legal.map((k) => <Button key={k} size="sm" variant="ghost" onClick={() => openLink(LINKS[k])}>{t(`about.${k}`)}</Button>)}
+          </p>
+        </div>
+      ),
     },
     server: {
       lead: intro(t("onboarding.server.title"), t("onboarding.server.body")),
@@ -85,7 +77,17 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
     },
     account: {
       lead: intro(t("onboarding.account.title")),
-      body: <AddAccount onAdded={() => setStep("done")} />,
+      body: <AddAccount onAdded={() => void mayNotify().then((granted) => setStep(first && !granted ? "notify" : "done"))} />,
+    },
+    notify: {
+      lead: intro(t("onboarding.notify.title"), t("onboarding.notify.body")),
+      body: <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t("settings.notifications.direct")}</span></p>,
+      foot: (
+        <div className={css.tight}>
+          <Button size="lg" loading={asking} onClick={() => void allow()}>{t("onboarding.notify.allow")}</Button>
+          <Button variant="ghost" onClick={() => setStep("done")}>{t("onboarding.notify.skip")}</Button>
+        </div>
+      ),
     },
     done: {
       lead: intro(t("onboarding.done.title"), t("onboarding.done.body")),
@@ -113,17 +115,14 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
     },
   };
   const { lead, body, foot } = view[step];
-  const top = (
-    <div className={css.top}>
-      {(step !== "mode" || onBack) && <IconButton icon={ArrowLeft} label={t("back")} onClick={step === "mode" ? onBack : back} />}
-      {step !== "done" && <span>{t("onboarding.step", { n: at + 1, total: steps.length })}</span>}
-    </div>
-  );
-  return <Stage key={step} top={top} lead={lead} foot={foot}>{body}</Stage>;
+  // On the first screen there is only a way back for someone who already has mail to go back to.
+  const back = step === "welcome" ? (accounts?.length ? onBack : undefined) : () => history.back();
+  const top = <div className={css.top}>{back && <IconButton icon={ArrowLeft} label={t("back")} onClick={back} />}</div>;
+  return <Stage key={step} top={top} lead={lead} foot={foot} fill={step === "welcome"}>{body}</Stage>;
 }
 
 /** The heading and the controls: one column, or one on each side of a fold. */
-function Stage({ top, lead, children, foot }: { top: ReactNode; lead: ReactNode; children: ReactNode; foot?: ReactNode }) {
+function Stage({ top, lead, children, foot, fill }: { top: ReactNode; lead: ReactNode; children: ReactNode; foot?: ReactNode; /** One column takes the whole height: heading in the middle, buttons at the bottom. */ fill?: boolean }) {
   const { layout, win } = useLayout({ thread: false, composer: "none" });
   const { hinge } = useFold();
   const whole: Rect = { x: 0, y: 0, width: win.width, height: win.height };
@@ -138,7 +137,7 @@ function Stage({ top, lead, children, foot }: { top: ReactNode; lead: ReactNode;
         <RegionContext.Provider value={whole}>
           <div className={css.page}>
             {top}
-            <div className={css.scroll}><div className={css.pad}>{lead}{children}</div></div>
+            <div className={css.scroll}><div className={css.pad} data-fill={fill || undefined}>{lead}{children}</div></div>
             {footer}
           </div>
         </RegionContext.Provider>

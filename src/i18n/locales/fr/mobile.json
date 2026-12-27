@@ -196,7 +196,10 @@
     "noteLabel": "Que faut-il changer ?",
     "noteHint": "Facultatif. L’assistant recommence en tenant compte de cette note.",
     "waiting": "Rien ne se passe sans votre accord",
-    "restored": "Rétabli"
+    "restored": "Rétabli",
+    "report": "Signaler cette réponse",
+    "reportSubject": "Réponse de l’IA à vérifier",
+    "reportBody": "Quel est le problème avec cette réponse ?\n\n\nQuestion : {{question}}\n\nRéponse : {{answer}}"
   },
   "outboxScreen": {
     "title": "Boîte d’envoi",
@@ -270,7 +273,8 @@
       "apps": "Vos apps de connexion",
       "tab": "Modifier l’onglet",
       "newTab": "Nouvel onglet",
-      "rule": "Règle"
+      "rule": "Règle",
+      "about": "À propos"
     },
     "detail": {
       "direct": "Direct",
@@ -402,7 +406,7 @@
     "notifications": {
       "new": "Nouveaux e-mails",
       "enabled": "M’avertir",
-      "enabledHint": "Quand un e-mail arrive alors que l’app est fermée.",
+      "enabledHint": "À l’arrivée d’un nouvel e-mail.",
       "sounds": "Sons et extras",
       "codesHint": "Les codes à usage unique vont directement dans le presse-papiers.",
       "meetings": "Rappels de réunion",
@@ -411,7 +415,7 @@
       "allowed": "Autorisé",
       "ask": "Autoriser",
       "blocked": "Bloqué dans les réglages du système",
-      "direct": "Le mode direct n’a pas de notifications push. Les nouveaux e-mails et les rappels s’affichent à la prochaine ouverture de l’app.",
+      "direct": "Les nouveaux e-mails et les rappels s’affichent quand l’app fonctionne. Le système peut la suspendre en arrière-plan.",
       "server": "Votre serveur chiffre chaque notification pour cet appareil. Le relais qui la transmet ne peut pas la lire."
     },
     "signatures": {
@@ -736,25 +740,11 @@
     "startTitle": "Retrouvez n’importe quel e-mail"
   },
   "onboarding": {
-    "step": "Étape {{n}} sur {{total}}",
-    "continue": "Continuer",
-    "mode": {
-      "title": "Comment vos e-mails doivent-ils arriver sur cet appareil ?",
-      "body": "Vous pourrez changer plus tard dans Réglages.",
-      "direct": "Direct",
-      "directText": "Cet appareil communique lui-même avec votre fournisseur. Les e-mails programmés ne partent qu’à la prochaine ouverture de l’app.",
-      "server": "Votre propre serveur",
-      "serverText": "Un serveur que vous gérez garde une copie de vos e-mails et envoie à l’heure, même quand cet appareil est éteint.",
-      "directFacts": {
-        "f1": "Les nouveaux e-mails et rappels s’affichent à l’ouverture de l’app.",
-        "f2": "Les réglages et brouillons restent sur cet appareil."
-      },
-      "serverFacts": {
-        "f1": "E-mails, brouillons et réglages identiques sur chaque appareil.",
-        "f2": "La connexion et le disque du serveur sont chiffrés.",
-        "f3": "Toute personne contrôlant cette machine pourrait quand même lire vos e-mails."
-      },
-      "about": "À quoi s’attendre"
+    "welcome": {
+      "text": "E-mail et calendrier dans une app rapide. Vos e-mails ne passent jamais par nous.",
+      "add": "Ajouter votre compte e-mail",
+      "server": "Utiliser votre propre serveur",
+      "demo": "Essayer la démo"
     },
     "server": {
       "title": "Se connecter à votre serveur",
@@ -825,7 +815,9 @@
       "change": "Choisir un autre fournisseur",
       "missing": "Saisissez votre e-mail et votre mot de passe.",
       "missingHost": "Renseignez les deux serveurs de messagerie.",
-      "failed": "Connexion impossible. {{detail}}"
+      "failed": "Connexion impossible. {{detail}}",
+      "emayler": "Emayler",
+      "notReady": "Cette connexion n’est pas encore configurée dans cette version. Choisissez un autre fournisseur, ou Autre compte."
     },
     "done": {
       "title": "Tout est prêt",
@@ -834,6 +826,12 @@
       "server": "Via {{name}}",
       "another": "Ajouter un autre compte",
       "open": "Ouvrir la boîte de réception"
+    },
+    "notify": {
+      "title": "Soyez averti des nouveaux e-mails",
+      "body": "Slim Email peut vous avertir d’un nouvel e-mail et avant une réunion. Vous choisissez lesquels dans Réglages.",
+      "allow": "Autoriser les notifications",
+      "skip": "Pas maintenant"
     }
   },
   "languages": {
@@ -842,5 +840,47 @@
     "all": "Toutes les langues",
     "none": "Aucune langue de ce nom",
     "settings": "Réglages de traduction"
+  },
+  "demo": {
+    "name": "Démo",
+    "about": "E-mails d’exemple, rien n’est envoyé",
+    "exit": "Quitter la démo",
+    "exitHint": "L’efface et ouvre l’app sans e-mails d’exemple.",
+    "noAccounts": "Ceci est la démo. Quittez-la pour ajouter votre compte.",
+    "translate": "La démo peut traduire le message en français de Chloé.",
+    "link": "Les liens des e-mails d’exemple ne mènent nulle part.",
+    "file": "La démo n’enregistre pas de fichiers."
+  },
+  "about": {
+    "legal": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation",
+    "support": "Écrire à l’assistance",
+    "licences": "Licences open source",
+    "own": "Slim Email est un logiciel libre sous GNU Affero General Public License, version 3. Il est construit avec :"
+  },
+  "erase": {
+    "title": "Tout effacer",
+    "about": "Retire de cet appareil tous les comptes avec leurs e-mails, fichiers et connexions, les brouillons non envoyés, les clés d’IA et ce que vous avez écrit dans Réglages. Vos e-mails restent chez votre fournisseur.",
+    "action": "Tout effacer sur cet appareil",
+    "confirm": "Touchez encore pour effacer",
+    "busy": "Effacement"
+  },
+  "aiConsent": {
+    "title": "Laisser {{name}} lire ce texte ?",
+    "what": "Le texte de vos e-mails et brouillons est envoyé à {{name}} quand vous utilisez l’IA dessus ou interrogez l’assistant sur vos e-mails.",
+    "why": "Il sert à rédiger résumés, réponses et traductions. Si vous activez le tri ou les règles par IA, les nouveaux e-mails y sont aussi envoyés.",
+    "how": "{{name}} le traite selon ses propres conditions. Vous pouvez retirer cet accord dans Réglages, IA.",
+    "address": "Adresse : {{host}}",
+    "agree": "Accepter",
+    "notNow": "Pas maintenant",
+    "needed": "L’IA reste désactivée tant que vous n’acceptez pas de partager du texte avec le fournisseur.",
+    "section": "Qui peut lire vos e-mails",
+    "note": "Retirer l’accord supprime aussi les clés d’IA de cet appareil.",
+    "since": "Accepté le {{date}}",
+    "withdraw": "Retirer",
+    "withdrawn": "{{name}} ne reçoit plus vos e-mails",
+    "waiting": "Pas encore accepté, donc rien n’est envoyé",
+    "review": "Examiner"
   }
 }

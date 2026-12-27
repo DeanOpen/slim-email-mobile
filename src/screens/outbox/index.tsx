@@ -33,7 +33,7 @@ export function OutboxScreen({ onOpenThread, onCompose, onBack }: ScreenProps) {
   const { items, isLoading, isError, refetch } = useOutbox();
 
   useEffect(() => {
-    if (import.meta.env.DEV && MOCK_MODE) void import("./demo").then((d) => d.fillDemoOutbox());
+    if (MOCK_MODE) void import("./demo").then((d) => d.fillDemoOutbox());
   }, []);
 
   return (

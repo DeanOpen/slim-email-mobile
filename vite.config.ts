@@ -2,10 +2,11 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { redirects } from "./build/redirects.ts";
 import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [redirects(), react(), tailwindcss()],
   resolve: {
     alias: {
       "@core": fileURLToPath(new URL("./vendor/comail/src", import.meta.url)),

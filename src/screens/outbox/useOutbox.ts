@@ -41,7 +41,7 @@ export function useOutbox() {
   });
 
   const items = useMemo(() => {
-    const demo = import.meta.env.DEV && MOCK_MODE ? demoState : null;
+    const demo = MOCK_MODE ? demoState : null;
     return details.loaded
       .flatMap((d) => d.messages.filter((m) => m.isDraft && m.sendState).map((m) => ({ ...m, ...demo?.get(m.id) })))
       .map((message): Waiting => ({ message, threadId: message.threadId, group: groupOf(message) }))
@@ -118,7 +118,7 @@ export async function sendNow(m: MessageDetail) {
   try {
     const { dispatchAt } = await call("queue_send", { args: { draftId: m.id } });
     demoState.delete(m.id);
-    if (import.meta.env.DEV && MOCK_MODE) demoState.set(m.id, { sendAt: dispatchAt });
+    if (MOCK_MODE) demoState.set(m.id, { sendAt: dispatchAt });
     const left = dispatchAt - Date.now();
     if (left > 500) {
       useUi.getState().pushToast({

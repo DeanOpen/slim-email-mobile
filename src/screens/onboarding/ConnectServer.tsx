@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { QrCode } from "lucide-react";
 import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
+import { useBackButton } from "../../input/useBackButton";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { css as shared, Note, PaneSheet } from "../settings/parts";
 import { findServer, parseCode, SAMPLE_CODE, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
@@ -22,14 +23,17 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
   const [failed, setFailed] = useState<"wrong" | "missing" | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useBackButton(server ? 1 : 0, () => setServer(null));
+
   const connect = (info: ServerInfo, name: string) => {
     useConnection.getState().set({ mode: "server", server: { ...info, user: name } });
     onConnected();
   };
+  /** Whether the code was one of ours. */
   const pair = (code: string) => {
     const found = parseCode(code);
     if (found) connect(found, found.user);
-    else setScanFailed(true);
+    return found != null;
   };
   const find = async () => {
     setBusy(true);
@@ -135,7 +139,7 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
             </div>
           </div>
           {scanFailed && <p role="alert" className={shared.error}>{t("onboarding.server.badCode")}</p>}
-          <Button type="button" size="lg" onClick={() => pair(SAMPLE_CODE)}>{t("onboarding.server.sample")}</Button>
+          <Button type="button" size="lg" onClick={() => setScanFailed(!pair(SAMPLE_CODE))}>{t("onboarding.server.sample")}</Button>
         </PaneSheet>
       )}
     </form>

@@ -269,7 +269,7 @@ function Account({ onLeave }: { onLeave: () => void }) {
           useUi.getState().set({ paletteOpen: true });
         }}
       />
-      {import.meta.env.VITE_MOCK && (
+      {import.meta.env.DEV && (
         <SheetRow icon={<UserPlus size={22} strokeWidth={1.75} />} label={t("mobile:previewSetup")} onClick={() => go("onboarding")} />
       )}
       <hr className="my-2 border-line" />

@@ -14,31 +14,13 @@ import { useAiModels, useAiStatus, useAiUsage, useLearnVoice } from "@core/queri
 import { updateSettings } from "@core/queries/settings";
 import { ChipGroup } from "../../kit/chip-group/chip-group";
 import { PasswordField } from "../../kit/password-field/password-field";
+import { AiPermission } from "../../ai/Permission";
+import { APPLE, PROVIDERS } from "../../ai/providers";
 import { useConnection } from "../onboarding/connection";
 import { Bars } from "./bars";
 import {
   ActionRow, Col, Cols, complain, ConfirmButton, css, Fact, Flip, Group, LinkRow, Note, PaneSheet, PickRow, save, say, Segmented, TextRow, useBusy,
 } from "./parts";
-
-const APPLE = "apple://intelligence";
-
-/** Address and first model of each known provider. */
-const PROVIDERS: { url: string; name: string; model?: string }[] = [
-  { url: APPLE, name: "Apple Intelligence", model: "apple-intelligence" },
-  { url: "https://openrouter.ai/api/v1", name: "OpenRouter", model: "openai/gpt-6-luna" },
-  { url: "https://api.anthropic.com/v1", name: "Anthropic", model: "claude-sonnet-5-5" },
-  { url: "https://api.openai.com/v1", name: "OpenAI", model: "gpt-6-luna" },
-  { url: "https://generativelanguage.googleapis.com/v1beta/openai", name: "Google Gemini", model: "gemini-flash-latest" },
-  { url: "https://api.mistral.ai/v1", name: "Mistral", model: "mistral-large-latest" },
-  { url: "https://api.groq.com/openai/v1", name: "Groq", model: "openai/gpt-oss-120b" },
-  { url: "https://api.deepseek.com/v1", name: "DeepSeek", model: "deepseek-v4.1-flash" },
-  { url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", name: "Alibaba Qwen", model: "qwen-plus" },
-  { url: "https://api.moonshot.ai/v1", name: "Kimi", model: "kimi-k3" },
-  { url: "https://api.minimax.io/v1", name: "MiniMax", model: "MiniMax-M3" },
-  { url: "https://api.z.ai/api/paas/v4", name: "Z.ai", model: "glm-5.3" },
-  { url: "http://localhost:11434/v1", name: "Ollama" },
-  { url: "http://localhost:1234/v1", name: "LM Studio" },
-];
 
 const TIERS = [["instant", "aiModelInstant"], ["cheap", "aiModelCheap"], ["intelligent", "aiModelIntelligent"]] as const;
 const JOBS = [["ask", "aiTierAsk"], ["draft", "aiTierDraft"], ["summarize", "aiTierSummarize"], ["voice", "aiTierVoice"]] as const;
@@ -122,6 +104,7 @@ export function AiPage({ s }: { s: Settings }) {
         )}
       </Col>
       <Col>
+        <AiPermission s={s} />
         <Group title={t("mobile:settings.ai.writing")} scope="shared">
           <Flip s={s} k="aiQuickReplies" label={t("settings:ai.quickRepliesLabel")} hint={t("mobile:settings.ai.repliesHint")} />
         </Group>

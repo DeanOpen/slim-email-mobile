@@ -196,7 +196,10 @@
     "noteLabel": "What should change?",
     "noteHint": "Optional. The assistant tries again with this in mind.",
     "waiting": "Nothing happens until you approve",
-    "restored": "Put back"
+    "restored": "Put back",
+    "report": "Report this answer",
+    "reportSubject": "AI answer to check",
+    "reportBody": "What is wrong with this answer?\n\n\nQuestion: {{question}}\n\nAnswer: {{answer}}"
   },
   "outboxScreen": {
     "title": "Outbox",
@@ -270,7 +273,8 @@
       "apps": "Your own sign-in apps",
       "tab": "Edit tab",
       "newTab": "New tab",
-      "rule": "Rule"
+      "rule": "Rule",
+      "about": "About"
     },
     "detail": {
       "direct": "Direct",
@@ -402,7 +406,7 @@
     "notifications": {
       "new": "New mail",
       "enabled": "Notify me",
-      "enabledHint": "When mail arrives while the app is closed.",
+      "enabledHint": "When new mail arrives.",
       "sounds": "Sounds and extras",
       "codesHint": "One-time codes go straight to the clipboard.",
       "meetings": "Meeting reminders",
@@ -411,7 +415,7 @@
       "allowed": "Allowed",
       "ask": "Allow",
       "blocked": "Blocked in system settings",
-      "direct": "Direct mode has no push. New mail and reminders show up the next time the app runs.",
+      "direct": "New mail and reminders show up when the app runs. The system may pause it in the background.",
       "server": "Your server encrypts each notification for this device. The relay that delivers it can't read it."
     },
     "signatures": {
@@ -736,25 +740,11 @@
     "startTitle": "Find any email"
   },
   "onboarding": {
-    "step": "Step {{n}} of {{total}}",
-    "continue": "Continue",
-    "mode": {
-      "title": "How should your mail reach this device?",
-      "body": "You can switch later in Settings.",
-      "direct": "Direct",
-      "directText": "This device talks to your mail provider itself. Scheduled mail only goes out when the app next runs.",
-      "server": "Your own server",
-      "serverText": "A server you run keeps a copy of your mail and sends on time, even with this device off.",
-      "directFacts": {
-        "f1": "New mail and reminders show up when you open the app.",
-        "f2": "Settings and drafts stay on this device."
-      },
-      "serverFacts": {
-        "f1": "Mail, drafts and settings match on every device.",
-        "f2": "The connection and the server's disk are encrypted.",
-        "f3": "Anyone who controls that machine could still read your mail."
-      },
-      "about": "What to expect"
+    "welcome": {
+      "text": "Mail and calendar in one fast app. Your mail never passes through us.",
+      "add": "Add your email account",
+      "server": "Use your own server",
+      "demo": "Try the demo"
     },
     "server": {
       "title": "Connect to your server",
@@ -825,7 +815,9 @@
       "change": "Choose another provider",
       "missing": "Fill in your email and password.",
       "missingHost": "Fill in both mail servers.",
-      "failed": "Couldn't sign in. {{detail}}"
+      "failed": "Couldn't sign in. {{detail}}",
+      "emayler": "Emayler",
+      "notReady": "This sign-in isn't set up in this version yet. Choose another provider, or Other account."
     },
     "done": {
       "title": "You're all set",
@@ -834,6 +826,12 @@
       "server": "Through {{name}}",
       "another": "Add another account",
       "open": "Open inbox"
+    },
+    "notify": {
+      "title": "Know when mail arrives",
+      "body": "Slim Email can show a notification for new mail and before a meeting starts. You choose which ones in Settings.",
+      "allow": "Allow notifications",
+      "skip": "Not now"
     }
   },
   "languages": {
@@ -842,5 +840,47 @@
     "all": "All languages",
     "none": "No language with that name",
     "settings": "Translation settings"
+  },
+  "demo": {
+    "name": "Demo",
+    "about": "Sample mail, nothing is sent",
+    "exit": "Exit demo",
+    "exitHint": "Clears it and starts the app without sample mail.",
+    "noAccounts": "This is the demo. Exit it to add your own account.",
+    "translate": "The demo can translate the French message from Chloé.",
+    "link": "Links in sample mail don't lead anywhere.",
+    "file": "The demo doesn't save files."
+  },
+  "about": {
+    "legal": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "support": "Write to support",
+    "licences": "Open source licences",
+    "own": "Slim Email is free software under the GNU Affero General Public License, version 3. It is built with these:"
+  },
+  "erase": {
+    "title": "Erase everything",
+    "about": "Removes every account with its mail, files and sign-in, unsent drafts, AI keys and what you wrote in Settings from this device. Your mail stays with your provider.",
+    "action": "Erase everything on this device",
+    "confirm": "Tap again to erase",
+    "busy": "Erasing"
+  },
+  "aiConsent": {
+    "title": "Let {{name}} read this?",
+    "what": "The text of your emails and drafts goes to {{name}} when you use AI on them or ask the assistant about your mail.",
+    "why": "It writes summaries, replies, translations and answers from it. If you turn on AI sorting or rules, new mail goes there too.",
+    "how": "{{name}} handles it under its own terms. You can withdraw this in Settings, AI.",
+    "address": "Address: {{host}}",
+    "agree": "Agree",
+    "notNow": "Not now",
+    "needed": "AI stays off until you agree to share text with the provider.",
+    "section": "Who may read your mail",
+    "note": "Withdrawing also removes the AI keys from this device.",
+    "since": "Agreed on {{date}}",
+    "withdraw": "Withdraw",
+    "withdrawn": "{{name}} no longer gets your mail",
+    "waiting": "Not agreed yet, so nothing is sent",
+    "review": "Review"
   }
 }
