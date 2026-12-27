@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ExternalLink } from "lucide-react";
 import type { Settings } from "@core/ipc/types";
 import { openLink } from "../../native";
+import { Zoom } from "./zoom";
 import { Col, Cols, css, Group, LinkRow, save, TextRow } from "./parts";
 
 const APPS = {
@@ -30,7 +31,7 @@ export function AppsPage({ s }: { s: Settings }) {
   return (
     <>
       <p className={css.note} style={{ padding: "0 16px" }}>{t("settings:oauth.shortDescription")}</p>
-      <Cols>{app("google")}{app("ms")}</Cols>
+      <Cols>{app("google")}{app("ms")}<Col><Zoom s={s} /></Col></Cols>
       <Group title={t("mobile:set.apps.more")}>
         <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t("mobile:set.apps.guide")} onClick={() => openLink("https://github.com/NextOSP/comail/blob/master/docs/oauth-setup.md")} />
       </Group>

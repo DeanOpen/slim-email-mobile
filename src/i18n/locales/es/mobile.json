@@ -1,4 +1,6 @@
 {
+  "trackingOff": "Seguimiento de aperturas activado. Enviar sin él",
+  "opensNoServer": "No disponible: tu propio servidor debe enviar el correo y servir la imagen. Conecta uno primero.",
   "nav": {
     "mail": "Correo",
     "search": "Buscar",
@@ -693,7 +695,6 @@
     "settings": "Ajustes del calendario",
     "sync": "Sincronizar ahora",
     "useWhen": "Fijar en {{when}}",
-    "teamsMade": "Crear una reunión de Teams",
     "pickDate": "Elige una fecha, se muestra {{month}}",
     "chooseDate": "Elige una fecha",
     "openDay": "Abrir {{date}}, {{events}}",

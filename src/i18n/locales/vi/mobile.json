@@ -1,4 +1,6 @@
 {
+  "trackingOff": "Đang theo dõi lượt mở. Gửi không theo dõi",
+  "opensNoServer": "Chưa dùng được: máy chủ của riêng bạn phải gửi thư và cung cấp hình ảnh. Hãy kết nối máy chủ trước.",
   "nav": {
     "mail": "Thư",
     "search": "Tìm kiếm",
@@ -686,7 +688,6 @@
     "settings": "Cài đặt lịch",
     "sync": "Đồng bộ ngay",
     "useWhen": "Đặt thành {{when}}",
-    "teamsMade": "Tạo cuộc họp Teams",
     "pickDate": "Chọn ngày, đang hiện {{month}}",
     "chooseDate": "Chọn ngày",
     "openDay": "Mở {{date}}, {{events}}",

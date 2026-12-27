@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Archive, Bell, BookmarkPlus, CalendarClock, ChevronDown, Clock, Ellipsis, Paperclip, PenLine, Send, SendHorizontal, Sparkles, TextQuote, Trash2, Type, Video, X,
+  Archive, Bell, BookmarkPlus, CalendarClock, ChevronDown, Clock, Ellipsis, Eye, Paperclip, PenLine, Send, SendHorizontal, Sparkles, TextQuote, Trash2, Type, Video, X,
 } from "lucide-react";
 import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
-import type { Address, AttachmentMeta, DraftAttachment, SaveDraftArgs, Snippet } from "@core/ipc/types";
+import type { CalendarEvent, Address, AttachmentMeta, DraftAttachment, SaveDraftArgs, Snippet } from "@core/ipc/types";
 import { onComposerAction } from "@core/keyboard/commands";
 import { calendarPrefill } from "@core/lib/calendarSuggestion";
 import { forwardHtml, replyRecipients } from "@core/lib/composeSource";
 import { DraftSaves } from "@core/lib/draftSaves";
 import { accountLabel, addressName, longTime } from "@core/lib/format";
-import { escapeHtml, htmlToText, textToHtml } from "@core/lib/richtext";
+import { htmlToText, textToHtml } from "@core/lib/richtext";
 import { describeSendFailure } from "@core/lib/sendError";
 import { fillSnippet } from "@core/lib/snippetFill";
 import { playSound } from "@core/lib/sound";
@@ -21,19 +21,23 @@ import { forwardSubject, replySubject } from "@core/lib/subject";
 import { deleteDrafts, performThreadAction } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
 import { useAccounts, useAiStatus, useSettings, useSnippets } from "@core/queries/hooks";
+import { reportEventSync, useMeetingProviders } from "@core/queries/meetings";
+import { useOpenTracking } from "@core/queries/server";
+import { meetingBlock } from "@core/lib/meeting";
 import { savedComposer, useUi, type ComposerState } from "@core/stores/ui";
 import { Button } from "@kit/button/button";
 import { Select } from "@kit/select/select";
 import type { Layout } from "../layout/layout";
 import { dayAndTime } from "../lib/when";
 import { leave, newEvent, type ThreadAction } from "../state/actions";
-import { openPanel, useMobile } from "../state/mobile";
+import { closeSheet, openPanel, useMobile } from "../state/mobile";
 import { fromFiles, pickFiles } from "../native";
 import { ActionRows } from "../ui/Sheet";
 import { Switch } from "@kit/switch/switch";
 import { cleanBody, quoteBlock, useBody } from "./compose/body";
 import { FormatBar, Mentions, QuickReplies, ResultBar, WriteBar } from "./compose/bars";
 import { Availability, Signatures, Snippets } from "./compose/panels";
+import { Meeting } from "./compose/Meeting";
 import { useWriter } from "./compose/writer";
 import { FileIcon } from "./reader/Files";
 import { useLook } from "../state/look";
@@ -92,6 +96,10 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const [tool, setTool] = useState<"format" | "write" | null>(null);
   const [plan, setPlan] = useState(state.plannedSend ?? null);
   const [remindAt, setRemindAt] = useState<number | null>(null);
+  // Null or undefined follows the setting, which is read again when the mail goes out.
+  const canTrack = useOpenTracking().data?.available === true;
+  const [trackOpens, setTrackOpens] = useState(state.trackOpens);
+  const tracked = canTrack && (trackOpens ?? settings.openTracking);
   const [copying, setCopying] = useState<{ left: number; failed: AttachmentMeta[] }>({ left: 0, failed: [] });
   const [quick, setQuick] = useState<{ list: string[]; written: boolean } | null>(null);
   const { data: snippets } = useSnippets();
@@ -134,6 +142,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   latest.current = fields;
   const planned = useRef(plan);
   planned.current = plan;
+  const tracking = useRef(trackOpens);
+  tracking.current = trackOpens;
   const text = useRef<() => string>(() => firstBody);
 
   const args = useCallback((draftId: number | null): SaveDraftArgs => {
@@ -153,6 +163,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       attachments: f.attachments,
       plannedSendAt: planned.current?.at ?? null,
       plannedDone: planned.current?.done ?? false,
+      trackOpens: tracking.current,
     };
   }, [quote, state.mode, source]);
   const write = useCallback(
@@ -393,6 +404,11 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       },
     }, "composer");
   };
+  const track = (on: boolean) => {
+    tracking.current = on;
+    setTrackOpens(on);
+    touched();
+  };
   const remind = () => useMobile.getState().openSheet({ kind: "sendLater", title: t("compose:followUp.title"), remind: true, onPick: setRemindAt }, "composer");
   const add = (added: DraftAttachment[]) => {
     const fresh = added.filter((f) => !latest.current.attachments.some((x) => x.filePath === f.filePath));
@@ -415,17 +431,18 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       pushToast({ kind: "error", message: errorMessage(err) });
     }
   };
-  const teams = async () => {
-    const { pushToast } = useUi.getState();
-    const title = t("compose:teamsMeetingTitle");
-    try {
-      const startMs = Date.now();
-      const { joinUrl } = await call("create_teams_meeting", { accountId: fields.accountId!, subject: fields.subject || title, startMs, endMs: startMs + 1_800_000 });
-      body.insertHtml(`<p><b>${escapeHtml(title)}</b></p><p><a href="${escapeHtml(joinUrl)}">${escapeHtml(t("compose:teamsMeetingJoin"))}</a></p>`);
-      pushToast({ kind: "info", message: t("compose:teamsMeetingAdded") });
-    } catch (err) {
-      pushToast({ kind: "error", message: t("compose:teamsMeetingError", { error: errorMessage(err) }) });
-    }
+  const providers = useMeetingProviders()(fields.accountId ?? null);
+  const meet = () => {
+    const seen = new Set([account?.email.toLowerCase()]);
+    const guests = [...latest.current.to, ...latest.current.cc].filter((p) => !seen.has(p.email.toLowerCase()) && seen.add(p.email.toLowerCase()));
+    const created = (event: CalendarEvent) => {
+      closeSheet();
+      const waiting = reportEventSync(event);
+      if (!event.joinUrl) return;
+      body.insertHtml(meetingBlock({ title: event.summary ?? "", startsAt: event.startsAt, endsAt: event.endsAt ?? event.startsAt, joinUrl: event.joinUrl }, t("compose:meeting.join")));
+      if (!waiting) useUi.getState().pushToast({ kind: "info", message: t("compose:meeting.created") });
+    };
+    openPanel("meeting", t("compose:meeting.title"), <Meeting accountId={fields.accountId!} providers={providers} subject={latest.current.subject} guests={guests} onCreated={created} />, "composer");
   };
   const showSnippets = () => openPanel("snippets", t("commands:title.insertSnippet").replace("…", ""), <Snippets onPick={insertSnippet} />, "composer");
   const showTimes = () => openPanel("availability", t("calendar:availability.title"), <Availability onInsert={body.insertHtml} />, "composer");
@@ -435,6 +452,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       ...(reply ? [{ id: "done", icon: Archive, label: t("mobile:sendArchive"), run: () => void send({ done: true }) }] : []),
       { id: "instant", icon: Send, label: t("mobile:sendInstant"), run: () => void send({ instant: true }) },
       { id: "remind", icon: Bell, label: t("compose:followUp.title"), run: remind },
+      ...(canTrack && !tracked ? [{ id: "track", icon: Eye, label: t("server:opens.composeOff"), run: () => track(true) }] : []),
     ],
     [
       { id: "snippet", icon: TextQuote, label: t("commands:title.insertSnippet").replace("…", ""), run: showSnippets },
@@ -443,7 +461,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
         id: "signature", icon: PenLine, label: t("compose:signature.label"),
         run: () => openPanel("signature", t("compose:signature.label"), <Signatures list={signatures} active={signature?.id ?? null} onPick={setChosenSignature} />, "composer"),
       }] : []),
-      ...(account?.provider === "microsoft" ? [{ id: "teams", icon: Video, label: t("compose:teamsMeeting"), run: () => void teams() }] : []),
+      ...(providers.length > 0 ? [{ id: "meeting", icon: Video, label: t(providers.length > 1 ? "compose:meeting.title" : `compose:meeting.${providers[0]}`), run: meet }] : []),
       ...(body.empty ? [] : [{ id: "save", icon: BookmarkPlus, label: t("compose:saveAsSnippet"), run: () => void saveSnippet() }]),
     ],
     [{ id: "discard", icon: Trash2, label: t("mobile:discard"), danger: true, run: () => void discard() }],
@@ -641,10 +659,11 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
             />
           ) : quick && reply && body.empty && !(layout.short && writing) && <QuickReplies list={quick.list} onPick={answerWith} />}
       {tool === "format" && <FormatBar body={body} />}
-      {(plan || remindAt) && (
+      {(plan || remindAt || tracked) && (
         <div className="flex shrink-0 flex-wrap gap-2 border-t border-line-soft px-3 py-2">
           {plan && <Button variant="secondary" className="h-9! rounded-full! px-3! text-sm!" title={t("compose:plannedClear")} onClick={() => { setPlan(null); touched(); }}><Clock size={16} strokeWidth={1.75} aria-hidden />{t("mobile:plannedFor", { when: dayAndTime(plan.at) })}<X size={14} strokeWidth={1.75} aria-hidden /></Button>}
           {remindAt && <Button variant="secondary" className="h-9! rounded-full! px-3! text-sm!" title={t("compose:followUp.clear")} onClick={() => setRemindAt(null)}><Bell size={16} strokeWidth={1.75} aria-hidden />{t("compose:followUp.set", { when: dayAndTime(remindAt) })}<X size={14} strokeWidth={1.75} aria-hidden /></Button>}
+          {tracked && <Button variant="secondary" className="h-9! rounded-full! px-3! text-sm!" aria-label={t("mobile:trackingOff")} onClick={() => track(false)}><Eye size={16} strokeWidth={1.75} aria-hidden />{t("server:opens.composeOn")}<X size={14} strokeWidth={1.75} aria-hidden /></Button>}
         </div>
       )}
       </div>

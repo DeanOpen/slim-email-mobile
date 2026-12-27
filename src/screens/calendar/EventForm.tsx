@@ -8,13 +8,14 @@ import { Switch } from "@kit/switch/switch";
 import { TagInput } from "@kit/tag-input/tag-input";
 import { Textarea } from "@kit/textarea/textarea";
 import { TimePicker } from "@kit/time-picker/time-picker";
-import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
+import type { CalendarEvent, CreateEventArgs, MeetingProvider } from "@core/ipc/types";
 import {
   changeAllDay, changeEventEndTime, dateInput, eventTimeFields, eventTimeRange, moveEventDate, moveEventStartTime,
 } from "@core/lib/eventFormTime";
 import { parseQuickAdd } from "@core/lib/quickadd";
 import { useAccounts, useCalendars, useCreateEvent, useUpdateEvent } from "@core/queries/hooks";
+import { reportEventSync, useMeetingProviders } from "@core/queries/meetings";
 import { useUi } from "@core/stores/ui";
 import type { Rect } from "../../layout/layout";
 import { DatePicker } from "./DatePicker";
@@ -39,7 +40,7 @@ export function EventForm({
   const create = useCreateEvent();
   const update = useUpdateEvent();
   const saving = create.isPending || update.isPending;
-  const [meeting, setMeeting] = useState(false);
+  const providersFor = useMeetingProviders();
   const saved = useRef(false);
   const set = (part: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...part }));
   const { when, edit } = draft;
@@ -59,46 +60,36 @@ export function EventForm({
   const guests = guestsOf(draft);
   // An event stays in the calendar it is in.
   const accountId = edit?.was.accountId ?? target?.accountId ?? null;
-  const microsoft = accounts?.find((a) => a.id === accountId)?.provider === "microsoft";
+  const providers = providersFor(accountId);
+  const hosted = edit?.was.meetingProvider ?? null;
+  const [wanted, setWanted] = useState<MeetingProvider | "none">(hosted ?? "none");
+  // Another calendar may be on an account that can't create this kind.
+  const meeting = wanted === hosted || (wanted !== "none" && providers.includes(wanted)) ? wanted : "none";
   // "Lunch with Sam tomorrow 1pm" in the title: offer to put the time where it belongs.
   const said = useMemo(() => (edit ? null : parseQuickAdd(draft.title)), [edit, draft.title]);
   const heard = said?.summary.trim() && said.summary.trim() !== draft.title.trim() ? said : null;
 
-  const addMeeting = async () => {
-    if (accountId == null || !range) return;
-    setMeeting(true);
-    const say = useUi.getState().pushToast;
-    try {
-      const { joinUrl } = await call("create_teams_meeting", {
-        accountId, subject: draft.title.trim() || t("calendar:create.teamsMeeting"), startMs: range.startsAt, endMs: range.endsAt,
-      });
-      set({ link: joinUrl });
-      say({ kind: "info", message: t("calendar:create.teamsAdded") });
-    } catch (err) {
-      say({ kind: "error", message: t("calendar:create.teamsError", { error: errorMessage(err) }) });
-    } finally {
-      setMeeting(false);
-    }
-  };
-
   const save = (close: () => void) => {
     if (accountId == null || !range || !draft.title.trim() || saving) return;
-    const args = {
+    const args: CreateEventArgs = {
       accountId,
       calendarId: edit ? null : target?.calendarId ?? null,
       summary: textOf(draft.title, edit?.was.summary) ?? "",
       description: textOf(draft.notes, edit?.was.description),
       location: textOf(draft.place, edit?.was.location),
-      joinUrl: textOf(draft.link, edit?.was.joinUrl),
+      joinUrl: meeting !== "none" && meeting !== hosted ? null : textOf(draft.link, edit?.was.joinUrl),
       ...range,
       allDay: when.allDay,
       attendees: guests,
+      // Left out when it stays as it was.
+      onlineMeeting: meeting === (hosted ?? "none") ? undefined : meeting,
     };
     const done = {
-      onSuccess: () => {
+      onSuccess: (event: CalendarEvent) => {
         saved.current = true;
         close();
         onSaved(range.startsAt);
+        if (reportEventSync(event)) return;
         const key = edit ? "updated" : "created";
         useUi.getState().pushToast({
           kind: "info",
@@ -172,12 +163,16 @@ export function EventForm({
             {wrong.length > 0 && <p role="alert" className={c.wrong}>{t("calendar:create.attendeesInvalid", { count: wrong.length, list: wrong.join(", ") })}</p>}
           </Row>
           <Row icon={Video}>
-            {microsoft && !draft.link && (
-              <Button type="button" variant="secondary" size="sm" className={c.teams} loading={meeting} disabled={!range} onClick={() => void addMeeting()}>
-                {t("calendarScreen.teamsMade")}
-              </Button>
+            {(providers.length > 0 || hosted) && (
+              <Select
+                label={t("calendar:meeting.label")}
+                value={meeting}
+                onValueChange={(v) => setWanted(v as typeof meeting)}
+                options={[...new Set<typeof meeting>([hosted === "teams" ? "teams" : "none", ...(hosted ? [hosted] : []), ...providers])].map((value) => ({ value, label: t(`calendar:meeting.${value}`) }))}
+              />
             )}
-            <Input label={t("calendar:create.joinUrl")} type="url" inputMode="url" placeholder={t("calendar:create.joinUrl")} value={draft.link} onChange={(e) => set({ link: e.target.value })} />
+            {meeting !== "none" && !draft.link && <p className={c.quiet}>{t(meeting === hosted ? "calendar:meeting.pending" : "calendar:meeting.onSave")}</p>}
+            {(meeting === "none" || !!draft.link) &&             <Input label={t("calendar:create.joinUrl")} type="url" inputMode="url" placeholder={t("calendar:create.joinUrl")} value={draft.link} onChange={(e) => set({ link: e.target.value })} />}
           </Row>
           <Row icon={MapPin}>
             <Input label={t("calendar:create.location")} placeholder={t("calendar:create.location")} value={draft.place} onChange={(e) => set({ place: e.target.value })} />

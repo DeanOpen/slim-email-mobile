@@ -16,6 +16,7 @@ import { useConnection } from "../onboarding/connection";
 import { isDark } from "./apply";
 import { changedColors, ColorsSheet } from "./colors";
 import { Col, Cols, css, Flip, Group, LinkRow, Note, PickRow, save, Segmented, TextRow } from "./parts";
+import { OpenTracking } from "./opens";
 import { useTargets } from "./rules";
 
 function endonym(code: string) {
@@ -189,6 +190,7 @@ export function WritingPage({ s }: { s: Settings }) {
       <Group title={t("mobile:set.writing.recipients")} scope="shared">
         <Flip s={s} k="contactSuggestAllAccounts" label={t("settings:contactSuggestAllAccounts.label")} hint={t("mobile:set.writing.recipientsHint")} />
       </Group>
+      <OpenTracking s={s} />
     </>
   );
 }
