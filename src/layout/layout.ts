@@ -113,9 +113,10 @@ export interface Edges {
 const FIRST_ROW = 60, FIRST_ROW_MIN = 260;
 
 /** The safe area is for the whole window. A pane away from the clock's corner needn't start below it. */
-export function paneEdges(pane: Rect, width: number, insetRight: number, corner?: Rect): Edges {
+export function paneEdges(pane: Rect, width: number, insetRight: number, corner?: Rect, column = false): Edges {
   const right = Math.max(0, insetRight - Math.max(0, width - pane.x - pane.width));
-  if (!corner) return { top: null, right, beside: 0, under: 0 };
+  // With a column for it, nothing of the system is left across the top, whatever the safe area says.
+  if (!corner) return { top: column ? 0 : null, right, beside: 0, under: 0 };
   const beside = Math.max(0, pane.x + pane.width - right - corner.x);
   if (pane.y >= corner.height || beside === 0) return { top: 0, right, beside: 0, under: 0 };
   if (pane.width - beside < FIRST_ROW_MIN) return { top: null, right, beside: 0, under: 0 };

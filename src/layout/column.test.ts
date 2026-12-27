@@ -53,6 +53,7 @@ describe("the clock in a corner", () => {
     expect(paneEdges({ x: 475, y: 0, width: 476, height: 669 }, 951, 0, corner)).toEqual({ top: 0, right: 0, beside: 84, under: 44 });
     expect(paneEdges({ x: 700, y: 0, width: 251, height: 669 }, 951, 0, corner).top).toBeNull();
     expect(paneEdges({ x: 0, y: 0, width: 382, height: 678 }, 466, 84, undefined)).toEqual({ top: null, right: 0, beside: 0, under: 0 });
+    expect(paneEdges({ x: 84, y: 0, width: 391, height: 669 }, 951, 0, undefined, true).top).toBe(0);
   });
 });
 

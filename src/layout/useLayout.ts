@@ -76,6 +76,6 @@ export function useLayout(open: Open, left: "list" | "settings" = "list"): { lay
 /** What an area of the window keeps clear of. */
 export function useEdges(area: Rect): Edges {
   const w = useSyncExternalStore(subscribe, () => (win ??= read()));
-  const { corner } = useFold();
-  return paneEdges(area, w.width, w.insetRight, corner);
+  const { corner, column } = useFold();
+  return paneEdges(area, w.width, w.insetRight, corner, !!column);
 }
