@@ -1,15 +1,24 @@
 import {
-  Archive, Clock, Forward, Inbox, Mail, MailOpen, OctagonAlert, Reply, ReplyAll, Star, StarOff, Trash2, type LucideIcon,
+  Archive, BellOff, CalendarPlus, Clock, FolderInput, Forward, Inbox, ListFilter, Mail, MailOpen, OctagonAlert, PanelsTopLeft, Pin, Printer, Reply,
+  ReplyAll, Share, Star, StarOff, Tag, Trash2, UserSearch, type LucideIcon,
 } from "lucide-react";
 import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
-import type { ActionKind, MessageDetail, ThreadDetail } from "@core/ipc/types";
-import { performThreadAction, findCachedSummary, undoLastAction } from "@core/queries/actions";
+import type { Account, ActionKind, MessageDetail, ThreadDetail } from "@core/ipc/types";
+import { deleteThreadDrafts, performPermanentDelete, performThreadAction, findCachedSummary, undoLastAction } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
+import { ASIDE_AT, isSetAside } from "@core/lib/aside";
 import { prepareComposeSource } from "@core/lib/composeSource";
+import { createRuleFromThread } from "@core/lib/ruleFromThread";
+import { addressName, longTime } from "@core/lib/format";
+import { displaySubject } from "@core/lib/subject";
+import { messagePlainText } from "@core/lib/translate";
+import { latestUnsubscribeMessage, unsubscribeThread } from "@core/lib/unsubscribe";
 import { savedComposer, useUi } from "@core/stores/ui";
 import { screenLayout } from "../layout/useLayout";
+import { copyAndSay, haptic, print, shareText } from "../native";
+import { askToConfirm, openFolders, openLabels, openTabs } from "../ui/filing";
 import type { ToolbarItem } from "./look";
 import { useMobile, type PaneId, type SwipeAction } from "./mobile";
 
@@ -23,6 +32,9 @@ const INVERSE: Partial<Record<ActionKind, ActionKind>> = {
   unstar: "star",
   mark_read: "mark_unread",
   mark_unread: "mark_read",
+  move: "unarchive",
+  add_label: "remove_label",
+  remove_label: "add_label",
 };
 const LABEL: Partial<Record<ActionKind, string>> = {
   archive: "markedDone",
@@ -37,7 +49,7 @@ const LABEL: Partial<Record<ActionKind, string>> = {
   mark_read: "markedRead",
   mark_unread: "markedUnread",
 };
-const LEAVES: ActionKind[] = ["archive", "unarchive", "trash", "spam", "not_spam", "snooze", "unsnooze"];
+const LEAVES: ActionKind[] = ["archive", "unarchive", "trash", "spam", "not_spam", "snooze", "unsnooze", "move"];
 
 let sequence = 0;
 
@@ -52,7 +64,7 @@ let undoLatest: (() => void) | null = null;
 export const undoAction = () => undoLatest?.();
 
 /** Every thread action in the app goes through here, so each one can be undone. */
-export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number }, label?: string) {
+export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number; targetFolderId?: number; labelId?: number }, label?: string) {
   if (ids.length === 0) return;
   const ui = useUi.getState();
   const mine = ++sequence;
@@ -63,7 +75,7 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number 
   // Marking the open email unread only makes sense once it is closed.
   if (kind === "mark_unread" && open != null && ids.includes(open)) ui.openThread(null);
 
-  navigator.vibrate?.(8);
+  haptic();
   const done = performThreadAction(kind, ids, params);
   const undo = () => {
     undoLatest = null;
@@ -72,7 +84,7 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number 
       if (!accepted) return;
       const inverse = INVERSE[kind];
       if (sequence === mine || !inverse) await undoLastAction();
-      else await performThreadAction(inverse, ids);
+      else await performThreadAction(inverse, ids, { labelId: params?.labelId });
       void queryClient.invalidateQueries({ queryKey: ["threads"] });
       if (leaving) useUi.getState().openThread(open);
     });
@@ -119,31 +131,138 @@ export const TOOLBAR_ICONS: Record<ToolbarItem, LucideIcon> = {
   archive: Archive, trash: Trash2, snooze: Clock, read: Mail, spam: OctagonAlert, replyAll: ReplyAll, forward: Forward,
 };
 
+const tr = (key: string, options?: Record<string, unknown>) => i18n.t(key.includes(":") ? key : `mobile:${key}`, options) as string;
+
+/** Trash means three things: put mail in Trash, drop a draft, or delete for good. */
+function remove(ids: number[], from: PaneId): ThreadAction {
+  const { view } = useUi.getState();
+  const base = { id: "trash", icon: Trash2, danger: true };
+  if (view === "trash") {
+    return {
+      ...base,
+      label: tr("common:permanentDelete.title"),
+      short: tr("delete"),
+      run: () => askToConfirm(tr("common:permanentDelete.title"), tr("common:permanentDelete.confirm", { count: ids.length }), tr("common:permanentDelete.title"), () => performPermanentDelete(ids), from),
+    };
+  }
+  if (view === "drafts") return { ...base, label: tr("discard"), short: tr("delete"), run: () => void dropDrafts(ids) };
+  return { ...base, label: tr("delete"), run: () => act("trash", ids) };
+}
+
+async function dropDrafts(ids: number[]) {
+  const ui = useUi.getState();
+  try {
+    const count = await deleteThreadDrafts(ids);
+    ui.clearSelection();
+    ui.pushToast({ kind: "info", message: tr("thread:draftsDeleted", { count }) });
+  } catch (err) {
+    ui.pushToast({ kind: "error", message: tr("compose:discardFailed", { detail: errorMessage(err) }) });
+  }
+}
+
 /** The one list of what can be done to conversations. Bars, sheets, menus and
  *  shortcuts all pick from it, so a gesture always has a button that matches. */
 export function threadActions(ids: number[], from: PaneId): Record<string, ThreadAction> {
-  const t = (key: string) => i18n.t(`mobile:${key}`);
   const { view } = useUi.getState();
   const found = ids.map(findCachedSummary).filter((s) => s != null);
   const anyUnread = found.some((s) => s.unreadCount > 0);
   const allStarred = found.length > 0 && found.every((s) => s.isStarred);
   const filed = view === "done" || view === "trash" || view === "spam";
+  const waiting = view === "snoozed" || view === "aside" || (found.length > 0 && found.every((s) => s.snoozedUntil != null));
+  const aside = view === "aside" || (found.length > 0 && found.every((s) => isSetAside(s.snoozedUntil)));
   return {
     archive: filed
-      ? { id: "archive", icon: Inbox, label: t("toInbox"), run: () => act(view === "spam" ? "not_spam" : "unarchive", ids) }
-      : { id: "archive", icon: Archive, label: t("archive"), run: () => act("archive", ids) },
-    snooze: view === "snoozed"
-      ? { id: "snooze", icon: Clock, label: t("unsnooze"), run: () => act("unsnooze", ids) }
-      : { id: "snooze", icon: Clock, label: t("snooze"), run: () => useMobile.getState().openSheet({ kind: "snooze", ids }, from) },
-    trash: { id: "trash", icon: Trash2, label: t("delete"), danger: true, run: () => act("trash", ids) },
+      ? { id: "archive", icon: Inbox, label: tr("toInbox"), run: () => act(view === "spam" ? "not_spam" : "unarchive", ids) }
+      : { id: "archive", icon: Archive, label: tr("archive"), run: () => act("archive", ids) },
+    snooze: waiting
+      ? { id: "snooze", icon: Clock, label: tr("unsnooze"), run: () => act("unsnooze", ids) }
+      : { id: "snooze", icon: Clock, label: tr("snooze"), run: () => useMobile.getState().openSheet({ kind: "snooze", ids }, from) },
+    aside: aside
+      ? { id: "aside", icon: Pin, label: tr("toInbox"), run: () => act("unsnooze", ids) }
+      : { id: "aside", icon: Pin, label: tr("commands:title.setAside"), run: () => act("snooze", ids, { wakeAt: ASIDE_AT }, tr("commands:actionLabel.setAside")) },
+    trash: remove(ids, from),
     star: allStarred
-      ? { id: "star", icon: StarOff, label: t("unstar"), run: () => act("unstar", ids) }
-      : { id: "star", icon: Star, label: t("star"), run: () => act("star", ids) },
+      ? { id: "star", icon: StarOff, label: tr("unstar"), run: () => act("unstar", ids) }
+      : { id: "star", icon: Star, label: tr("star"), run: () => act("star", ids) },
     read: anyUnread
-      ? { id: "read", icon: MailOpen, label: t("read"), short: t("short.read"), run: () => act("mark_read", ids) }
-      : { id: "read", icon: Mail, label: t("unread"), short: t("short.unread"), run: () => act("mark_unread", ids) },
-    spam: { id: "spam", icon: OctagonAlert, label: t("spam"), short: t("short.spam"), danger: true, run: () => act("spam", ids) },
+      ? { id: "read", icon: MailOpen, label: tr("read"), short: tr("short.read"), run: () => act("mark_read", ids) }
+      : { id: "read", icon: Mail, label: tr("unread"), short: tr("short.unread"), run: () => act("mark_unread", ids) },
+    spam: { id: "spam", icon: OctagonAlert, label: tr("spam"), short: tr("short.spam"), danger: true, run: () => act("spam", ids) },
+    move: { id: "move", icon: FolderInput, label: tr("moveTo"), run: () => openFolders(ids, from) },
+    label: { id: "label", icon: Tag, label: tr("common:label.title"), run: () => openLabels(ids, from) },
+    tab: { id: "tab", icon: PanelsTopLeft, label: tr("moveTab"), run: () => openTabs(ids, from) },
   };
+}
+
+/** Everything else one conversation offers, beyond where it is filed. */
+function oneActions(id: number): Record<string, ThreadAction> {
+  const detail = queryClient.getQueryData<ThreadDetail>(["thread", id]);
+  const found = findCachedSummary(id);
+  const own = new Set((queryClient.getQueryData<Account[]>(["accounts"]) ?? []).map((a) => a.email.toLowerCase()));
+  const sender = found?.participants.find((p) => !own.has(p.email.toLowerCase()));
+  return {
+    // Only an open email tells whether its sender has a way out.
+    ...((!detail || latestUnsubscribeMessage(detail.messages)) && {
+      unsubscribe: { id: "unsubscribe", icon: BellOff, label: tr("thread:unsubscribe"), run: () => void unsubscribeThread(id) },
+    }),
+    ...(sender && {
+      sender: { id: "sender", icon: UserSearch, label: tr("allFrom", { name: addressName(sender) }), run: () => searchFor(`from:${sender.email} `) },
+      rule: { id: "rule", icon: ListFilter, label: tr("commands:title.createRuleFromThread"), run: () => void createRuleFromThread(id) },
+    }),
+    event: { id: "event", icon: CalendarPlus, label: tr("eventFrom"), run: () => void eventFromThread(id) },
+    print: { id: "print", icon: Printer, label: tr("printThread"), run: () => void print(id) },
+    share: { id: "share", icon: Share, label: tr("share"), run: () => void shareThread(id) },
+  };
+}
+
+/** The full menu, in groups: the same behind "More", a long list's ⋯ and a right-click. */
+export function menuFor(ids: number[], from: PaneId): ThreadAction[][] {
+  const all: Record<string, ThreadAction | undefined> = { ...threadActions(ids, from), ...(ids.length === 1 && oneActions(ids[0])) };
+  const inbox = useUi.getState().view === "inbox" || from === "reader";
+  // From an open email, answering belongs here too: the toolbar may not show it.
+  const { replyAll, forward } = answerActions(ids[0]);
+  return [
+    from === "reader" ? [replyAll, forward] : [],
+    [all.archive, all.snooze, all.aside, all.star, all.read],
+    [all.move, all.label, inbox && all.tab],
+    [all.unsubscribe, all.sender, all.rule, all.event],
+    [all.print, all.share],
+    [all.spam, all.trash],
+  ].map((group) => group.filter((x): x is ThreadAction => !!x)).filter((group) => group.length > 0);
+}
+
+export function searchFor(query: string) {
+  useUi.getState().openSearch({ query });
+  useMobile.getState().setTab("search");
+}
+
+const threadDetail = (id: number) => queryClient.fetchQuery({
+  queryKey: ["thread", id], queryFn: () => call("get_thread", { threadId: id }), staleTime: 60_000,
+});
+
+async function shareThread(id: number) {
+  const detail = await threadDetail(id);
+  const last = detail.messages.filter((m) => !m.isDraft).at(-1);
+  if (last) await shareMessage(last);
+}
+
+export const shareMessage = (m: MessageDetail) => {
+  const subject = displaySubject(m.subject);
+  return shareText(subject, `${subject}\n${addressName(m.from)}, ${longTime(m.date)}\n\n${messagePlainText(m).trim()}`);
+};
+
+/** A new event with the email's subject and people already in it. */
+async function eventFromThread(id: number) {
+  const { thread } = await threadDetail(id);
+  const own = new Set((queryClient.getQueryData<Account[]>(["accounts"]) ?? []).map((a) => a.email.toLowerCase()));
+  newEvent({ summary: displaySubject(thread.subject), accountId: thread.accountId, attendees: thread.participants.filter((p) => !own.has(p.email.toLowerCase())) });
+}
+
+type Prefill = NonNullable<NonNullable<ReturnType<typeof useUi.getState>["eventCreate"]>["prefill"]>;
+/** The calendar opens its form for whatever is waiting in the shared store. */
+export function newEvent(prefill: Prefill = {}) {
+  useUi.getState().set({ eventCreate: { prefill } });
+  useMobile.getState().setTab("calendar");
 }
 
 export function swipeTarget(action: SwipeAction, id: number): ThreadAction | null {
@@ -205,4 +324,16 @@ export async function openRow(id: number) {
   const draft = detail.messages.filter((m) => m.isDraft).at(-1);
   if (draft) await continueDraft(draft.id, detail.messages.filter((m) => !m.isDraft).at(-1));
   else ui.openThread(id);
+}
+
+/** The newest sign-in code from the last half hour, on the clipboard. */
+export async function copyLatestCode() {
+  const ui = useUi.getState();
+  try {
+    const found = await call("latest_verification_code", { maxAgeMinutes: 30 });
+    if (!found) ui.pushToast({ kind: "info", message: tr("commands:toast.noVerificationCode") });
+    else await copyAndSay(found.code, tr("commands:toast.verificationCodeCopied", { code: found.code, sender: found.sender }));
+  } catch (err) {
+    ui.pushToast({ kind: "error", message: errorMessage(err) });
+  }
 }

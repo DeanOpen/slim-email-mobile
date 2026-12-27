@@ -8,6 +8,7 @@ import i18n from "@core/i18n";
 import { queryClient } from "@core/queries/client";
 import { flattenThreads, useThreads } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
+import { haptic } from "../../native/haptic";
 
 /** Queued mail due within this is in its undo window, not scheduled. */
 const SOON = 60_000;
@@ -101,7 +102,7 @@ async function requeue(draftId: number, at: number | null | undefined) {
 
 export async function cancelSend(m: MessageDetail) {
   if (!(await withdraw(m.id))) return;
-  navigator.vibrate?.(8);
+  haptic();
   useUi.getState().pushToast({
     kind: "info",
     message: t("cancelled"),

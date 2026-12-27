@@ -4,6 +4,7 @@ import { Check, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { motionTokens } from "@kit/lib/motion-tokens";
 import styles from "./stretch-refresh.module.css";
+import { haptic } from "../../native/haptic";
 
 /**
  * Pull a list down past its top edge to refresh it. The sheet rubber-bands with growing resistance, a line in the gap stretches to full length
@@ -92,7 +93,7 @@ export function StretchRefresh({ viewportRef, onRefresh, busy, threshold = 72, c
     const value = resist(Math.max(0, dy - SLOP));
     pull.set(value);
     const armed = value >= threshold;
-    if (armed && s.phase !== "armed") navigator.vibrate?.(8);
+    if (armed && s.phase !== "armed") haptic();
     go(armed ? "armed" : "pulling");
   });
   const onEnd = useEffectEvent((e: TouchEvent) => {

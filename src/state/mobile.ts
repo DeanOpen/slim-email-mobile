@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { create } from "zustand";
+import { useUi } from "@core/stores/ui";
 
-export type Tab = "mail" | "search" | "calendar" | "settings" | "outbox" | "assistant" | "onboarding";
+export type Tab = "mail" | "search" | "calendar" | "settings" | "outbox" | "subscriptions" | "assistant" | "onboarding";
 export type PaneId = "list" | "reader" | "composer";
 export type SwipeAction = "archive" | "snooze" | "trash" | "toggleRead" | "none";
 export const SWIPE_ACTIONS: SwipeAction[] = ["archive", "snooze", "trash", "toggleRead", "none"];
@@ -11,7 +13,9 @@ export type SheetState =
   /** `at` opens it as a menu beside the pointer (right-click). */
   | { kind: "thread"; ids: number[]; at?: { x: number; y: number } }
   | { kind: "mailboxes" }
-  | { kind: "account" };
+  | { kind: "account" }
+  /** Anything a feature wants to show in the one sheet; `id` tells two of them apart. */
+  | { kind: "panel"; id: string; title: string; body: ReactNode };
 
 interface MobileState {
   tab: Tab;
@@ -40,6 +44,17 @@ function savedSwipe(): MobileState["swipe"] {
   } catch {
     return fallback;
   }
+}
+
+/** Show `body` in the sheet of the pane it was asked from. */
+export function openPanel(id: string, title: string, body: ReactNode, from: PaneId) {
+  useMobile.getState().openSheet({ kind: "panel", id, title, body }, from);
+}
+export const closeSheet = () => useMobile.getState().closeSheet();
+/** The settings screen reads which page to show from the shared store. */
+export function openSettings(settingsTab: NonNullable<ReturnType<typeof useUi.getState>["settingsTab"]>) {
+  useUi.getState().set({ settingsTab });
+  useMobile.getState().setTab("settings");
 }
 
 export const useMobile = create<MobileState>((set, get) => ({

@@ -13,6 +13,8 @@
         try { saved = localStorage.getItem("comail:theme"); } catch (e) {}
         document.documentElement.dataset.theme =
           saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "carbon" : "snow");
+        // The shared code has two looks and reads this to know which one is on.
+        try { localStorage.setItem("comail:betaUi", "1"); } catch (e) {}
       })();
     </script>
   </head>

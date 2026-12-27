@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { BottomSheet } from "../kit/bottom-sheet/bottom-sheet";
 import type { Rect } from "../layout/layout";
+import type { ThreadAction } from "../state/actions";
+import { closeSheet } from "../state/mobile";
 import { cx } from "./basics";
 
 /** The kit's bottom sheet for a screen that mounts it only while it is open: it slides away before `onClose`. */
@@ -47,4 +49,24 @@ export function SheetRow({
       {detail && <span className="shrink-0 text-sm text-muted tabular-nums">{detail}</span>}
     </button>
   );
+}
+
+/** Groups of actions as rows, a hairline between them. */
+export function ActionRows({ groups }: { groups: ThreadAction[][] }) {
+  return groups.map((group, i) => (
+    <div key={i} role="group" className={cx(i > 0 && "mt-2 border-t border-line-soft pt-2")}>
+      {group.map((a) => (
+        <SheetRow
+          key={a.id}
+          icon={<a.icon size={22} strokeWidth={1.75} />}
+          label={a.label}
+          danger={a.danger}
+          onClick={() => {
+            closeSheet();
+            a.run();
+          }}
+        />
+      ))}
+    </div>
+  ));
 }

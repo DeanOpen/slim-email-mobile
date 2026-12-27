@@ -142,6 +142,32 @@
 @keyframes rise { from { transform: translateY(40%); } }
 @keyframes spin { to { rotate: 360deg; } }
 
+/* The command menu: near the top of the window, as tall as it needs, its own list scrolls. */
+.command-menu {
+  display: flex !important;
+  flex-direction: column;
+  width: min(40rem, calc(100vw - 1.5rem)) !important;
+  max-width: none !important;
+  max-height: min(36rem, 80dvh) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.shortcut-help { width: min(52rem, calc(100vw - 1.5rem)) !important; max-width: none !important; }
+
+/* Printing shows only the page the shared code builds, never the app around it. */
+.co-print-root { display: none; }
+@media print {
+  @page { margin: 16mm 14mm; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  body > :not(.co-print-root) { display: none !important; }
+  .co-print-root { display: block; color: #111; font: 13px/1.5 var(--font-body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .co-print-subject { margin: 0 0 12px; font-size: 18px; font-weight: 500; }
+  .co-print-message + .co-print-message { margin-top: 18px; padding-top: 14px; border-top: 1px solid #ccc; }
+  .co-print-head { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 12px; color: #333; font-size: 12px; }
+  .co-print-head dt { color: #666; }
+  .co-print-head dd { margin: 0; overflow-wrap: anywhere; }
+}
+
 /* The From row names itself; the picker sits flat in it like the fields around it. */
 .from-account > div { flex: 1; min-width: 0; }
 .from-account label { display: none; }

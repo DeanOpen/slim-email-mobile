@@ -1,17 +1,19 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Check, CheckCheck, ChevronDown, CloudOff, Inbox as InboxIcon, MoreHorizontal, PenLine, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, ChevronDown, CloudOff, Inbox as InboxIcon, MoreHorizontal, PenLine, RefreshCw, X } from "lucide-react";
 import type { Address, ThreadSummary } from "@core/ipc/types";
-import { accountLabel, addressName, dateGroup, participantSummary, relativeTime } from "@core/lib/format";
-import { activeInboxTabKey, inboxNavTab, inboxTabOrder } from "@core/lib/splitOrder";
+import { folderLeafName } from "@core/lib/folders";
+import { accountLabel, addressName, participantSummary, relativeTime } from "@core/lib/format";
+import { useVisibleInboxTabs } from "@core/lib/hideEmptyTabs";
+import { buildListItems, inlineThreadOrder } from "@core/lib/listItems";
+import { useBundles, useLeaveEmptiedTab } from "@core/lib/useBundles";
 import { displaySubject } from "@core/lib/subject";
 import { syncNowAndRefresh } from "@core/lib/syncNow";
 import {
-  flattenThreads, prefetchThread, tabCount, useAccounts, useGmailLabelFolders, useLabels, useSettings, useSplits,
-  useTabTotals, useThreads, useUnreadCounts,
+  flattenThreads, prefetchThread, useAccounts, useFolders, useLabels, useSettings, useThreads, useUnreadCounts,
 } from "@core/queries/hooks";
-import { useUi } from "@core/stores/ui";
+import { SPLIT_IMPORTANT, useUi } from "@core/stores/ui";
 import { Button } from "@kit/button/button";
 import { motionTokens } from "@kit/lib/motion-tokens";
 import SegmentedControl from "@kit/segmented-control/segmented-control";
@@ -22,6 +24,8 @@ import type { Layout } from "../layout/layout";
 import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction } from "../state/actions";
 import { composeFloats, useLook } from "../state/look";
 import { useMobile, type SwipeAction } from "../state/mobile";
+import { useInboxTabs } from "../state/tabs";
+import { Alerts, AsideRow, BundleMore, BundleRow } from "./InboxExtras";
 import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
 import { pictureColumn, pictureSize, RowText, useRowLook, type RowLook } from "./RowText";
@@ -37,7 +41,17 @@ export function Inbox({ layout }: { layout: Layout }) {
   const openId = useUi((s) => s.openThreadId);
   const cursor = useUi((s) => s.selectedThreadId);
   const query = useThreads(view, splitId, accountId, labelId, folderId);
-  const threads = useMemo(() => flattenThreads(query.data), [query.data]);
+  const loaded = useMemo(() => flattenThreads(query.data), [query.data]);
+  // Other tabs as rows of this list, when the shared setting says so.
+  const { bundles, inline, hideTabs, inBundle } = useBundles();
+  const expanded = useUi((s) => s.expandedBundles);
+  const threads = useMemo(() => (inline ? inlineThreadOrder(loaded, bundles, expanded) : loaded), [inline, loaded, bundles, expanded]);
+  useLeaveEmptiedTab(loaded.length, query.isPending);
+  const { data: settings } = useSettings();
+  const items = useMemo(
+    () => buildListItems(loaded, settings?.groupByDate !== false, bundles, Date.now(), undefined, inline ? { expanded } : undefined),
+    [loaded, settings?.groupByDate, bundles, inline, expanded],
+  );
   const { data: accounts } = useAccounts();
   const self = useMemo(() => new Set((accounts ?? []).map((a) => a.email.toLowerCase())), [accounts]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -76,14 +90,14 @@ export function Inbox({ layout }: { layout: Layout }) {
   useEffect(() => {
     known.current = { list, last: threads.at(-1)?.id ?? -1 };
   }, [list, threads]);
-  let group = "";
   const look = useRowLook();
   const floating = useLook((s) => composeFloats(s, layout)) && !selecting;
   return (
     <>
-      <Header layout={layout} selecting={selecting} syncing={syncing} onRefresh={refresh} ids={threads.map((x) => x.id)} />
+      <Header layout={layout} inBundle={inBundle} selecting={selecting} syncing={syncing} onRefresh={refresh} ids={threads.map((x) => x.id)} />
       {/* Kept in place while selecting, so rows never move under the finger. */}
-      {view === "inbox" && !deck && <div inert={selecting} className={cx("shrink-0", selecting && "opacity-40")}><Tabs layout={layout} /></div>}
+      <Alerts />
+      {view === "inbox" && !deck && !hideTabs && <div inert={selecting} className={cx("shrink-0", selecting && "opacity-40")}><Tabs layout={layout} /></div>}
       <StretchRefresh viewportRef={scroller} busy={syncing} onRefresh={refresh}>
         {query.isError ? (
           <Empty title={t("mobile:loadFailed")} icon={<CloudOff size={26} strokeWidth={1.75} />}>
@@ -93,34 +107,35 @@ export function Inbox({ layout }: { layout: Layout }) {
           <div className="flex flex-col gap-6 px-4 pt-5">
             {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} avatar lines={2} label={t("common:loading")} />)}
           </div>
-        ) : threads.length === 0 ? (
+        ) : threads.length === 0 && bundles.length === 0 ? (
           <Empty icon={<InboxIcon size={26} strokeWidth={1.75} />} title={t("mobile:emptyTitle")} body={view === "inbox" ? t("mobile:emptyBody") : undefined} />
         ) : (
           <div className={floating ? "pb-20" : "pb-6"} style={{ "--picture-column": pictureColumn(look) } as CSSProperties}>
             <SwipeActions key={list} className="[--swipe-actions-inset:var(--picture-column)]" label={t("mobile:conversations")}>
-              {threads.flatMap((thread, i) => {
-                const g = dateGroup(thread.lastMessageAt);
-                const row = (
+              {items.map((item) => {
+                if (item.kind === "header") return <li key={`day-${item.key}`} className="px-5 pt-4 pb-1"><h2 className="text-sm font-medium text-muted">{item.label}</h2></li>;
+                if (item.kind === "bundle") return <BundleRow key={item.bundle.key} bundle={item.bundle} look={look} self={self} expanded={item.expanded} />;
+                if (item.kind === "bundleMore") return <BundleMore key={`more-${item.bundle.key}`} bundle={item.bundle} look={look} />;
+                const { thread } = item;
+                return (
                   <Row
                     key={thread.id}
                     thread={thread}
                     self={self}
                     swipe={swipe}
                     look={look}
-                    grow={i < before}
+                    grow={threads.indexOf(thread) < before}
                     selecting={selecting}
                     selected={selection.includes(thread.id)}
                     current={openId === thread.id && layout.panes > 1}
                     cursor={cursor === thread.id}
                   />
                 );
-                if (g.key === group) return [row];
-                group = g.key;
-                return [<li key={`day-${g.key}`} className="px-5 pt-4 pb-1"><h2 className="text-sm font-medium text-muted">{g.label}</h2></li>, row];
               })}
             </SwipeActions>
           </div>
         )}
+        <AsideRow />
         <LoadMore more={query.hasNextPage} onMore={() => void query.fetchNextPage()} />
       </StretchRefresh>
 
@@ -154,14 +169,16 @@ export function Inbox({ layout }: { layout: Layout }) {
 }
 
 function SelectionButtons({ actions, bare }: { actions: Record<string, ThreadAction>; bare: boolean }) {
-  return ["archive", "snooze", "read", "star", "trash"].map((id) => (
-    <BarButton key={id} action={actions[id]} bare={bare} />
-  ));
+  const { t } = useTranslation("mobile");
+  const more: ThreadAction = {
+    id: "more", icon: MoreHorizontal, label: t("more"), run: () => useMobile.getState().openSheet({ kind: "thread", ids: useUi.getState().selection }, "list"),
+  };
+  return [...["archive", "snooze", "read", "trash"].map((id) => actions[id]), more].map((a) => <BarButton key={a.id} action={a} bare={bare} />);
 }
 
 function Header({
-  layout, selecting, syncing, onRefresh, ids,
-}: { layout: Layout; selecting: boolean; syncing: boolean; onRefresh: () => void; ids: number[] }) {
+  layout, selecting, syncing, onRefresh, ids, inBundle,
+}: { layout: Layout; inBundle: boolean; selecting: boolean; syncing: boolean; onRefresh: () => void; ids: number[] }) {
   const { t } = useTranslation();
   const view = useUi((s) => s.view);
   const accountId = useUi((s) => s.accountFilter);
@@ -169,6 +186,17 @@ function Header({
   const composeWide = useLook((s) => s.composeWide);
   const { data: accounts } = useAccounts();
   const account = accounts?.find((a) => a.id === accountId);
+  const labelId = useUi((s) => s.labelFilter);
+  const folderId = useUi((s) => s.folderFilter);
+  const { data: labels } = useLabels();
+  const { data: folders } = useFolders(null, folderId != null);
+  const tab = useInboxTabs().find((x) => x.active);
+  const folder = folders?.find((f) => f.id === folderId);
+  // A label or a folder is named by itself; its tab bar names it in the inbox.
+  const title = inBundle && tab ? tab.name
+    : view !== "inbox" && labelId != null ? labels?.find((l) => l.id === labelId)?.name
+    : view !== "inbox" && folder ? folderLeafName(folder)
+    : undefined;
   const openSheet = useMobile((s) => s.openSheet);
   const style: CSSProperties = { paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)` };
 
@@ -183,13 +211,14 @@ function Header({
   }
   return (
     <header className="@container flex shrink-0 items-center gap-2 px-3 pb-1" style={style}>
+      {inBundle && <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={() => useUi.getState().selectInboxTab({ splitId: SPLIT_IMPORTANT })} />}
       <Button
         variant="ghost"
         aria-haspopup="dialog"
         onClick={() => openSheet({ kind: "mailboxes" }, "list")}
         className="-ml-1 min-w-0 shrink! px-3! text-ink!"
       >
-        <h1 className={cx("min-w-0 truncate font-display font-medium tracking-tight", layout.short ? "text-lg" : "text-2xl")}>{t(`common:view.${view}`)}</h1>
+        <h1 className={cx("min-w-0 truncate font-display font-medium tracking-tight", layout.short ? "text-lg" : "text-2xl")}>{title ?? t(`common:view.${view}`)}</h1>
         <ChevronDown size={20} strokeWidth={1.75} className="mt-0.5 text-muted" aria-hidden />
       </Button>
       <span className="flex-1" />
@@ -224,28 +253,10 @@ function Header({
   );
 }
 
-function useInboxTabs() {
-  const { t } = useTranslation();
-  const accountId = useUi((s) => s.accountFilter);
-  const splitId = useUi((s) => s.splitId);
-  const labelId = useUi((s) => s.labelFilter);
-  const folderId = useUi((s) => s.folderFilter);
-  const { data: splits } = useSplits();
-  const { data: labels } = useLabels();
-  const { data: settings } = useSettings();
-  const folders = useGmailLabelFolders(accountId);
-  const { data: counts } = useUnreadCounts(accountId);
-  const mode = settings?.tabCounts ?? "unread";
-  const { data: totals } = useTabTotals(accountId, mode === "all");
-  const active = activeInboxTabKey(splitId, labelId, folderId);
-  return inboxTabOrder(splits, labels, settings?.autoLabelsEnabled !== false, folders)
-    .map((item) => inboxNavTab(item, { important: t("inbox:split.important"), other: t("inbox:split.other") }))
-    .map((tab) => ({ ...tab, color: tab.color ?? labels?.find((l) => l.id === tab.labelId)?.color, count: tabCount(mode, tab, counts, totals), active: tab.key === active }));
-}
-
 function Tabs({ layout }: { layout: Layout }) {
   const { t } = useTranslation();
-  const tabs = useInboxTabs();
+  const all = useInboxTabs();
+  const tabs = useVisibleInboxTabs(all, useUi((s) => s.accountFilter), all.find((x) => x.active)?.key ?? null);
   return (
     <div className={cx("shrink-0 px-3", layout.short ? "pb-1" : "pb-2")}>
       <SegmentedControl
@@ -272,7 +283,7 @@ function InboxDeck({ selecting, actions }: { selecting: boolean; actions: Record
   if (selecting) {
     return (
       <div className="grid h-full auto-rows-fr grid-cols-3 gap-2 p-3">
-        {["archive", "snooze", "trash", "read", "star", "spam"].map((id) => <DeckButton key={id} action={actions[id]} />)}
+        {["archive", "snooze", "trash", "read", "move", "label"].map((id) => <DeckButton key={id} action={actions[id]} />)}
       </div>
     );
   }

@@ -21,7 +21,7 @@ import { useMobile } from "../state/mobile";
 import { Avatar, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
 import { ToolbarActions } from "../ui/ReaderToolbar";
-import { MailFrame, openLink } from "./MailFrame";
+import { MailFrame } from "./MailFrame";
 import { QuoteToggle } from "./QuoteToggle";
 
 export function Reader({ layout, hidden, theme }: { layout: Layout; hidden: boolean; theme: string }) {

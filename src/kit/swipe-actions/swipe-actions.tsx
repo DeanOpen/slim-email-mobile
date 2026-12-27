@@ -5,6 +5,7 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { motionTokens } from "@kit/lib/motion-tokens";
 import { commitDistance, LONG_PRESS_MS } from "../../input/swipe";
 import styles from "./swipe-actions.module.css";
+import { haptic } from "../../native/haptic";
 
 export interface SwipeAction {
   label: string;
@@ -175,7 +176,7 @@ export function SwipeActionsRow({ leading = [], trailing = [], fullSwipe = true,
     armed.current = next;
     if (next) {
       setCovering({ side, index: outermost(side) });
-      if (pointerType === "touch") navigator.vibrate?.(8);
+      if (pointerType === "touch") haptic();
     }
     stretchTo(next ? 1 : 0);
   }
@@ -211,7 +212,7 @@ export function SwipeActionsRow({ leading = [], trailing = [], fullSwipe = true,
       drag.current = null;
       swallowClick.current = true;
       swallowNextClick(() => { swallowClick.current = false; });
-      navigator.vibrate?.(12);
+      haptic("firm");
       onLongPress();
     }, LONG_PRESS_MS);
     // Catch the row mid-flight: the next move retargets from wherever it is now.

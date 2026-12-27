@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { AlignLeft, CalendarDays, Clock, MapPin, Repeat, Trash2, User, Users, Video, type LucideIcon } from "lucide-react";
 import type { CalendarEvent, RsvpResponse } from "@core/ipc/types";
 import { errorMessage } from "@core/ipc/errors";
@@ -10,6 +9,7 @@ import { useUi } from "@core/stores/ui";
 import { isCancelled, recurrenceKey, rsvpKind } from "@core/components/calendar/eventUtils";
 import { tint, useEventHex } from "@core/components/calendar/calendarColor";
 import type { Rect } from "../../layout/layout";
+import { haptic, openLink } from "../../native";
 import { Avatar } from "@kit/avatar/avatar";
 import { Badge } from "@kit/badge/badge";
 import { Button } from "@kit/button/button";
@@ -21,12 +21,6 @@ import s from "./screen.module.css";
 
 const ANSWERS: [RsvpResponse, string][] = [["accepted", "yes"], ["tentative", "maybe"], ["declined", "no"]];
 const PEOPLE = 5;
-
-/** Invites come from strangers: only ever hand web addresses to the system. */
-function openLink(url: string) {
-  if (!/^https?:\/\//i.test(url)) return;
-  openUrl(url).catch(() => window.open(url, "_blank", "noopener,noreferrer"));
-}
 
 export function EventSheet({ event, region, onClose }: { event: CalendarEvent; region: Rect; onClose: () => void }) {
   const { t } = useTranslation("mobile");
@@ -57,7 +51,7 @@ export function EventSheet({ event, region, onClose }: { event: CalendarEvent; r
 
   const answer = (response: RsvpResponse) => {
     if (rsvp.isPending || chosen === response) return;
-    navigator.vibrate?.(8);
+    haptic();
     rsvp.mutate({ eventId: ev.id, response }, {
       onSuccess: (next) => {
         // The answer covers a series; keep showing the day that was tapped.

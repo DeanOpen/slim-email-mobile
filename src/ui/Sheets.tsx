@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Archive, CalendarClock, CalendarDays, Clock, FileText, Inbox, Mails, Moon, OctagonAlert, Send, SendHorizontal, Sparkles, Star, Sun, Sunrise,
-  Trash2, UserPlus,
+  Archive, BellOff, CalendarClock, CalendarDays, Clock, Command, FileText, Folder, Inbox, KeyRound, Mails, Moon, OctagonAlert, Pin, Send, SendHorizontal, Sparkles,
+  Star, Sun, Sunrise, Trash2, UserPlus,
 } from "lucide-react";
 import type { Settings, View } from "@core/ipc/types";
 import { parseNaturalTime, snoozePresets, type SnoozePreset } from "@core/lib/snooze";
 import { accountLabel } from "@core/lib/format";
-import { useAccounts, useUnreadCounts } from "@core/queries/hooks";
+import { useAccounts, useFolders, useLabels, useUnreadCounts } from "@core/queries/hooks";
 import { updateSettings } from "@core/queries/settings";
 import { useUi } from "@core/stores/ui";
 import i18n from "@core/i18n";
@@ -18,7 +18,7 @@ import { Select } from "@kit/select/select";
 import { TimePicker } from "@kit/time-picker/time-picker";
 import { BottomSheet } from "../kit/bottom-sheet/bottom-sheet";
 import { PointerMenu } from "../kit/pointer-menu/pointer-menu";
-import { act, answerActions, threadActions } from "../state/actions";
+import { act, copyLatestCode, menuFor } from "../state/actions";
 import { useLook } from "../state/look";
 import { SWIPE_ACTIONS, useMobile, type PaneId, type SheetState, type SwipeAction, type Tab } from "../state/mobile";
 import type { Posture, Rect } from "../layout/layout";
@@ -26,7 +26,8 @@ import { simulateFold, useFold } from "../layout/posture";
 import { clock12, dayAndTime, soonLabel } from "../lib/when";
 import { Avatar } from "./basics";
 import { NAV_ICONS } from "./Nav";
-import { SheetRow } from "./Sheet";
+import { ActionRows, SheetRow } from "./Sheet";
+import { folderLeafName, isUserFolder } from "@core/lib/folders";
 
 type Shown = SheetState & { from: PaneId };
 
@@ -36,10 +37,10 @@ export function Sheets({ regionFor }: { regionFor: (from: PaneId) => Rect }) {
   const close = useMobile((s) => s.closeSheet);
   // What it showed stays in place while it slides away.
   const last = useRef<Shown | null>(null);
-  const menu = sheet?.kind === "thread" && sheet.at ? { at: sheet.at, actions: threadActions(sheet.ids, sheet.from) } : null;
+  const menu = sheet?.kind === "thread" && sheet.at ? { at: sheet.at, groups: menuFor(sheet.ids, sheet.from) } : null;
   if (sheet && !menu) last.current = sheet;
   const shown = last.current;
-  const titles = { snooze: t("snoozeTitle"), sendLater: t("sendLaterTitle"), thread: t("more"), mailboxes: t("mailboxes"), account: t("account") };
+  const titles: Partial<Record<SheetState["kind"], string>> = { snooze: t("snoozeTitle"), sendLater: t("sendLaterTitle"), thread: t("more"), mailboxes: t("mailboxes"), account: t("account") };
   return (
     <>
       {menu && (
@@ -47,21 +48,19 @@ export function Sheets({ regionFor }: { regionFor: (from: PaneId) => Rect }) {
           at={menu.at}
           label={t("more")}
           onClose={close}
-          items={MENU.map((id) => menu.actions[id]).map((a) => ({
+          groups={menu.groups.map((group) => group.map((a) => ({
             id: a.id, label: a.label, icon: <a.icon size={18} strokeWidth={1.75} />, destructive: a.danger, onSelect: a.run,
-          }))}
+          })))}
         />
       )}
       {shown && (
-        <BottomSheet title={titles[shown.kind]} region={regionFor(shown.from)} open={!!sheet && !menu} onOpenChange={(open) => !open && close()}>
-          <Body key={shown.kind} sheet={shown} />
+        <BottomSheet title={shown.kind === "panel" ? shown.title : titles[shown.kind]!} region={regionFor(shown.from)} open={!!sheet && !menu} onOpenChange={(open) => !open && close()}>
+          <Body key={shown.kind === "panel" ? shown.id : shown.kind} sheet={shown} />
         </BottomSheet>
       )}
     </>
   );
 }
-
-const MENU = ["archive", "snooze", "star", "read", "spam", "trash"];
 
 function Body({ sheet }: { sheet: Shown }) {
   const close = useMobile((s) => s.closeSheet);
@@ -86,23 +85,10 @@ function Body({ sheet }: { sheet: Shown }) {
           }}
         />
       );
-    case "thread": {
-      const actions = threadActions(sheet.ids, sheet.from);
-      // From an open email, answering belongs here too: the toolbar may not show it.
-      const { replyAll, forward } = answerActions(sheet.ids[0]);
-      return [...(sheet.from === "reader" ? [replyAll, forward] : []), ...MENU.map((id) => actions[id])].map((x) => (
-        <SheetRow
-          key={x.id}
-          icon={<x.icon size={22} strokeWidth={1.75} />}
-          label={x.label}
-          danger={x.danger}
-          onClick={() => {
-            close();
-            x.run();
-          }}
-        />
-      ));
-    }
+    case "thread":
+      return <ActionRows groups={menuFor(sheet.ids, sheet.from)} />;
+    case "panel":
+      return sheet.body;
     case "mailboxes":
       return <Mailboxes onPick={close} />;
     case "account":
@@ -158,33 +144,74 @@ function PickTime({ presets, onPick }: { presets: SnoozePreset[]; onPick: (at: n
 }
 
 const BOXES: [View, typeof Inbox][] = [
-  ["inbox", Inbox], ["starred", Star], ["snoozed", Clock], ["drafts", FileText], ["outbox", SendHorizontal], ["sent", Send],
+  ["inbox", Inbox], ["starred", Star], ["snoozed", Clock], ["aside", Pin], ["drafts", FileText], ["outbox", SendHorizontal], ["sent", Send],
   ["done", Archive], ["all", Mails], ["spam", OctagonAlert], ["trash", Trash2],
 ];
+
+const Heading = ({ children }: { children: string }) => <h3 className="pt-5 pb-1 text-sm font-medium text-muted">{children}</h3>;
 
 function Mailboxes({ onPick }: { onPick: () => void }) {
   const { t } = useTranslation();
   const view = useUi((s) => s.view);
   const account = useUi((s) => s.accountFilter);
+  const label = useUi((s) => s.labelFilter);
+  const folder = useUi((s) => s.folderFilter);
   const { data: counts } = useUnreadCounts(account);
-  return BOXES.map(([id, Icon]) => {
-    const n = id === "inbox" ? counts?.inbox : counts?.views[id];
-    return (
-      <SheetRow
-        key={id}
-        icon={<Icon size={22} strokeWidth={1.75} />}
-        label={t(`common:view.${id}`)}
-        detail={n ? String(n) : undefined}
-        active={view === id}
-        onClick={() => {
-          onPick();
-          // The outbox is a screen of its own.
-          if (id === "outbox") useMobile.getState().setTab("outbox");
-          else useUi.getState().setView(id);
-        }}
-      />
-    );
-  });
+  const { data: labels = [] } = useLabels();
+  const { data: folders = [] } = useFolders(account);
+  const { data: accounts = [] } = useAccounts();
+  const own = folders.filter(isUserFolder).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  // Label tabs of the inbox set the label filter too; there the inbox is what is open.
+  const plain = view === "inbox" || (label == null && folder == null);
+  const go = (run: () => void) => () => {
+    onPick();
+    useMobile.getState().setTab("mail");
+    run();
+  };
+  return (
+    <>
+      {BOXES.map(([id, Icon]) => {
+        const n = id === "inbox" ? counts?.inbox : counts?.views[id];
+        return (
+          <SheetRow
+            key={id}
+            icon={<Icon size={22} strokeWidth={1.75} />}
+            label={t(`common:view.${id}`)}
+            detail={n ? String(n) : undefined}
+            active={plain && view === id}
+            onClick={go(() => {
+              // The outbox is a screen of its own.
+              if (id === "outbox") useMobile.getState().setTab("outbox");
+              else useUi.getState().setView(id);
+            })}
+          />
+        );
+      })}
+      <SheetRow icon={<BellOff size={22} strokeWidth={1.75} />} label={t("inbox:subscriptions.title")} onClick={go(() => useMobile.getState().setTab("subscriptions"))} />
+      {labels.length > 0 && <Heading>{t("common:label.title")}</Heading>}
+      {labels.map((l) => (
+        <SheetRow
+          key={l.id}
+          icon={<span className="size-3 rounded-full" style={{ background: l.color }} />}
+          label={l.name}
+          active={!plain && label === l.id}
+          onClick={go(() => useUi.getState().selectLabel(l.id))}
+        />
+      ))}
+      {own.length > 0 && <Heading>{t("mobile:folders")}</Heading>}
+      {own.map((f) => (
+        <SheetRow
+          key={f.id}
+          icon={<Folder size={22} strokeWidth={1.75} />}
+          label={folderLeafName(f)}
+          // The path, and whose it is when more than one account is shown.
+          note={[f.displayName !== folderLeafName(f) && f.displayName, account == null && accounts.length > 1 && accounts.find((a) => a.id === f.accountId)?.email].filter(Boolean).join(", ") || undefined}
+          active={!plain && folder === f.id}
+          onClick={go(() => useUi.getState().selectFolder(f.id))}
+        />
+      ))}
+    </>
+  );
 }
 
 function Account({ onLeave }: { onLeave: () => void }) {
@@ -223,6 +250,22 @@ function Account({ onLeave }: { onLeave: () => void }) {
         return <SheetRow key={id} icon={<Icon size={22} strokeWidth={1.75} />} label={t(`mobile:nav.${id}`)} onClick={() => go(id)} />;
       })}
       <SheetRow icon={<Sparkles size={22} strokeWidth={1.75} />} label={t("mobile:nav.assistant")} onClick={() => go("assistant")} />
+      <SheetRow
+        icon={<KeyRound size={22} strokeWidth={1.75} />}
+        label={t("mobile:copyCode")}
+        onClick={() => {
+          onLeave();
+          void copyLatestCode();
+        }}
+      />
+      <SheetRow
+        icon={<Command size={22} strokeWidth={1.75} />}
+        label={t("mobile:commands")}
+        onClick={() => {
+          onLeave();
+          useUi.getState().set({ paletteOpen: true });
+        }}
+      />
       {import.meta.env.VITE_MOCK && (
         <SheetRow icon={<UserPlus size={22} strokeWidth={1.75} />} label={t("mobile:previewSetup")} onClick={() => go("onboarding")} />
       )}

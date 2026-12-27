@@ -2,7 +2,7 @@ import i18n from "@core/i18n";
 
 /** Words only this app needs. Everything else comes from the shared catalogs. */
 export const en = {
-  nav: { mail: "Mail", search: "Search", calendar: "Calendar", settings: "Settings", outbox: "Outbox", assistant: "Assistant", onboarding: "Setup", label: "Main" },
+  nav: { mail: "Mail", search: "Search", calendar: "Calendar", settings: "Settings", outbox: "Outbox", assistant: "Assistant", subscriptions: "Subscriptions", onboarding: "Setup", label: "Main" },
   notYet: { title: "{{name}} comes later", body: "This preview covers the inbox, reading and writing." },
   compose: "Compose",
   back: "Back",
@@ -108,6 +108,23 @@ export const en = {
   sheet: { expand: "Expand", collapse: "Collapse", expanded: "Expanded", collapsed: "Collapsed" },
   day: "Day",
   time: "Time",
+  native: { copiedToShare: "Copied, ready to paste", needsApp: "This file can only be saved from the Slim Email app" },
+  moveTo: "Move to folder",
+  moveTab: "Move to inbox tab",
+  fromNowOn: "From now on",
+  newTab: "New tab: {{name}}",
+  folders: "Folders",
+  labelAdded: "Added {{name}}",
+  labelRemoved: "Removed {{name}}",
+  allFrom: "All mail from {{name}}",
+  eventFrom: "New event from this email",
+  printThread: "Print or save as PDF",
+  share: "Share",
+  offline: "You are offline. Mail you send waits in the outbox.",
+  cancelSignIn: "Cancel sign-in",
+  commands: "All commands",
+  readNotice: "Read",
+  copyCode: "Copy latest sign-in code",
   previewSetup: "Preview the setup (test only)",
 };
 

@@ -1,19 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { adaptDocumentForDarkMode, fixInvisibleText, fixUnreadableOnDark, prefersLightPage } from "@core/lib/emailDark";
 import { emailFrameHeight, FRAME_MAX_PX, pinViewportUnits } from "@core/lib/emailFrame";
 import { splitQuotedHtml, trimTrailingEmptyHtml } from "@core/lib/quotes";
 import { useSettings } from "@core/queries/hooks";
-import { onShortcut } from "../input/desktop";
+import { onKey } from "../input/commands";
+import { openLink } from "../native";
 import { attachTouch, type TouchHandlers } from "../input/touch";
 import { TextButton } from "../ui/basics";
 import { QuoteToggle } from "./QuoteToggle";
-
-export function openLink(href: string) {
-  if (!/^(https?|mailto):/i.test(href)) return;
-  void openUrl(href).catch(() => window.open(href, "_blank", "noopener,noreferrer"));
-}
 
 /**
  * An HTML email in a sandboxed frame: no scripts, no network except images the
@@ -128,7 +123,7 @@ export function MailFrame({ html, theme, swipe }: { html: string; theme: string;
       e.preventDefault();
       openLink(link.href);
     }, true);
-    doc.addEventListener("keydown", onShortcut);
+    doc.addEventListener("keydown", onKey);
     // Touches in here never reach the page around it, so swiping between
     // conversations has to listen inside too. Wide mail keeps its own panning.
     const wide = doc.documentElement.scrollWidth > doc.documentElement.clientWidth + 4;
@@ -156,6 +151,7 @@ export function MailFrame({ html, theme, swipe }: { html: string; theme: string;
       )}
       <iframe
         ref={frame}
+        data-app-iframe
         title={t("thread:messageBodyTitle")}
         sandbox="allow-same-origin"
         referrerPolicy="no-referrer"

@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import i18n, { setLanguage } from "@core/i18n";
 import { setDateFormat } from "@core/lib/dateLocale";
 import { useAccounts, useSettings } from "@core/queries/hooks";
+import { call } from "@core/ipc/commands";
+import { setKeyOverrides } from "@core/keyboard/registry";
+import { checkNotice } from "@core/lib/notice";
 import { useBackendEvents } from "@core/queries/events";
 import { useUi } from "@core/stores/ui";
 import { useDesktopInput } from "./input/desktop";
@@ -16,14 +19,17 @@ import { Plugged } from "./screens/Plugged";
 import { Reader as ReaderScreen } from "./screens/Reader";
 import { applyAppearance } from "./screens/settings/apply";
 import { useMobile, type PaneId } from "./state/mobile";
+import { startCommands } from "./input/commands";
 import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
 import { PaneDivider } from "./kit/pane-divider/pane-divider";
 import { composeFloats, saveLook, setPane, useLook } from "./state/look";
 import { DeckContext } from "./ui/deck";
 import { Nav } from "./ui/Nav";
+import { CommandMenu, ShortcutHelp } from "./ui/CommandMenu";
 import { Sheets } from "./ui/Sheets";
 import { Snackbar } from "./ui/Snackbar";
+import { askForArchive } from "./ui/filing";
 
 // Dragging a divider moves the panes on every frame; what is in them only reflows.
 const Inbox = memo(InboxScreen);
@@ -34,6 +40,7 @@ export default function App() {
   const { t } = useTranslation("mobile");
   useBackendEvents();
   useDesktopInput();
+  useShared();
   const theme = useAppearance();
   const threadId = useUi((s) => s.openThreadId);
   const composer = useUi((s) => s.composer);
@@ -41,6 +48,7 @@ export default function App() {
   const selecting = useUi((s) => s.selection.length > 0);
   const tab = useMobile((s) => s.tab);
   const sheet = useMobile((s) => s.sheet);
+  const menu = useUi((s) => s.paletteOpen || s.helpOpen);
   const [deck, setDeck] = useState<HTMLElement | null>(null);
   const { hinge } = useFold();
 
@@ -63,10 +71,11 @@ export default function App() {
   // A selection swaps the bottom bar for its own.
   const list = rects.list && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
 
-  useBackButton([sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
+  useBackButton([menu || null, sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
     const ui = useUi.getState();
     const m = useMobile.getState();
-    if (m.sheet) m.closeSheet();
+    if (ui.paletteOpen || ui.helpOpen) ui.set({ paletteOpen: false, helpOpen: false });
+    else if (m.sheet) m.closeSheet();
     else if (m.tab !== "mail") m.setTab("mail");
     else if (ui.composer) ui.closeComposer();
     else if (ui.openThreadId != null) ui.openThread(null);
@@ -143,8 +152,45 @@ export default function App() {
       {hinge && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
       <Snackbar left={toastPane.x} width={toastPane.width} bottom={toastBottom} />
       <Sheets regionFor={region} />
+      <CommandMenu />
+      <ShortcutHelp />
     </DeckContext.Provider>
   );
+}
+
+/** What the shared code asks for through its store, answered with this app's own screens. */
+function useShared() {
+  useEffect(() => {
+    // The backend holds its first sync back until there is something on screen.
+    void call("ui_ready", {});
+    void checkNotice();
+    return startCommands();
+  }, []);
+  const { data: accounts } = useAccounts();
+  const archive = useUi((s) => s.archiveFolderPrompt);
+  const panel = useUi((s) => s.panel);
+  useEffect(() => {
+    if (!archive || !accounts) return;
+    useUi.getState().set({ archiveFolderPrompt: null });
+    askForArchive(archive, accounts);
+  }, [archive, accounts]);
+  // Shared code opens an event, a search or an email without knowing about tabs.
+  useEffect(() => useUi.subscribe((now, before) => {
+    const { tab, setTab } = useMobile.getState();
+    const go = now.eventCreate && !before.eventCreate ? "calendar"
+      : now.searchOpen && !before.searchOpen ? "search"
+      : (now.composer && now.composerSession !== before.composerSession) || (now.openThreadId != null && now.openThreadId !== before.openThreadId) ? "mail"
+      : null;
+    if (now.searchOpen) now.set({ searchOpen: false });
+    if (go && go !== tab) setTab(go);
+  }), []);
+  const keys = useSettings().data?.keyboardShortcuts;
+  useEffect(() => setKeyOverrides(keys), [keys]);
+  useEffect(() => {
+    if (!panel) return;
+    useUi.getState().set({ panel: null });
+    useMobile.getState().setTab("settings");
+  }, [panel]);
 }
 
 /**
