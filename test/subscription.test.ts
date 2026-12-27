@@ -24,6 +24,8 @@ vi.mock("../src/native/notifications", () => ({
     },
   },
 }));
+// The version comes from the app around it, which a test doesn't have.
+vi.mock("@tauri-apps/api/app", () => ({ getVersion: async () => "0.0.0" }));
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
 const { due, subscribe, unsubscribe, keepSubscribed, relayLost, startNotifying, useRelay, useUnable } = await import("../src/state/subscription");
 type Status = Parameters<typeof due>[0];
