@@ -5,7 +5,7 @@ export const PAGES = {
   mail: ["accounts", "server", "inbox", "reading", "writing", "signatures", "notifications", "calendar"],
   organize: ["tabs", "labels", "snippets", "rules"],
   ai: ["ai", "sorting", "translation", "search"],
-  app: ["appearance", "layout", "shortcuts", "stats", "storage", "apps"],
+  app: ["appearance", "layout", "shortcuts", "stats", "storage", "apps", "about"],
 } as const;
 export type Top = (typeof PAGES)[keyof typeof PAGES][number];
 
@@ -109,6 +109,12 @@ export const ENTRIES: Entry[] = [
   e("storage", "mobile:set.storage.used", "space disk size"),
   e("storage", "settings:transfer.section", "backup restore share file"),
   e("apps", "settings:oauth.guide.googleTitle", "oauth client id own app", "googleClientId", "googleClientSecret"),
+  e("storage", "mobile:erase.title", "delete remove everything all data account reset wipe"),
+  e("about", "mobile:about.privacy", "policy data legal"),
+  e("about", "mobile:about.terms", "conditions legal"),
+  e("about", "mobile:about.support", "help contact email question"),
+  e("about", "mobile:about.licences", "open source licenses credits"),
+  e("about", "settings:about.sourceCode", "github website version"),
   e("apps", "settings:oauth.guide.msTitle", "oauth client id entra azure own app", "msClientId", "msClientSecret"),
 ];
 
@@ -136,5 +142,5 @@ export const LEFT_OUT: Partial<Record<Key, string>> = {
 export const FROM_DESKTOP: Record<string, Top> = {
   accounts: "accounts", sync: "accounts", appearance: "appearance", theme: "appearance", notifications: "notifications", reading: "reading", compose: "writing",
   calendar: "calendar", shortcuts: "shortcuts", splits: "tabs", snippets: "snippets", labels: "labels", ai: "ai", ai_automation: "rules", rag: "search",
-  mcp: "server", stats: "stats", storage: "storage", about: "storage",
+  mcp: "server", stats: "stats", storage: "storage", about: "about",
 };

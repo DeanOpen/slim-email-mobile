@@ -196,7 +196,10 @@
     "noteLabel": "¿Qué hay que cambiar?",
     "noteHint": "Opcional. El asistente lo intenta de nuevo teniendo esto en cuenta.",
     "waiting": "No pasa nada hasta que lo apruebes",
-    "restored": "Restaurado"
+    "restored": "Restaurado",
+    "report": "Informar de esta respuesta",
+    "reportSubject": "Respuesta de IA para revisar",
+    "reportBody": "¿Qué tiene de malo esta respuesta?\n\n\nPregunta: {{question}}\n\nRespuesta: {{answer}}"
   },
   "outboxScreen": {
     "title": "Bandeja de salida",
@@ -270,7 +273,8 @@
       "apps": "Tus apps de inicio de sesión",
       "tab": "Editar pestaña",
       "newTab": "Nueva pestaña",
-      "rule": "Regla"
+      "rule": "Regla",
+      "about": "Acerca de"
     },
     "detail": {
       "direct": "Directo",
@@ -402,7 +406,7 @@
     "notifications": {
       "new": "Correo nuevo",
       "enabled": "Avisarme",
-      "enabledHint": "Cuando llega correo con la app cerrada.",
+      "enabledHint": "Cuando llega correo nuevo.",
       "sounds": "Sonidos y extras",
       "codesHint": "Los códigos de un solo uso van directos al portapapeles.",
       "meetings": "Recordatorios de reuniones",
@@ -411,7 +415,7 @@
       "allowed": "Permitido",
       "ask": "Permitir",
       "blocked": "Bloqueado en los ajustes del sistema",
-      "direct": "El modo directo no tiene avisos push. El correo nuevo y los recordatorios aparecen la próxima vez que se abra la app.",
+      "direct": "El correo nuevo y los recordatorios aparecen cuando la app está en marcha. El sistema puede pausarla en segundo plano.",
       "server": "Tu servidor cifra cada notificación para este dispositivo. El servicio que la entrega no puede leerla."
     },
     "signatures": {
@@ -736,25 +740,11 @@
     "startTitle": "Encuentra cualquier correo"
   },
   "onboarding": {
-    "step": "Paso {{n}} de {{total}}",
-    "continue": "Continuar",
-    "mode": {
-      "title": "¿Cómo debe llegar tu correo a este dispositivo?",
-      "body": "Puedes cambiarlo después en Ajustes.",
-      "direct": "Directo",
-      "directText": "Este dispositivo habla con tu proveedor de correo. El correo programado solo sale cuando la app se abre de nuevo.",
-      "server": "Tu propio servidor",
-      "serverText": "Un servidor tuyo guarda una copia de tu correo y envía a tiempo, incluso con este dispositivo apagado.",
-      "directFacts": {
-        "f1": "El correo nuevo y los recordatorios aparecen al abrir la app.",
-        "f2": "Los ajustes y borradores se quedan en este dispositivo."
-      },
-      "serverFacts": {
-        "f1": "Correo, borradores y ajustes iguales en todos los dispositivos.",
-        "f2": "La conexión y el disco del servidor están cifrados.",
-        "f3": "Quien controle esa máquina aún podría leer tu correo."
-      },
-      "about": "Qué esperar"
+    "welcome": {
+      "text": "Correo y calendario en una app rápida. Tu correo nunca pasa por nosotros.",
+      "add": "Añadir tu cuenta de correo",
+      "server": "Usar tu propio servidor",
+      "demo": "Probar la demo"
     },
     "server": {
       "title": "Conectar con tu servidor",
@@ -779,11 +769,7 @@
       "change": "Usar otro servidor",
       "wrong": "El nombre y la contraseña no coinciden. Revísalos e inténtalo de nuevo.",
       "missing": "Rellena los dos campos para iniciar sesión.",
-      "scanTitle": "Escanear el código",
-      "scanBody": "En tu ordenador, abre Slim Email y ve a Ajustes, Sincronización, Añadir un dispositivo.",
-      "badCode": "Este código no es de Slim Email o no tiene un certificado que comprobar. Muestra uno nuevo en tu ordenador.",
-      "scanPreview": "La cámara no está conectada en esta vista previa.",
-      "sample": "Usar un código de ejemplo"
+      "badCode": "Este código no es de Slim Email o no tiene un certificado que comprobar. Muestra uno nuevo en tu ordenador."
     },
     "link": {
       "title": "¿Reinstalaste o no puedes escanear?",
@@ -825,7 +811,9 @@
       "change": "Elegir otro proveedor",
       "missing": "Escribe tu correo y contraseña.",
       "missingHost": "Rellena los dos servidores de correo.",
-      "failed": "No se pudo iniciar sesión. {{detail}}"
+      "failed": "No se pudo iniciar sesión. {{detail}}",
+      "emayler": "Emayler",
+      "notReady": "Este acceso aún no está configurado en esta versión. Elige otro proveedor u Otra cuenta."
     },
     "done": {
       "title": "Todo listo",
@@ -834,6 +822,12 @@
       "server": "A través de {{name}}",
       "another": "Añadir otra cuenta",
       "open": "Abrir bandeja de entrada"
+    },
+    "notify": {
+      "title": "Entérate cuando llegue correo",
+      "body": "Slim Email puede avisarte del correo nuevo y antes de una reunión. Tú eliges cuáles en Ajustes.",
+      "allow": "Permitir notificaciones",
+      "skip": "Ahora no"
     }
   },
   "languages": {
@@ -842,6 +836,48 @@
     "all": "Todos los idiomas",
     "none": "Ningún idioma con ese nombre",
     "settings": "Ajustes de traducción"
+  },
+  "demo": {
+    "name": "Demo",
+    "about": "Correo de muestra, no se envía nada",
+    "exit": "Salir de la demo",
+    "exitHint": "La borra y abre la app sin correo de muestra.",
+    "noAccounts": "Esto es la demo. Sal de ella para añadir tu cuenta.",
+    "translate": "La demo puede traducir el mensaje en francés de Chloé.",
+    "link": "Los enlaces del correo de muestra no llevan a ningún sitio.",
+    "file": "La demo no guarda archivos."
+  },
+  "about": {
+    "legal": "Información legal",
+    "privacy": "Política de privacidad",
+    "terms": "Condiciones de uso",
+    "support": "Escribir a soporte",
+    "licences": "Licencias de código abierto",
+    "own": "Slim Email es software libre bajo la GNU Affero General Public License, versión 3. Está hecho con esto:"
+  },
+  "erase": {
+    "title": "Borrar todo",
+    "about": "Quita de este dispositivo todas las cuentas con su correo, archivos y acceso, los borradores sin enviar, las claves de IA y lo que escribiste en Ajustes. Tu correo sigue en tu proveedor.",
+    "action": "Borrar todo en este dispositivo",
+    "confirm": "Toca otra vez para borrar",
+    "busy": "Borrando"
+  },
+  "aiConsent": {
+    "title": "¿Dejar que {{name}} lo lea?",
+    "what": "El texto de tus correos y borradores va a {{name}} cuando usas la IA en ellos o preguntas al asistente por tu correo.",
+    "why": "Con él escribe resúmenes, respuestas, traducciones y contestaciones. Si activas la clasificación o las reglas con IA, también va allí el correo nuevo.",
+    "how": "{{name}} lo trata según sus propias condiciones. Puedes retirar el permiso en Ajustes, IA.",
+    "address": "Dirección: {{host}}",
+    "agree": "Aceptar",
+    "notNow": "Ahora no",
+    "needed": "La IA sigue apagada hasta que aceptes compartir texto con el proveedor.",
+    "section": "Quién puede leer tu correo",
+    "note": "Al retirar el permiso también se borran las claves de IA de este dispositivo.",
+    "since": "Aceptado el {{date}}",
+    "withdraw": "Retirar",
+    "withdrawn": "{{name}} ya no recibe tu correo",
+    "waiting": "Sin aceptar todavía, así que no se envía nada",
+    "review": "Revisar"
   },
   "widgets": {
     "title": "Widgets de la pantalla de inicio",

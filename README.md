@@ -14,8 +14,13 @@ pnpm dev
 
 Then open http://127.0.0.1:1430. Add `?fold=outer`, `inner`, `book` or `tabletop` to try the screens of a foldable; see `docs/foldables.md`.
 
+`pnpm dev` also shows the unfinished connection to your own server (`VITE_SERVER=1`). No build for a store may set that.
+The demo people see in the stores is described in `docs/store-review.md`.
+
 ## Layout
 
+- `src/demo` is the sample mailbox behind "Try the demo"; `src/ai` asks before mail goes to an AI provider.
+- `build/redirects.ts` puts this app's versions in front of three shared modules.
 - `src/layout` picks the layout from the window size and the fold, never from the device name.
 - `plugins/window-fold` is the native part that reports folds. It waits for the native shell.
 - `src/screens` holds the screens, `src/ui` the navigation, sheets and small parts.

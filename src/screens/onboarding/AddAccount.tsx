@@ -8,8 +8,11 @@ import { errorMessage } from "@core/ipc/errors";
 import type { Account, AddPasswordAccountArgs } from "@core/ipc/types";
 import { queryClient } from "@core/queries/client";
 import { PasswordField } from "../../kit/password-field/password-field";
+import { DEMO, leaveDemo } from "../../demo/mode";
+import { useBackButton } from "../../input/useBackButton";
 import { css as shared, LinkRow } from "../settings/parts";
 import { useConnection } from "./connection";
+import { EmaylerLogo, GOOGLE, MICROSOFT } from "./logos";
 import css from "./onboarding.module.css";
 
 type Servers = Pick<AddPasswordAccountArgs, "imapHost" | "imapPort" | "smtpHost" | "smtpPort">;
@@ -20,49 +23,67 @@ const SERVERS: Record<PasswordProvider, Servers> = {
   other: { imapHost: "", imapPort: 993, smtpHost: "", smtpPort: 587 },
 };
 
-const GOOGLE = (
-  <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-    <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z" />
-    <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.9l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z" />
-    <path fill="#FBBC05" d="M5.29 14.29a7.2 7.2 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4.01-3.1z" />
-    <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44A11.97 11.97 0 0 0 12 0 12 12 0 0 0 1.28 6.61l4.01 3.1C6.23 6.87 8.88 4.76 12 4.76z" />
-  </svg>
-);
-const MICROSOFT = (
-  <svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
-    <path fill="#F25022" d="M1 1h10.5v10.5H1z" />
-    <path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z" />
-    <path fill="#00A4EF" d="M1 12.5h10.5V23H1z" />
-    <path fill="#FFB900" d="M12.5 12.5H23V23H12.5z" />
-  </svg>
-);
-
 /** Pick a provider, then sign in. The commands are the app's real ones. */
 export function AddAccount({ onAdded }: { onAdded: (account: Account) => void }) {
-  const { t } = useTranslation("mobile");
-  const [provider, setProvider] = useState<PasswordProvider | null>(null);
+  const { t } = useTranslation(["mobile", "onboarding"]);
+  const [provider, setProvider] = useState<PasswordProvider | "emayler" | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState("");
   const server = useConnection((c) => (c.mode === "server" ? c.server : null));
+
+  useBackButton(provider ? 1 : 0, () => setProvider(null));
 
   const added = async (account: Account) => {
     await queryClient.invalidateQueries({ queryKey: ["accounts"] });
     onAdded(account);
   };
-  const oauth = async (id: "gmail" | "microsoft") => {
+  const oauth = async (id: "gmail" | "microsoft" | "emayler", signup = false) => {
     setError("");
     setWaiting(true);
     try {
-      await added(await call("start_oauth", { provider: id }));
+      await added(await call("start_oauth", { provider: id, signup }));
     } catch (err) {
       const text = errorMessage(err);
-      if (!/cancelled/i.test(text)) setError(text);
+      if (/no OAuth app configured/i.test(text)) setError(t("onboarding.account.notReady"));
+      else if (!/cancelled/i.test(text)) setError(text);
     } finally {
       setWaiting(false);
     }
   };
 
   const promise = <p className={css.plain}>{server ? t("onboarding.account.server", { name: server.name }) : t("onboarding.account.direct")}</p>;
+  const failed = error && <p role="alert" className={shared.error}>{error}</p>;
+  const wait = (
+    <div className={`${shared.group} ${shared.fact}`} role="status">
+      <span>{t("onboarding.account.waiting")}</span>
+      <Button type="button" variant="ghost" onClick={() => void call("cancel_oauth", {}).catch(() => {})}>{t("onboarding.account.cancel")}</Button>
+    </div>
+  );
+  // A real password has no place in a demo.
+  if (DEMO) {
+    return (
+      <div className={css.stack}>
+        <p className={css.plain}>{t("demo.noAccounts")}</p>
+        <Button size="lg" onClick={leaveDemo}>{t("demo.exit")}</Button>
+      </div>
+    );
+  }
+  if (provider === "emayler") {
+    return (
+      <div className={css.stack}>
+        <h2 className={shared.title} data-sub="">Emayler</h2>
+        <p className={css.plain}>{t("onboarding:emaylerDescription")}</p>
+        {waiting ? wait : (
+          <div className={css.tight}>
+            <Button size="lg" onClick={() => void oauth("emayler", true)}>{t("onboarding:createEmaylerAccount")}</Button>
+            <Button size="lg" variant="secondary" onClick={() => void oauth("emayler")}>{t("onboarding:signInWithEmayler")}</Button>
+            <Button variant="ghost" onClick={() => setProvider(null)}>{t("onboarding.account.change")}</Button>
+          </div>
+        )}
+        {failed}
+      </div>
+    );
+  }
   if (provider) return <PasswordForm key={provider} provider={provider} promise={promise} onBack={() => setProvider(null)} onAdded={added} />;
 
   const row = (icon: ReactNode, name: string, onClick: () => void, hint?: string) => <LinkRow icon={icon} label={t(`onboarding.account.${name}`)} hint={hint} onClick={onClick} />;
@@ -70,20 +91,18 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
     <div className={css.stack}>
       {promise}
       {waiting ? (
-        <div className={`${shared.group} ${shared.fact}`} role="status">
-          <span>{t("onboarding.account.waiting")}</span>
-          <Button type="button" variant="ghost" onClick={() => void call("cancel_oauth", {}).catch(() => {})}>{t("onboarding.account.cancel")}</Button>
-        </div>
+        wait
       ) : (
         <div className={shared.group}>
           {row(GOOGLE, "google", () => void oauth("gmail"))}
           {row(MICROSOFT, "microsoft", () => void oauth("microsoft"))}
+          {row(<EmaylerLogo />, "emayler", () => setProvider("emayler"))}
           {row(<Cloud size={22} strokeWidth={1.75} />, "icloud", () => setProvider("icloud"))}
           {row(<Zap size={22} strokeWidth={1.75} />, "fastmail", () => setProvider("fastmail"))}
           {row(<Mail size={22} strokeWidth={1.75} />, "other", () => setProvider("other"), t("onboarding.account.otherHint"))}
         </div>
       )}
-      {error && <p role="alert" className={shared.error}>{error}</p>}
+      {failed}
     </div>
   );
 }

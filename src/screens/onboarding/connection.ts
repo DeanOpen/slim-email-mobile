@@ -1,6 +1,13 @@
 import { create } from "zustand";
 
 /**
+ * The one switch for everything about your own server, in onboarding and in
+ * Settings. Off in every build until the real connection is in: a store build
+ * may not show something that only looks finished.
+ */
+export const SERVER_READY = import.meta.env.VITE_SERVER === "1";
+
+/**
  * How this device gets its mail. MOCK: no server exists yet, so `findServer`,
  * `signIn` and the device list are stand-ins that never touch the network.
  * The real client replaces this file and keeps its shape.
@@ -30,7 +37,7 @@ const DEVICES: Device[] = [{ id: "mac", kind: "desktop" }, { id: "tab", kind: "t
 
 function saved(): Partial<ConnectionState> {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<ConnectionState>;
+    return SERVER_READY ? (JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<ConnectionState>) : {};
   } catch {
     return {};
   }

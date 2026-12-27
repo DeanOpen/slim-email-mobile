@@ -11,6 +11,7 @@ import { FONT_PRESETS, normalizeFontFamily } from "@core/lib/font";
 import { stepZoom, ZOOM_LEVELS, zoomPercent } from "@core/lib/zoom";
 import { ChipGroup } from "../../kit/chip-group/chip-group";
 import { IconButton } from "../../ui/basics";
+import { DEMO } from "../../demo/mode";
 import { useConnection } from "../onboarding/connection";
 import { isDark } from "./apply";
 import { changedColors, ColorsSheet } from "./colors";
@@ -232,7 +233,7 @@ export function Notifications({ s }: { s: Settings }) {
         <Flip s={s} k="sendSoundEnabled" label={t("settings:sendSound.label")} />
         <Flip s={s} k="copyVerificationCodes" label={t("settings:verificationCodes.label")} hint={t("mobile:settings.notifications.codesHint")} />
       </Group>
-      <Group title={t("mobile:settings.notifications.permission")} scope="device" note={t("mobile:settings.notifications.permissionHint")}>
+      {!DEMO && <Group title={t("mobile:settings.notifications.permission")} scope="device" note={t("mobile:settings.notifications.permissionHint")}>
         {allowed === "ask" ? (
           <div className={css.block}>
             <Button
@@ -246,7 +247,7 @@ export function Notifications({ s }: { s: Settings }) {
         ) : (
           <p className={css.fact}>{t(`mobile:settings.notifications.${allowed}`)}</p>
         )}
-      </Group>
+      </Group>}
     </>
   );
 }

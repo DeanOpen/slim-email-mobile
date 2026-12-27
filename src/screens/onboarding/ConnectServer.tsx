@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { QrCode } from "lucide-react";
 import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
+import { useBackButton } from "../../input/useBackButton";
 import { PasswordField } from "../../kit/password-field/password-field";
-import { css as shared, Note, PaneSheet } from "../settings/parts";
-import { findServer, parseCode, SAMPLE_CODE, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
+import { css as shared, Note } from "../settings/parts";
+import { findServer, parseCode, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
 import { LinkHelp } from "./LinkHelp";
 import css from "./onboarding.module.css";
+import { ScanCode } from "./ScanCode";
 
 /** The code from the desktop app first, or an address and sign-in. MOCK behind `connection.ts`. */
 export function ConnectServer({ onConnected }: { onConnected: () => void }) {
@@ -16,20 +18,22 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
   const [address, setAddress] = useState("");
   const [problem, setProblem] = useState<AddressProblem | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [scanFailed, setScanFailed] = useState(false);
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
   const [failed, setFailed] = useState<"wrong" | "missing" | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useBackButton(server ? 1 : 0, () => setServer(null));
+
   const connect = (info: ServerInfo, name: string) => {
     useConnection.getState().set({ mode: "server", server: { ...info, user: name } });
     onConnected();
   };
+  /** Whether the code was one of ours. */
   const pair = (code: string) => {
     const found = parseCode(code);
     if (found) connect(found, found.user);
-    else setScanFailed(true);
+    return found != null;
   };
   const find = async () => {
     setBusy(true);
@@ -125,19 +129,7 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
       </div>
       <Note>{t("onboarding.server.safety")}</Note>
       <p className={shared.hint}>{t("onboarding.server.preview")}</p>
-      {scanning && (
-        <PaneSheet title={t("onboarding.server.scanTitle")} onClose={() => setScanning(false)}>
-          <p className={css.plain}>{t("onboarding.server.scanBody")}</p>
-          <div className={css.viewfinder}>
-            <div>
-              <QrCode size={48} strokeWidth={1.25} aria-hidden />
-              <p>{t("onboarding.server.scanPreview")}</p>
-            </div>
-          </div>
-          {scanFailed && <p role="alert" className={shared.error}>{t("onboarding.server.badCode")}</p>}
-          <Button type="button" size="lg" onClick={() => pair(SAMPLE_CODE)}>{t("onboarding.server.sample")}</Button>
-        </PaneSheet>
-      )}
+      {scanning && <ScanCode onCode={pair} onClose={() => setScanning(false)} />}
     </form>
   );
 }

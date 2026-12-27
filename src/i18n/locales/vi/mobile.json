@@ -194,7 +194,10 @@
     "noteLabel": "Cần sửa gì?",
     "noteHint": "Không bắt buộc. Trợ lý sẽ làm lại theo ý này.",
     "waiting": "Chỉ thực hiện khi bạn duyệt",
-    "restored": "Đã đưa trở lại"
+    "restored": "Đã đưa trở lại",
+    "report": "Báo cáo câu trả lời này",
+    "reportSubject": "Câu trả lời AI cần kiểm tra",
+    "reportBody": "Câu trả lời này sai ở đâu?\n\n\nCâu hỏi: {{question}}\n\nTrả lời: {{answer}}"
   },
   "outboxScreen": {
     "title": "Hộp thư đi",
@@ -268,7 +271,8 @@
       "apps": "Ứng dụng đăng nhập riêng",
       "tab": "Sửa tab",
       "newTab": "Tab mới",
-      "rule": "Quy tắc"
+      "rule": "Quy tắc",
+      "about": "Giới thiệu"
     },
     "detail": {
       "direct": "Trực tiếp",
@@ -400,7 +404,7 @@
     "notifications": {
       "new": "Thư mới",
       "enabled": "Báo cho tôi",
-      "enabledHint": "Khi có thư đến lúc ứng dụng đang đóng.",
+      "enabledHint": "Khi có thư mới.",
       "sounds": "Âm thanh và tiện ích",
       "codesHint": "Mã dùng một lần được chép thẳng vào bộ nhớ tạm.",
       "meetings": "Nhắc cuộc họp",
@@ -409,7 +413,7 @@
       "allowed": "Đã cho phép",
       "ask": "Cho phép",
       "blocked": "Bị chặn trong cài đặt hệ thống",
-      "direct": "Chế độ trực tiếp không có thông báo đẩy. Thư mới và lời nhắc sẽ hiện khi bạn mở ứng dụng lần tới.",
+      "direct": "Thư mới và lời nhắc hiện khi ứng dụng đang chạy. Hệ thống có thể tạm dừng ứng dụng ở chế độ nền.",
       "server": "Máy chủ của bạn mã hóa từng thông báo cho thiết bị này. Bên chuyển tiếp không đọc được nội dung."
     },
     "signatures": {
@@ -730,25 +734,11 @@
     "startTitle": "Tìm bất kỳ email nào"
   },
   "onboarding": {
-    "step": "Bước {{n}}/{{total}}",
-    "continue": "Tiếp tục",
-    "mode": {
-      "title": "Bạn muốn nhận thư trên thiết bị này bằng cách nào?",
-      "body": "Bạn có thể đổi sau trong Cài đặt.",
-      "direct": "Trực tiếp",
-      "directText": "Thiết bị này tự kết nối với nhà cung cấp thư. Thư hẹn giờ chỉ được gửi khi ứng dụng chạy lần tới.",
-      "server": "Máy chủ riêng của bạn",
-      "serverText": "Máy chủ do bạn vận hành giữ một bản sao thư và gửi đúng giờ, kể cả khi thiết bị này tắt.",
-      "directFacts": {
-        "f1": "Thư mới và lời nhắc hiện khi bạn mở ứng dụng.",
-        "f2": "Cài đặt và bản nháp chỉ nằm trên thiết bị này."
-      },
-      "serverFacts": {
-        "f1": "Thư, bản nháp và cài đặt giống nhau trên mọi thiết bị.",
-        "f2": "Kết nối và ổ đĩa của máy chủ đều được mã hóa.",
-        "f3": "Người kiểm soát máy đó vẫn có thể đọc thư của bạn."
-      },
-      "about": "Những điều cần biết"
+    "welcome": {
+      "text": "Thư và lịch trong một ứng dụng nhanh. Thư của bạn không bao giờ đi qua chúng tôi.",
+      "add": "Thêm tài khoản email",
+      "server": "Dùng máy chủ riêng",
+      "demo": "Dùng thử"
     },
     "server": {
       "title": "Kết nối máy chủ của bạn",
@@ -773,11 +763,7 @@
       "change": "Dùng máy chủ khác",
       "wrong": "Tên và mật khẩu không khớp. Hãy kiểm tra cả hai rồi thử lại.",
       "missing": "Hãy điền cả hai ô để đăng nhập.",
-      "scanTitle": "Quét mã",
-      "scanBody": "Trên máy tính, mở Slim Email, rồi vào Cài đặt, Đồng bộ, Thêm thiết bị.",
-      "badCode": "Mã này không phải của Slim Email, hoặc không có chứng chỉ để kiểm tra. Hãy hiện mã mới trên máy tính.",
-      "scanPreview": "Máy ảnh chưa được kết nối trong bản xem trước này.",
-      "sample": "Dùng mã mẫu"
+      "badCode": "Mã này không phải của Slim Email, hoặc không có chứng chỉ để kiểm tra. Hãy hiện mã mới trên máy tính."
     },
     "link": {
       "title": "Vừa cài lại, hoặc không quét được?",
@@ -819,7 +805,9 @@
       "change": "Chọn nhà cung cấp khác",
       "missing": "Hãy điền email và mật khẩu.",
       "missingHost": "Hãy điền cả hai máy chủ thư.",
-      "failed": "Không đăng nhập được. {{detail}}"
+      "failed": "Không đăng nhập được. {{detail}}",
+      "emayler": "Emayler",
+      "notReady": "Cách đăng nhập này chưa được thiết lập trong phiên bản này. Hãy chọn nhà cung cấp khác hoặc Tài khoản khác."
     },
     "done": {
       "title": "Mọi thứ đã sẵn sàng",
@@ -828,6 +816,12 @@
       "server": "Qua {{name}}",
       "another": "Thêm tài khoản khác",
       "open": "Mở hộp thư đến"
+    },
+    "notify": {
+      "title": "Biết ngay khi có thư",
+      "body": "Slim Email có thể báo khi có thư mới và trước khi cuộc họp bắt đầu. Bạn chọn loại thông báo trong Cài đặt.",
+      "allow": "Cho phép thông báo",
+      "skip": "Để sau"
     }
   },
   "languages": {
@@ -836,6 +830,48 @@
     "all": "Tất cả ngôn ngữ",
     "none": "Không có ngôn ngữ nào tên như vậy",
     "settings": "Cài đặt dịch"
+  },
+  "demo": {
+    "name": "Bản dùng thử",
+    "about": "Thư mẫu, không gửi gì đi",
+    "exit": "Thoát dùng thử",
+    "exitHint": "Xóa bản dùng thử và mở ứng dụng không có thư mẫu.",
+    "noAccounts": "Đây là bản dùng thử. Hãy thoát để thêm tài khoản của bạn.",
+    "translate": "Bản dùng thử dịch được thư tiếng Pháp của Chloé.",
+    "link": "Liên kết trong thư mẫu không dẫn đến đâu.",
+    "file": "Bản dùng thử không lưu tệp."
+  },
+  "about": {
+    "legal": "Pháp lý",
+    "privacy": "Chính sách quyền riêng tư",
+    "terms": "Điều khoản sử dụng",
+    "support": "Viết cho bộ phận hỗ trợ",
+    "licences": "Giấy phép mã nguồn mở",
+    "own": "Slim Email là phần mềm tự do theo GNU Affero General Public License, phiên bản 3. Ứng dụng được xây dựng với:"
+  },
+  "erase": {
+    "title": "Xóa tất cả",
+    "about": "Xóa khỏi thiết bị này mọi tài khoản cùng thư, tệp và thông tin đăng nhập, bản nháp chưa gửi, khóa AI và những gì bạn đã viết trong Cài đặt. Thư của bạn vẫn còn ở nhà cung cấp.",
+    "action": "Xóa tất cả trên thiết bị này",
+    "confirm": "Chạm lần nữa để xóa",
+    "busy": "Đang xóa"
+  },
+  "aiConsent": {
+    "title": "Cho {{name}} đọc nội dung này?",
+    "what": "Nội dung thư và bản nháp được gửi đến {{name}} khi bạn dùng AI với chúng hoặc hỏi trợ lý về thư của bạn.",
+    "why": "Nội dung đó dùng để viết tóm tắt, thư trả lời, bản dịch và câu trả lời. Nếu bạn bật phân loại hoặc quy tắc bằng AI, thư mới cũng được gửi đến đó.",
+    "how": "{{name}} xử lý nội dung theo điều khoản riêng của họ. Bạn có thể rút lại trong Cài đặt, AI.",
+    "address": "Địa chỉ: {{host}}",
+    "agree": "Đồng ý",
+    "notNow": "Để sau",
+    "needed": "AI vẫn tắt cho đến khi bạn đồng ý chia sẻ nội dung với nhà cung cấp.",
+    "section": "Ai được đọc thư của bạn",
+    "note": "Khi rút lại, khóa AI trên thiết bị này cũng bị xóa.",
+    "since": "Đã đồng ý ngày {{date}}",
+    "withdraw": "Rút lại",
+    "withdrawn": "{{name}} không còn nhận thư của bạn",
+    "waiting": "Chưa đồng ý nên chưa gửi gì",
+    "review": "Xem lại"
   },
   "widgets": {
     "title": "Tiện ích màn hình chính",

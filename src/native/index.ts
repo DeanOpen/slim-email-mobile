@@ -5,6 +5,8 @@ import type { AttachmentMeta, DraftAttachment, Settings } from "@core/ipc/types"
 import { printThread } from "@core/lib/print";
 import { queryClient } from "@core/queries/client";
 import { useUi } from "@core/stores/ui";
+import { DEMO } from "../demo/mode";
+import { LINKS } from "../links";
 import { bytesOf } from "./bytes";
 
 export { haptic } from "./haptic";
@@ -14,7 +16,9 @@ export { haptic } from "./haptic";
  * sharing, vibration, other apps, paper. Each has a version that works in a
  * plain browser, so nothing on screen is ever a dead end.
  */
-export const isNative = "__TAURI_INTERNALS__" in window;
+const inApp = "__TAURI_INTERNALS__" in window;
+/** Not in the demo: its files and accounts don't exist, so it behaves like the browser version. */
+export const isNative = inApp && !DEMO;
 
 const say = (kind: "info" | "error", message: string) => void useUi.getState().pushToast({ kind, message, durationMs: 3500 });
 
@@ -22,8 +26,10 @@ const say = (kind: "info" | "error", message: string) => void useUi.getState().p
 export function openLink(href: string) {
   if (/^mailto:/i.test(href)) return writeTo(href);
   if (!/^(https?|tel):/i.test(href)) return;
+  // Addresses in the sample mail belong to nobody. Only the app's own pages open.
+  if (DEMO && !Object.values<string>(LINKS).includes(href)) return say("info", i18n.t("mobile:demo.link"));
   const inBrowser = () => void window.open(href, "_blank", "noopener,noreferrer");
-  if (!isNative) return inBrowser();
+  if (!inApp) return inBrowser();
   void import("@tauri-apps/plugin-opener").then((m) => m.openUrl(href)).catch(inBrowser);
 }
 
@@ -121,6 +127,7 @@ export async function openFile(file: AttachmentMeta) {
 
 export async function saveFile(file: AttachmentMeta) {
   const name = file.filename || i18n.t("thread:attachment.fallbackName");
+  if (DEMO) return say("info", i18n.t("mobile:demo.file"));
   try {
     if (isNative) {
       const { save } = await import("@tauri-apps/plugin-dialog");

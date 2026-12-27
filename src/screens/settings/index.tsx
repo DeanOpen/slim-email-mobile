@@ -1,22 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Bell, BookOpen, CalendarDays, ChartColumn, HardDrive, Inbox, KeyRound, Keyboard, Languages, ListFilter, Palette, PanelsTopLeft, PenLine, RefreshCw, Rows3,
+  Bell, BookOpen, CalendarDays, ChartColumn, HardDrive, Inbox, Info, KeyRound, Keyboard, Languages, ListFilter, LogOut, Palette, PanelsTopLeft, PenLine, RefreshCw, Rows3,
   Signature, Sparkles, Tag, TextQuote, TextSearch, UsersRound, Workflow,
 } from "lucide-react";
 import { SearchField } from "@kit/search-field/search-field";
 import type { AiAutomationRule, Settings } from "@core/ipc/types";
-import { appVersion } from "@core/ipc/updater";
 import { commandScore } from "@core/keyboard/commandScore";
 import { useAiStatus, useSettings, useSplits } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
-import { openLink } from "../../native";
+import { DEMO, leaveDemo } from "../../demo/mode";
 import { useBackButton } from "../../input/useBackButton";
-import { Logo } from "../../ui/basics";
 import { InDeck } from "../../ui/deck";
 import { AddAccount } from "../onboarding/AddAccount";
 import { ConnectServer } from "../onboarding/ConnectServer";
-import { useConnection } from "../onboarding/connection";
+import { SERVER_READY, useConnection } from "../onboarding/connection";
+import { AboutPage, Version } from "./about";
 import { AccountsPage, useShownAccounts } from "./accounts";
 import { applyAppearance } from "./apply";
 import { PaneDivider } from "../../kit/pane-divider/pane-divider";
@@ -42,6 +41,9 @@ import { SignatureEditor, SignaturesPage } from "./signatures";
 
 export { applyAppearance };
 
+/** Pages that exist in this build. */
+const here = (page: Top) => page !== "server" || SERVER_READY;
+
 /** The open page, one level below it when there is one, and the setting a search led to. */
 type Path = {
   page: Top;
@@ -52,7 +54,7 @@ type Path = {
 const ICONS: Record<Top, typeof Inbox> = {
   accounts: UsersRound, server: RefreshCw, inbox: Inbox, reading: BookOpen, writing: PenLine, signatures: Signature, notifications: Bell, calendar: CalendarDays,
   tabs: Rows3, labels: Tag, snippets: TextQuote, rules: Workflow, ai: Sparkles, sorting: ListFilter, translation: Languages, search: TextSearch,
-  appearance: Palette, layout: PanelsTopLeft, shortcuts: Keyboard, stats: ChartColumn, storage: HardDrive, apps: KeyRound,
+  appearance: Palette, layout: PanelsTopLeft, shortcuts: Keyboard, stats: ChartColumn, storage: HardDrive, apps: KeyRound, about: Info,
 };
 
 /** A tab of its own, so its first page has no way back. */
@@ -74,7 +76,8 @@ export function SettingsScreen() {
   useEffect(() => {
     if (!asked) return;
     useUi.getState().set({ settingsTab: null });
-    if (FROM_DESKTOP[asked]) setPath({ page: FROM_DESKTOP[asked] });
+    const page = FROM_DESKTOP[asked];
+    if (page) setPath({ page: here(page) ? page : "accounts" });
   }, [asked]);
   const detailRef = useRef<HTMLDivElement>(null);
   useFound(detailRef, path);
@@ -196,7 +199,7 @@ function Menu({ s, current, onOpen }: { s: Settings; current: Top | null; onOpen
   const results = useMemo(() => {
     const q = query.trim();
     if (!q) return null;
-    const scored = ENTRIES.map((x) => {
+    const scored = ENTRIES.filter((x) => here(x.page)).map((x) => {
       const label = t(x.label as never) as string;
       const page = t(`mobile:settings.page.${x.page}`);
       return { ...x, text: label, where: page, score: commandScore(`${label} ${page} ${x.words}`, q) };
@@ -222,9 +225,14 @@ function Menu({ s, current, onOpen }: { s: Settings; current: Top | null; onOpen
   return (
     <div className={css.column}>
       <div className={css.find}>{search}</div>
-      {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((g) => <Group key={g} title={t(`mobile:settings.group.${g}`)}>{PAGES[g].map(row)}</Group>)}
-      <p className={css.note} style={{ paddingTop: 0 }}>{t(server ? "mobile:settings.legendShared" : "mobile:settings.legendDirect")}</p>
-      <About />
+      {DEMO && (
+        <div className={css.group}>
+          <LinkRow tone="accent" icon={<LogOut size={22} strokeWidth={1.75} />} label={t("mobile:demo.exit")} hint={t("mobile:demo.exitHint")} onClick={leaveDemo} />
+        </div>
+      )}
+      {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((g) => <Group key={g} title={t(`mobile:settings.group.${g}`)}>{PAGES[g].filter(here).map(row)}</Group>)}
+      {SERVER_READY && <p className={css.note} style={{ paddingTop: 0 }}>{t(server ? "mobile:settings.legendShared" : "mobile:settings.legendDirect")}</p>}
+      <Version />
     </div>
   );
 }
@@ -265,31 +273,6 @@ function Body({ s, path, go, up, short, wide }: { s: Settings; path: Path; go: (
     case "stats": return <StatsPage />;
     case "storage": return <StoragePage />;
     case "apps": return <AppsPage s={s} />;
+    case "about": return <AboutPage />;
   }
-}
-
-const LINKS = [
-  ["website", "https://slim.email"],
-  ["whatsNew", "https://slim.email/changelog/"],
-  ["sourceCode", "https://github.com/NextOSP/comail"],
-  ["reportProblem", "https://github.com/NextOSP/comail/issues/new"],
-] as const;
-
-function About() {
-  const { t } = useTranslation("settings");
-  const [version, setVersion] = useState("");
-  useEffect(() => {
-    void appVersion().then(setVersion);
-  }, []);
-  return (
-    <>
-      <Group title={t("about.section")}>
-        {LINKS.map(([key, url]) => <LinkRow key={key} label={t(`about.${key}`)} onClick={() => void openLink(url)} />)}
-      </Group>
-      <p className={css.about}>
-        <Logo size={28} />
-        <span>Slim Email {version}</span>
-      </p>
-    </>
-  );
 }

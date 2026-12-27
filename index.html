@@ -10,6 +10,27 @@
     <meta name="application-name" content="Slim Email" />
     <meta name="apple-mobile-web-app-title" content="Slim Email" />
     <title>Slim Email</title>
+    <script id="demo">
+      // The demo (src/demo). It never reads or changes what the real app keeps on this device, and nothing it shows may come from outside the app.
+      (function () {
+        try { if (sessionStorage.getItem("slimmail.demo") !== "1") return; } catch (e) { return; }
+        var kept = new Map();
+        Object.defineProperty(window, "localStorage", { configurable: true, value: {
+          get length() { return kept.size; },
+          key: function (i) { return Array.from(kept.keys())[i] || null; },
+          getItem: function (k) { return kept.has(String(k)) ? kept.get(String(k)) : null; },
+          setItem: function (k, v) { kept.set(String(k), String(v)); },
+          removeItem: function (k) { kept.delete(String(k)); },
+          clear: function () { kept.clear(); }
+        } });
+        document.documentElement.dataset.demo = "";
+        var rule = document.createElement("meta");
+        rule.httpEquiv = "Content-Security-Policy";
+        // ipc: is the bridge to the app's own native half; ws: only the development server's.
+        rule.content = "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' data: blob: ipc: http://ipc.localhost ws://127.0.0.1:1430; form-action 'none'";
+        document.head.appendChild(rule);
+      })();
+    </script>
     <script>
       // Right colours on the first paint, before any module loads.
       (function () {

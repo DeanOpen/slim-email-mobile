@@ -16,7 +16,8 @@ import { queryClient } from "@core/queries/client";
 import { useEmbeddingStatus } from "@core/queries/hooks";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { isNative, pickFiles } from "../../native";
-import { ActionRow, complain, css, Fact, Group, LinkRow, PaneSheet, PickRow, save, say, Segmented, ToggleRow, useBusy } from "./parts";
+import { eraseEverything } from "./erase";
+import { ActionRow, complain, ConfirmButton, css, Fact, Group, LinkRow, PaneSheet, PickRow, save, say, Segmented, ToggleRow, useBusy } from "./parts";
 
 export function SearchPage({ s }: { s: Settings }) {
   const { t } = useTranslation(["mobile", "settings"]);
@@ -78,7 +79,21 @@ export function StoragePage() {
         <Fact label={t("mobile:set.storage.used")} value={used == null ? "…" : formatSize(used)} />
       </Group>
       <Transfer />
+      <Erase />
     </>
+  );
+}
+
+/** Every account, email, key and setting on this device, in two taps. */
+function Erase() {
+  const { t } = useTranslation("mobile");
+  const [busy, run] = useBusy();
+  return (
+    <Group title={t("erase.title")} note={t("erase.about")}>
+      <div className={css.block}>
+        {busy ? <p role="status">{t("erase.busy")}</p> : <ConfirmButton label={t("erase.action")} confirm={t("erase.confirm")} onConfirm={() => void run(eraseEverything)} />}
+      </div>
+    </Group>
   );
 }
 
