@@ -28,7 +28,6 @@ import { Month } from "./Month";
 import { usePane } from "./usePane";
 import c from "./calendar.module.css";
 import s from "./screen.module.css";
-import "./strings";
 
 export interface ScreenProps {
   onOpenThread: (threadId: number) => void;

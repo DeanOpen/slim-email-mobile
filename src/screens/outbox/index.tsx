@@ -23,7 +23,6 @@ import { usePane } from "../calendar/usePane";
 import { cancelSend, retryNow, sendNow, signInAgain, useOutbox, type Group, type Waiting } from "./useOutbox";
 import s from "../calendar/screen.module.css";
 import css from "./outbox.module.css";
-import "./strings";
 
 const GROUPS: Group[] = ["failed", "sending", "scheduled"];
 

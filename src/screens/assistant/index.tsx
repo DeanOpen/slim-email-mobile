@@ -26,7 +26,6 @@ import { Answer } from "./Answer";
 import { ApprovalCard } from "./Approval";
 import { cited, stepTitles, summary, toCall, undoOf } from "./steps";
 import css from "./assistant.module.css";
-import "./strings";
 
 let listening = false;
 /** Once for the life of the app: an answer keeps arriving while the person

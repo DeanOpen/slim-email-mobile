@@ -5,7 +5,6 @@ import { Button } from "@kit/button/button";
 import { CopyButton } from "@kit/copy-button/copy-button";
 import { css as shared, LinkRow, PaneSheet } from "../settings/parts";
 import css from "./onboarding.module.css";
-import "./strings";
 
 /** The same command for each way of running the server. */
 const COMMANDS = [

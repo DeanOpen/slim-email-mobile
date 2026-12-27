@@ -1,6 +1,5 @@
 import type { RuleCondition } from "@core/ipc/types";
 import { isGroup } from "@core/lib/ruleCondition";
-import "./strings-more";
 
 /** The group or test itself, and whether it is turned around. */
 export const unwrap = (c: RuleCondition): [Exclude<RuleCondition, { kind: "not" }>, boolean] => {

@@ -14,7 +14,6 @@ import { AddAccount } from "./AddAccount";
 import { ConnectServer } from "./ConnectServer";
 import { useConnection } from "./connection";
 import css from "./onboarding.module.css";
-import "./strings";
 
 type Mode = "direct" | "server";
 type Step = "mode" | "server" | "account" | "done";
