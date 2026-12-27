@@ -1,11 +1,14 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Laptop, LogOut, Server, Smartphone, Tablet } from "lucide-react";
+import { Laptop, LogOut, Plus, QrCode, Server, Smartphone, Tablet } from "lucide-react";
 import { Button } from "@kit/button/button";
 import i18n from "@core/i18n";
 import { useUi } from "@core/stores/ui";
 import { useConnection } from "../onboarding/connection";
+import { LinkHelp } from "../onboarding/LinkHelp";
+import shown from "../onboarding/onboarding.module.css";
 import { IconButton } from "../../ui/basics";
-import { css, Group, LinkRow, Note, PickRow } from "./parts";
+import { css, Group, LinkRow, Note, PaneSheet, PickRow } from "./parts";
 
 function undoable(message: string, undo: () => void) {
   useUi.getState().pushToast({ kind: "info", message, actionLabel: i18n.t("mobile:undo"), onAction: undo, durationMs: 6000 });
@@ -13,6 +16,7 @@ function undoable(message: string, undo: () => void) {
 
 export function ServerPage({ onConnect }: { onConnect: () => void }) {
   const { t } = useTranslation("mobile");
+  const [adding, setAdding] = useState(false);
   const { mode, server, devices, offlineDays, set } = useConnection();
   if (mode !== "server" || !server) {
     return (
@@ -30,6 +34,7 @@ export function ServerPage({ onConnect }: { onConnect: () => void }) {
           </ul>
           <Button size="lg" className={css.wide} onClick={onConnect}>{t("settings.server.connect")}</Button>
         </section>
+        <div className={css.group}><LinkHelp row /></div>
         <Note>{t("settings.server.preview")}</Note>
       </>
     );
@@ -88,7 +93,20 @@ export function ServerPage({ onConnect }: { onConnect: () => void }) {
             undoable(t("settings.server.signedOut", { name }), () => set({ devices }));
           });
         })}
+        <LinkRow tone="accent" icon={<Plus size={22} strokeWidth={1.75} />} label={t("settings.server.addDevice")} onClick={() => setAdding(true)} />
+        <LinkHelp row />
       </Group>
+      {adding && (
+        <PaneSheet title={t("settings.server.addDevice")} onClose={() => setAdding(false)}>
+          <p className={shown.plain}>{t("settings.server.addDeviceText")}</p>
+          <div className={shown.viewfinder}>
+            <div>
+              <QrCode size={48} strokeWidth={1.25} aria-hidden />
+              <p>{t("settings.server.addDevicePreview")}</p>
+            </div>
+          </div>
+        </PaneSheet>
+      )}
       <Group title={t("settings.server.thisDevice")} scope="device">
         <LinkRow
           tone="danger"

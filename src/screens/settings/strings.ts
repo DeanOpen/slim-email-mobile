@@ -93,6 +93,8 @@ const settings = {
     safety: "The connection and the server's disk are encrypted. Anyone who controls that machine could still read your mail.",
     identity: "Server identity", byCode: "Matched by code", byHttps: "Trusted certificate",
     devices: "Devices", thisDevice: "This device", desktop: "Slim Email on Mac", desktopSeen: "Active 2 hours ago", tablet: "Tablet", tabletSeen: "Active yesterday",
+    addDevice: "Add a device", addDeviceText: "On the new device, open Slim Email, choose Your own server and scan this code.",
+    addDevicePreview: "The code appears here once there is a server.",
     signOutDevice: "Sign out {{name}}", signedOut: "{{name}} signed out",
     offline: "Mail kept on this device", offlineHint: "Older mail loads when you open it. Every subject and sender stays searchable.",
     days: "{{n}} days", year: "1 year",

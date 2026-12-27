@@ -43,6 +43,17 @@ const onboarding = {
     scanPreview: "The camera isn't connected in this preview.",
     sample: "Use a sample code",
   },
+  link: {
+    title: "Reinstalled, or can't scan?",
+    device: "From a connected device",
+    deviceText: "In Slim Email, open Settings, Sync and server, then Add a device.",
+    command: "From the server itself",
+    commandText: "Run the command that matches your setup. It prints a link: open it on this device.",
+    compose: "Docker Compose", docker: "Docker", plain: "Without Docker",
+    copy: "Copy the command: {{name}}",
+    login: "With your login",
+    loginText: "Type the server's address, then your user name and password.",
+  },
   account: {
     title: "Add your mail account",
     direct: "Your password stays in this device's secure storage.",

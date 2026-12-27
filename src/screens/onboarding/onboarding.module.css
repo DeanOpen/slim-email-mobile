@@ -38,3 +38,12 @@
 .ok { color: var(--success); }
 
 .or { margin: var(--space-4) 0 0; font-size: var(--text-base); font-weight: 500; }
+
+.way h3 { margin: 0; font-size: var(--text-base); font-weight: 500; }
+.way p { margin: var(--space-1) 0 0; color: var(--text-secondary); text-wrap: pretty; }
+.way ul { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.command { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); }
+.command > div { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.command span { color: var(--text-secondary); font-size: var(--text-sm); }
+/* Whole at any width: a command cut short can't be checked before running it. */
+.command code { font-family: ui-monospace, "SF Mono", Menlo, "Roboto Mono", monospace; font-size: var(--text-sm); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }

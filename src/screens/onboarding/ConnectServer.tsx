@@ -6,6 +6,7 @@ import { Input } from "@kit/input/input";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { css as shared, Note, PaneSheet } from "../settings/parts";
 import { findServer, parseCode, SAMPLE_CODE, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
+import { LinkHelp } from "./LinkHelp";
 import css from "./onboarding.module.css";
 import "./strings";
 
@@ -121,6 +122,7 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
       />
       <div className={css.tight}>
         <Button type="submit" variant="secondary" size="lg" loading={busy}>{t("onboarding.server.find")}</Button>
+        <LinkHelp />
       </div>
       <Note>{t("onboarding.server.safety")}</Note>
       <p className={shared.hint}>{t("onboarding.server.preview")}</p>
