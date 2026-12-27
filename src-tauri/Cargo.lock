@@ -721,7 +721,7 @@ dependencies = [
 
 [[package]]
 name = "comail-api"
-version = "0.2.73"
+version = "0.2.74"
 dependencies = [
  "async-trait",
  "chrono",
@@ -745,7 +745,7 @@ dependencies = [
 
 [[package]]
 name = "comail-core"
-version = "0.2.73"
+version = "0.2.74"
 dependencies = [
  "ammonia",
  "anyhow",
@@ -798,7 +798,7 @@ dependencies = [
 
 [[package]]
 name = "comail-protocol"
-version = "0.2.73"
+version = "0.2.74"
 dependencies = [
  "serde",
  "serde_json",
@@ -4595,7 +4595,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "slim-email-mobile"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "comail-api",
  "comail-core",

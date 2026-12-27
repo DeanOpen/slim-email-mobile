@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ExternalLink } from "lucide-react";
 import type { Settings } from "@core/ipc/types";
+import { entraAppUrl } from "@core/lib/entraApp";
 import { openLink } from "../../native";
 import { Zoom } from "./zoom";
 import { Col, Cols, css, Group, LinkRow, save, TextRow } from "./parts";
@@ -16,11 +17,13 @@ export const MS_APP = APPS.ms;
 function OwnApp({ s, app }: { s: Settings; app: keyof typeof APPS }) {
   const { t } = useTranslation(["mobile", "settings"]);
   const a = APPS[app];
+  // Once the ID is filled in, straight to that app.
+  const own = app === "ms" ? entraAppUrl(s.msClientId) : null;
   return (
     <Group title={t(`settings:oauth.guide.${app}Title`)} scope="shared">
       <TextRow code label={t(`settings:oauth.${app}ClientIdLabel`)} placeholder={a.example} value={s[a.id]} detail={s[a.id] || t("settings:oauth.notSetUp")} onSave={(x) => save({ [a.id]: x })} />
       <TextRow code label={t(`settings:oauth.${app}ClientSecretLabel`)} about={t(`settings:oauth.${app}ClientSecretHint`)} value={s[a.secret]} detail={t(s[a.secret] ? "mobile:settings.ai.keySet" : "mobile:settings.ai.keyMissing")} onSave={(x) => save({ [a.secret]: x })} />
-      <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t(`settings:oauth.guide.${a.open}`)} onClick={() => openLink(a.url)} />
+      <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t(own ? "settings:oauth.guide.openMsApp" : `settings:oauth.guide.${a.open}`)} onClick={() => openLink(own ?? a.url)} />
       <details className={css.more}>
         <summary className={css.row}>{t("settings:oauth.howTo")}</summary>
         <ol className={css.steps}>{a.steps.map((k) => <li key={k}>{t(`settings:oauth.guide.${k}`)}</li>)}</ol>

@@ -5,6 +5,7 @@ import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
 import { call } from "@core/ipc/commands";
 import { errorMessage, parseError } from "@core/ipc/errors";
+import { entraAppUrl } from "@core/lib/entraApp";
 import type { Account, AddPasswordAccountArgs } from "@core/ipc/types";
 import { queryClient } from "@core/queries/client";
 import { useSettings } from "@core/queries/hooks";
@@ -145,7 +146,8 @@ function MicrosoftApp({
 }: { known: string; waiting: ReactNode; failed: ReactNode; onBack: () => void; onSignIn: (id: string) => Promise<void> }) {
   const { t } = useTranslation(["mobile", "settings"]);
   const [id, setId] = useState(known);
-  const whole = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id.trim());
+  const own = entraAppUrl(id);
+  const whole = own !== null;
   return (
     <form
       className={css.stack}
@@ -166,7 +168,7 @@ function MicrosoftApp({
         </div>
       )}
       <div className={shared.group}>
-        <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t(`settings:oauth.guide.${MS_APP.open}`)} onClick={() => openLink(MS_APP.url)} />
+        <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t(own ? "settings:oauth.guide.openMsApp" : `settings:oauth.guide.${MS_APP.open}`)} onClick={() => openLink(own ?? MS_APP.url)} />
         <details className={shared.more}>
           <summary className={shared.row}>{t("settings:oauth.howTo")}</summary>
           <ol className={shared.steps}>{MS_APP.steps.map((k) => <li key={k}>{t(`settings:oauth.guide.${k}`)}</li>)}</ol>
