@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { layoutFor, paneRects, SHORT_MAX, type Layout, type Open, type PaneRects } from "./layout";
+import { layoutFor, paneEdges, paneRects, SHORT_MAX, type Edges, type Layout, type Open, type PaneRects, type Rect } from "./layout";
 import { useFold } from "./posture";
 import { useLook } from "../state/look";
 
@@ -10,6 +10,7 @@ interface Win {
   keyboard: number;
   insetBottom: number;
   insetLeft: number;
+  insetRight: number;
 }
 
 function read(): Win {
@@ -25,6 +26,7 @@ function read(): Win {
     keyboard: covered > 80 ? Math.round(covered) : 0,
     insetBottom: px("--safe-bottom"),
     insetLeft: px("--safe-left"),
+    insetRight: px("--safe-right"),
   };
 }
 
@@ -51,21 +53,29 @@ function subscribe(notify: () => void) {
 /** The layout as last rendered, for code that runs outside React. */
 export const screenLayout = () => layout;
 
-export function useLayout(open: Open, left: "list" | "settings" = "list"): { layout: Layout; rects: PaneRects; win: Win } {
+export function useLayout(open: Open, left: "list" | "settings" = "list"): { layout: Layout; rects: PaneRects; win: Win; /** The window without the column of buttons, when there is one. */ body: Rect } {
   const w = useSyncExternalStore(subscribe, () => (win ??= read()));
-  const { screen, posture, hinge, crease } = useFold();
+  const { screen, posture, hinge, crease, column: side = null } = useFold();
   const sideBySide = useLook((s) => s.sideBySide);
   // Wide enough for a thumb at every size; names need more, and grow with the text.
   const rail = useLook((s) => (s.names && w.height >= SHORT_MAX ? Math.max(76, Math.round((80 * s.size) / 100)) : 72));
   const { thread, composer } = open;
   // Its own memo: dragging a divider moves panes, it doesn't change the kind of layout.
-  const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, hinge, sideBySide }), [w.width, w.height, posture, screen, crease, hinge, sideBySide]);
+  const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, hinge, sideBySide, side: !!side }), [w.width, w.height, posture, screen, crease, hinge, sideBySide, side]);
   const sizes = useLook((s) => s.panes[kind.spot]);
   layout = kind;
   return useMemo(() => {
     const rects = paneRects(kind, w.width, w.height, { thread, composer }, {
-      hinge, crease, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left, rail,
+      hinge, crease, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left, rail, side,
     });
-    return { layout: kind, rects, win: w };
-  }, [w, kind, hinge, crease, thread, composer, sizes, left, rail]);
+    const body = kind.side ? { x: rects.nav.x > 0 ? 0 : rects.nav.width, y: 0, width: w.width - rects.nav.width, height: w.height } : { x: 0, y: 0, width: w.width, height: w.height };
+    return { layout: kind, rects, win: w, body };
+  }, [w, kind, hinge, crease, thread, composer, sizes, left, rail, side]);
+}
+
+/** What an area of the window keeps clear of. */
+export function useEdges(area: Rect): Edges {
+  const w = useSyncExternalStore(subscribe, () => (win ??= read()));
+  const { corner } = useFold();
+  return paneEdges(area, w.width, w.insetRight, corner);
 }

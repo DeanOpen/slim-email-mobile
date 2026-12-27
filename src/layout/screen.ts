@@ -11,6 +11,10 @@ export interface FoldFact extends Rect {
   covers: boolean;
 }
 
+export interface Column extends Rect {
+  edge: "left" | "right";
+}
+
 interface Size {
   width: number;
   height: number;
@@ -23,6 +27,10 @@ export interface WindowFacts {
   /** False until the system has answered once: "no fold" means nothing before that. */
   ready: boolean;
   folds: FoldFact[];
+  /** What the system draws over the page: camera, clock. iPhone only; elsewhere the safe area says enough. */
+  taken?: Rect[];
+  /** The edge where the system stacks buttons from top to bottom. Absent: bars go across. */
+  bars?: "left" | "right" | null;
   /** The device has a hinge, and would report a fold if there was one in the window. */
   hinge: boolean;
   /** Only where the hinge itself says so. Null when it can't. */
@@ -43,6 +51,10 @@ export interface Fold {
   hinge: Rect | null;
   /** Where a flat screen folds from top to bottom. The place to put a divider. */
   crease: number | null;
+  /** The corner the clock and camera take, where they take a corner and not a whole edge. */
+  corner?: Rect;
+  /** Where buttons go when the system wants them down one edge. */
+  column?: Column;
 }
 
 export const NO_FOLD: Fold = { screen: "single", posture: "flat", hinge: null, crease: null };
@@ -57,6 +69,47 @@ const HALF_MIN = 200;
  * from how wide the window is.
  */
 export function decide(facts: WindowFacts, inner: Size | null = null): { fold: Fold; inner: Size | null } {
+  const next = foldOf(facts, inner);
+  const corner = cornerOf(facts);
+  const column = columnOf(facts);
+  return corner || column ? { ...next, fold: { ...next.fold, ...(corner && { corner }), ...(column && { column }) } } : next;
+}
+
+/** What the system's own column of buttons measures where nothing in it says otherwise. */
+const COLUMN = 84;
+/** Room for back, one action, "More" and the main button. */
+const COLUMN_MIN = 240;
+
+/** The free stretch of that edge: under the clock, above the camera, or all of it. */
+export function columnOf({ bars, taken = [], view }: Pick<WindowFacts, "bars" | "taken" | "view">): Column | null {
+  if (!bars) return null;
+  const inColumn = taken.filter((b) => (bars === "right" ? b.x + b.width > view.width - COLUMN : b.x < COLUMN) && b.width < view.width / 2);
+  const width = Math.min(120, Math.max(COLUMN, ...inColumn.map((b) => Math.ceil(bars === "right" ? view.width - b.x : b.x + b.width))));
+  let best = { y: 0, height: 0 };
+  let from = 0;
+  for (const b of [...inColumn].sort((a, z) => a.y - z.y)) {
+    if (b.y - from > best.height) best = { y: from, height: b.y - from };
+    from = Math.max(from, Math.ceil(b.y + b.height));
+  }
+  if (view.height - from > best.height) best = { y: from, height: view.height - from };
+  if (best.height < COLUMN_MIN || view.width - width < 280) return null;
+  return { edge: bars, x: bars === "right" ? view.width - width : 0, width, ...best };
+}
+
+/** Everything taken, as one block. Null when it isn't in a corner at the top, like a status bar across the page. */
+export function cornerOf({ taken = [], view }: Pick<WindowFacts, "taken" | "view">): Rect | null {
+  const boxes = taken.filter((b) => b.width > 0 && b.height > 0);
+  if (boxes.length === 0) return null;
+  const x = Math.floor(Math.min(...boxes.map((b) => b.x)));
+  const y = Math.min(...boxes.map((b) => b.y));
+  const right = Math.ceil(Math.max(...boxes.map((b) => b.x + b.width)));
+  const bottom = Math.ceil(Math.max(...boxes.map((b) => b.y + b.height)));
+  const width = right - x;
+  if (y > 2 || right < view.width - 2 || width > view.width / 2 || bottom > view.height / 2) return null;
+  return { x, y: 0, width, height: bottom };
+}
+
+function foldOf(facts: WindowFacts, inner: Size | null): { fold: Fold; inner: Size | null } {
   // Only an inner screen folds, so a fold in the window settles it.
   if (facts.folds.length > 0) return { fold: { ...NO_FOLD, screen: "inner", ...shapeOf(facts) }, inner: facts.screen };
   return { fold: { ...NO_FOLD, screen: withoutFold(facts, inner) }, inner };

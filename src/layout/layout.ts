@@ -33,6 +33,8 @@ export interface Layout {
   posture: Posture;
   screen: Screen;
   spot: PaneSpot;
+  /** The buttons have a column of their own down one edge: no bars across. */
+  side?: boolean;
 }
 
 /** What is open, from the pane's point of view. */
@@ -96,11 +98,37 @@ interface Device {
   hinge?: Rect | null;
   /** The person's own choice for the inner screen. */
   sideBySide?: boolean;
+  side?: boolean;
+}
+
+/** What a pane keeps clear of. `top` null: whatever the safe area says. */
+export interface Edges {
+  top: number | null;
+  right: number;
+  /** The clock sits beside the pane's first row: this much of the row's right end is taken... */
+  beside: number;
+  /** ...and this much under a row of the usual height. */
+  under: number;
+}
+const FIRST_ROW = 60, FIRST_ROW_MIN = 260;
+
+/** The safe area is for the whole window. A pane away from the clock's corner needn't start below it. */
+export function paneEdges(pane: Rect, width: number, insetRight: number, corner?: Rect): Edges {
+  const right = Math.max(0, insetRight - Math.max(0, width - pane.x - pane.width));
+  if (!corner) return { top: null, right, beside: 0, under: 0 };
+  const beside = Math.max(0, pane.x + pane.width - right - corner.x);
+  if (pane.y >= corner.height || beside === 0) return { top: 0, right, beside: 0, under: 0 };
+  if (pane.width - beside < FIRST_ROW_MIN) return { top: null, right, beside: 0, under: 0 };
+  return { top: 0, right, beside, under: Math.max(0, corner.height - FIRST_ROW) };
 }
 
 export function layoutFor(
-  width: number, height: number, folded: Posture = "flat", { screen = "single", crease = null, hinge = null, sideBySide = true }: Device = {},
+  width: number, height: number, folded: Posture = "flat", { screen = "single", crease = null, hinge = null, sideBySide = true, side = false }: Device = {},
 ): Layout {
+  if (side && folded !== "tabletop") {
+    const across = layoutFor(width, height, folded, { screen, crease, hinge, sideBySide });
+    return { ...across, side: true, nav: across.panes > 1 ? "rail" : "bottom" };
+  }
   const size = sizeClass(width);
   const short = height < SHORT_MAX;
   const spot: PaneSpot = screen === "single" ? size : `${screen}-${size}`;
@@ -135,9 +163,25 @@ export function paneRects(
   height: number,
   open: Open,
   {
-    hinge = null, crease = null, insetBottom = 0, insetLeft = 0, sizes = {}, left = "list", rail = layout.short ? RAIL_SHORT : RAIL,
-  }: { hinge?: Rect | null; crease?: number | null; insetBottom?: number; insetLeft?: number; sizes?: PaneSizes; left?: "list" | "settings"; /** Width of the side bar: narrower without names, wider when everything is larger. */ rail?: number } = {},
+    hinge = null, crease = null, insetBottom = 0, insetLeft = 0, sizes = {}, left = "list", rail = layout.short ? RAIL_SHORT : RAIL, side = null,
+  }: { /** The column of buttons, when they go down one edge. */ side?: Rect | null; hinge?: Rect | null; crease?: number | null; insetBottom?: number; insetLeft?: number; sizes?: PaneSizes; left?: "list" | "settings"; /** Width of the side bar: narrower without names, wider when everything is larger. */ rail?: number } = {},
 ): PaneRects {
+  if (side && layout.side) {
+    // The column holds every bar, so the panes get the full height beside it.
+    const from = side.x > 0 ? 0 : side.width;
+    const move = <T extends { x: number } | null>(r: T): T => r && { ...r, x: r.x + from };
+    const rects = paneRects({ ...layout, side: false, nav: "bottom" }, width - side.width, height, open, {
+      hinge: hinge && { ...hinge, x: hinge.x - from }, crease: crease == null ? null : crease - from, insetBottom: -BOTTOM_BAR, sizes, left,
+    });
+    return {
+      nav: side,
+      list: move(rects.list),
+      reader: move(rects.reader),
+      composer: move(rects.composer),
+      deck: null,
+      dividers: rects.dividers.map((d) => ({ ...move(d), min: d.min + from, max: d.max + from, edge: d.edge + from })),
+    };
+  }
   if (layout.posture === "tabletop") {
     const cut = hinge ?? { x: 0, y: height / 2, width, height: 0 };
     const top: Rect = { x: 0, y: 0, width, height: cut.y };

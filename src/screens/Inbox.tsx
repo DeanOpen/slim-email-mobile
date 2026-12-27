@@ -30,6 +30,7 @@ import { useInboxTabs } from "../state/tabs";
 import { Alerts, AsideRow, BundleMore, BundleRow } from "./InboxExtras";
 import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton, MainButton, rem } from "../ui/basics";
 import { InDeck } from "../ui/deck";
+import { InSide, SideBar, useSide } from "../ui/side";
 import { pictureColumn, pictureSize, RowText, useAccountMarks, useLabelMap, useRowLook, type AccountMark, type RowLook } from "./RowText";
 
 export function Inbox({ layout }: { layout: Layout }) {
@@ -83,6 +84,7 @@ export function Inbox({ layout }: { layout: Layout }) {
 
   const selecting = selection.length > 0;
   const deck = layout.posture === "tabletop";
+  const side = useSide() != null;
   const selectionActions = threadActions(selection, "list");
   const swipe = useMobile((s) => s.swipe);
   const list = `${view}/${splitId}/${accountId}/${labelId}/${folderId}`;
@@ -156,7 +158,12 @@ export function Inbox({ layout }: { layout: Layout }) {
           onClick={() => newMessage()}
         />
       )}
-      {selecting && !deck && (
+      {selecting && side && layout.panes === 1 && (
+        <InSide>
+          <SideBar label={t("mobile:selected", { count: selection.length })} actions={SELECTION.map((id) => selectionActions[id])} more={moreForSelection(t("mobile:more"))} />
+        </InSide>
+      )}
+      {selecting && !deck && !(side && layout.panes === 1) && (
         <div
           role="toolbar"
           aria-label={t("mobile:selected", { count: selection.length })}
@@ -175,12 +182,14 @@ export function Inbox({ layout }: { layout: Layout }) {
   );
 }
 
+const SELECTION = ["archive", "snooze", "read", "trash"];
+const moreForSelection = (label: string): ThreadAction => ({
+  id: "more", icon: MoreHorizontal, label, run: () => useMobile.getState().openSheet({ kind: "thread", ids: useUi.getState().selection }, "list"),
+});
+
 function SelectionButtons({ actions, bare }: { actions: Record<string, ThreadAction>; bare: boolean }) {
   const { t } = useTranslation("mobile");
-  const more: ThreadAction = {
-    id: "more", icon: MoreHorizontal, label: t("more"), run: () => useMobile.getState().openSheet({ kind: "thread", ids: useUi.getState().selection }, "list"),
-  };
-  return [...["archive", "snooze", "read", "trash"].map((id) => actions[id]), more].map((a) => <BarButton key={a.id} action={a} bare={bare} />);
+  return [...SELECTION.map((id) => actions[id]), moreForSelection(t("more"))].map((a) => <BarButton key={a.id} action={a} bare={bare} />);
 }
 
 function Header({
@@ -206,11 +215,11 @@ function Header({
     : view !== "inbox" && folder ? folderLeafName(folder)
     : undefined;
   const openSheet = useMobile((s) => s.openSheet);
-  const style: CSSProperties = { paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)` };
+  const style: CSSProperties = { paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)`, paddingRight: "calc(var(--safe-right) + var(--beside) + 12px)", paddingBottom: "calc(4px + var(--under))" };
 
   if (selecting) {
     return (
-      <header className="flex shrink-0 items-center gap-2 bg-chosen px-3 pb-1" style={style}>
+      <header className="flex shrink-0 items-center gap-2 bg-chosen px-3" style={style}>
         <IconButton icon={X} label={t("mobile:clearSelection")} onClick={() => useUi.getState().clearSelection()} />
         <h1 className="min-w-0 flex-1 truncate text-lg font-medium">{t("mobile:selected", { count })}</h1>
         <IconButton icon={CheckCheck} label={t("mobile:selectAll")} onClick={() => useUi.getState().setSelection(ids)} />
@@ -218,7 +227,7 @@ function Header({
     );
   }
   return (
-    <header className="@container flex shrink-0 items-center gap-2 px-3 pb-1" style={style}>
+    <header className="@container flex shrink-0 items-center gap-2 px-3" style={style}>
       {inBundle && <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={() => useUi.getState().selectInboxTab({ splitId: SPLIT_IMPORTANT })} />}
       <button
         type="button"

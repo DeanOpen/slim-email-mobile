@@ -15,6 +15,7 @@
 		368D5416C373B017DF4980A9 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01215400F0442F147162A206 /* MetalKit.framework */; };
 		41443C85BE30F894EB9C173B /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = BE5B0781F39C78FEF1D7B4C0 /* main.mm */; };
 		92B076A493F87FFAA4502797 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0079186076E33A9051615541 /* WebKit.framework */; };
+		9DB422FE35E288926D439BA3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0CC0BE827251358A4CCA916D /* InfoPlist.strings */; };
 		AD0C9CFF47C0F5ADE78B0537 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62F9D71C3BEEDDAA6F63B30A /* Metal.framework */; };
 		B813726DB15060D900A106CF /* Widgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A3E7910A42E6EC21322C8DA /* Widgets.swift */; };
 		DFD3B934900785D9AF963F59 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EF35EE4FD4DA6A4687D3C570 /* SwiftUI.framework */; };
@@ -60,6 +61,8 @@
 		0949E2561F569A62036E1664 /* slimmail-mobile_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "slimmail-mobile_iOS.entitlements"; sourceTree = "<group>"; };
 		2593CBDA4B42EB8318DDBB5A /* SlimEmailWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlimEmailWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3332BDE9F1DB4BF0B11F6688 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		363D7B8F28D3756C273B9F77 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		372D823523C1041F63ECA768 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		4727024F3140FFACDD810EB1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4DC41BF1998BCDBCFCBC91D0 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		62F9D71C3BEEDDAA6F63B30A /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
@@ -69,6 +72,7 @@
 		654D90A4EC535EA2D92731B8 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		6A3E7910A42E6EC21322C8DA /* Widgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Widgets.swift; sourceTree = "<group>"; };
 		89F8A689F1819852213B879A /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		91B471D7AE6A1EA2EE73EB66 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		9225A8A97AEB64F4D9E254A4 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		98AB8878C58DAA9FE1DF781E /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		A427EB9A3D2DCAA1427D4AB6 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -79,10 +83,12 @@
 		C00CCD2D0F11097AD55CCC5B /* slimmail-mobile_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "slimmail-mobile_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C3FB5565CC3BA4E72CA37FA5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CD88AF204D25AC3C3CD55313 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		CEC556F9F35C802ECA2A8C0A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		D988979B9283B89A0089C92C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DA275DCA26143C40E156D2AA /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
 		DACEEEAF2B801703B46595EC /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
 		DDA388D8807E4F1398015469 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		E6D2C6FCF8BA05FD2ED38556 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		EF35EE4FD4DA6A4687D3C570 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -196,6 +202,7 @@
 				B95FA6BD927CA59767CAB3B7 /* PrivacyInfo.xcprivacy */,
 				C05647BD3E320C92B89133EC /* Externals */,
 				4146251E429A0D6CA6A0F094 /* ios-widgets */,
+				EB3C0A82410453EFCEF53717 /* Localized */,
 				ED68080137B61686D99B37A6 /* slimmail-mobile_iOS */,
 				953A58884CB7F4E2BE0F2AA0 /* Sources */,
 				810C2DC16F16DD79B437D7D7 /* src */,
@@ -211,6 +218,14 @@
 			path = Externals;
 			sourceTree = "<group>";
 		};
+		EB3C0A82410453EFCEF53717 /* Localized */ = {
+			isa = PBXGroup;
+			children = (
+				0CC0BE827251358A4CCA916D /* InfoPlist.strings */,
+			);
+			path = Localized;
+			sourceTree = "<group>";
+		};
 		ED68080137B61686D99B37A6 /* slimmail-mobile_iOS */ = {
 			isa = PBXGroup;
 			children = (
@@ -218,6 +233,20 @@
 				0949E2561F569A62036E1664 /* slimmail-mobile_iOS.entitlements */,
 			);
 			path = "slimmail-mobile_iOS";
+			sourceTree = "<group>";
+		};
+		"TEMP_BA9D01A3-C45F-4012-A92B-081CB1E9939C" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
+			sourceTree = "<group>";
+		};
+		"TEMP_EE9C2E17-FD73-418E-B395-B27832ACDD0C" /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = arm64;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -314,6 +343,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E26ADE4BD2B34E59C47AA83B /* Assets.xcassets in Resources */,
+				9DB422FE35E288926D439BA3 /* InfoPlist.strings in Resources */,
 				EC1F618C0DBCE042BABE40D9 /* LaunchScreen.storyboard in Resources */,
 				F1616E45E1975C1A17DECDFB /* PrivacyInfo.xcprivacy in Resources */,
 				F2DB72F25FC39DBEBB234C7E /* assets in Resources */,
@@ -375,6 +405,18 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		0CC0BE827251358A4CCA916D /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				E6D2C6FCF8BA05FD2ED38556 /* en */,
+				91B471D7AE6A1EA2EE73EB66 /* es */,
+				363D7B8F28D3756C273B9F77 /* fr */,
+				372D823523C1041F63ECA768 /* vi */,
+				CEC556F9F35C802ECA2A8C0A /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
 		2D1821A99427A7B807F4E6CD /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (

@@ -28,7 +28,7 @@ export function SubscriptionsScreen({ onBack }: ScreenProps) {
   };
   return (
     <>
-      <header className="flex shrink-0 items-center gap-2 px-3 pb-2" style={{ paddingTop: "calc(var(--safe-top) + 8px)" }}>
+      <header className="flex shrink-0 items-center gap-2 px-3" style={{ paddingTop: "calc(var(--safe-top) + 8px)", paddingRight: "calc(var(--safe-right) + var(--beside) + 12px)", paddingBottom: "calc(8px + var(--under))" }}>
         <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={onBack} />
         <h1 className="min-w-0 truncate font-display text-xl font-medium tracking-tight">{t("inbox:subscriptions.title")}</h1>
       </header>

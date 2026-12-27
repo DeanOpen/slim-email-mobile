@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { CalendarX2, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
 import type { CalendarEvent } from "@core/ipc/types";
 import { addDays, startOfDayMs, startOfWeekMs } from "@core/lib/calendarGrid";
-import { useSettings, useVisibleCalendarEvents } from "@core/queries/hooks";
+import { useCalendars, useSettings, useVisibleCalendarEvents } from "@core/queries/hooks";
+import { eventTimeFields } from "@core/lib/eventFormTime";
 import { useUi } from "@core/stores/ui";
-import { eventEditorState } from "@core/components/calendar/eventUtils";
+import { eventEditorState, isDraggable } from "@core/components/calendar/eventUtils";
 import { useNow } from "@core/components/calendar/useNow";
 import type { Rect } from "../../layout/layout";
 import { InDeck, useDeck } from "../../ui/deck";
@@ -67,6 +68,7 @@ export function CalendarScreen() {
   const now = useNow();
   const today = startOfDayMs(now);
   const { data: settings } = useSettings();
+  const { data: calendars } = useCalendars();
   const weekStart = settings?.calendarWeekStart ?? "monday";
 
   const [mode, setModeState] = useState(savedMode);
@@ -223,6 +225,9 @@ export function CalendarScreen() {
       list={!split}
       onDay={goTo}
       onOpen={(ev) => setEvent({ ev, side: "right" })}
+      onRange={(from, to) => setWriting(from === to
+        ? newEvent(new Date(from).setHours(9))
+        : eventDraft({ prefill: { startsAt: from, endsAt: startOfDayMs(to, 1), allDay: true } }, from))}
     />
   ) : (
     <>
@@ -241,6 +246,13 @@ export function CalendarScreen() {
         onDay={(d) => { goTo(d); setMode("day"); }}
         onSlot={(at) => setWriting(newEvent(at))}
         onStep={step}
+        onRange={(from, to) => setWriting(eventDraft({ prefill: { startsAt: from, endsAt: to } }, from))}
+        // Shown in its form first: guests may hear of it, so saving is a tap of its own.
+        onMove={(ev, from, to) => {
+          const draft = eventDraft(eventEditorState(ev), ev.startsAt);
+          setWriting({ ...draft, when: { ...draft.when, ...eventTimeFields(from, to) } });
+        }}
+        canMove={(ev) => isDraggable(ev) && !calendars?.find((x) => x.id === ev.calendarId)?.readOnly}
       />
     </>
   );
@@ -298,7 +310,7 @@ export function CalendarScreen() {
         <div className={c.main}>{mode === "agenda" ? agendaPane : gridPane}</div>
       )}
 
-      {dock && <div ref={dockRef} className={c.dock}>{switcher(true)}{!rail && create}</div>}
+      {dock && <div ref={dockRef} className={c.dock}>{switcher(true)}{!rail && !layout.side && create}</div>}
       {deck && (
         <InDeck>
           <div className={c.deck}>

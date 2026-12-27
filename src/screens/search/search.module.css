@@ -1,4 +1,4 @@
-.top { flex: none; padding-top: var(--safe-top, 0px); }
+.top { flex: none; padding-top: var(--safe-top, 0px); padding-right: var(--beside, 0px); padding-bottom: var(--under, 0px); }
 .form { display: flex; align-items: center; gap: 4px; padding: 12px 12px 6px; }
 .form[data-short] { padding-block: 4px; }
 .field { min-width: 0; flex: 1; }

@@ -47,6 +47,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+  /* The clock beside the first row of a pane: how much of its right end it takes, and how far it reaches below. */
+  --beside: 0px;
+  --under: 0px;
 }
 /* The demo's strip sits under the status bar; every screen already keeps clear of --safe-top. */
 :root[data-demo] { --safe-top: calc(env(safe-area-inset-top, 0px) + 2.25rem); }
@@ -221,3 +224,15 @@
 
 :root[data-theme="carbon"] [data-logo="light"],
 :root:not([data-theme="carbon"]) [data-logo="dark"] { display: none; }
+
+/* The column of buttons under the clock. Its frame lets touches through; the buttons take them. */
+/* In line with the clock and the camera, which sit a little inwards. */
+[data-edge="right"] { --in-right: 12px; }
+[data-edge="left"] { --in-left: 12px; }
+.side { position: absolute; pointer-events: none; }
+.side-nav { padding-inline: var(--in-left, 0px) var(--in-right, 0px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding-bottom: 20px; }
+.side-bar { padding-inline: var(--in-left, 0px) var(--in-right, 0px); position: absolute; inset: 8px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.side[data-bottom] > .side-bar { bottom: 20px; }
+.side-bar > * { pointer-events: auto; flex: none; }
+.side-bar > .flex-1 { pointer-events: none; flex: 1; }
+.side-group { display: flex; flex-direction: column; align-items: center; padding: 2px; border-radius: 28px; background: var(--surface-raised, var(--surface)); box-shadow: 0 0 0 1px var(--border-subtle), 0 2px 10px rgb(0 0 0 / 0.07); }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Bell, BookOpen, CalendarDays, ChartColumn, HardDrive, Inbox, Info, KeyRound, Keyboard, Languages, ListFilter, LogOut, Palette, PanelsTopLeft, PenLine, RefreshCw, Rows3,
@@ -114,7 +114,7 @@ export function SettingsScreen() {
           </>
         ) : screen.split ? (
           <>
-            <div className={css.fixed} style={{ width: screen.leftWidth, marginLeft: screen.leftX, marginRight: screen.gap }}>{root}</div>
+            <div className={css.fixed} style={{ width: screen.leftWidth, marginLeft: screen.leftX, marginRight: screen.gap, "--beside": "0px", "--under": "0px" } as CSSProperties}>{root}</div>
             <div ref={detailRef} className={divider ? css.grow : `${css.grow} ${css.divided}`}>{detail}</div>
             {divider && (
               <PaneDivider

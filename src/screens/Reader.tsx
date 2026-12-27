@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight,
-  ArrowLeft, Bell, BellOff, ChevronDown, ChevronUp, Clock, Copy, MailOpen, MoreHorizontal, PenLine, Quote, Reply, Search, Sparkles, Star, X,
+  ArrowLeft, Bell, BellOff, ChevronDown, ChevronLeft, ChevronUp, Clock, Copy, MailOpen, MoreHorizontal, PenLine, Quote, Reply, Search, Sparkles, Star, X,
 } from "lucide-react";
 import type { MessageDetail, ThreadDetail } from "@core/ipc/types";
 import { addressName, relativeTime } from "@core/lib/format";
@@ -29,6 +29,7 @@ import { dayAndTime } from "../lib/when";
 import { Avatar, cx, DeckButton, Empty, IconButton, MainButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
 import { ToolbarActions } from "../ui/ReaderToolbar";
+import { InSide, SideBar, useSide } from "../ui/side";
 import { MailFrame } from "./MailFrame";
 import { QuoteToggle } from "./QuoteToggle";
 import { Files } from "./reader/Files";
@@ -121,13 +122,38 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
     printMessage: () => last && void print(id, last.id),
   }, live);
 
+  const side = useSide() != null;
+  const close = () => useUi.getState().openThread(null);
+  const starred = !!detail?.thread.isStarred;
+
   return (
     <>
-      <header
-        className="flex shrink-0 items-center gap-2 px-3 pb-1"
-        style={{ paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)`, paddingRight: "calc(var(--safe-right) + 12px)" }}
+      {side ? live && !composing && (
+        <InSide>
+          <SideBar
+            label={t("mobile:more")}
+            top={[
+              [{ id: "back", icon: layout.panes > 1 ? X : ChevronLeft, label: t(layout.panes > 1 ? "mobile:close" : "mobile:back"), run: close }],
+              // Beside the list a tap there does the same.
+              ...(layout.panes > 1 ? [] : [[
+                { id: "newer", icon: ChevronUp, label: t("mobile:newer"), disabled: newer == null, run: () => newer != null && useUi.getState().openThread(newer) },
+                { id: "older", icon: ChevronDown, label: t("mobile:older"), disabled: older == null, run: () => older != null && useUi.getState().openThread(older) },
+              ]]),
+            ]}
+            actions={[
+              ...toolbar.map((x) => all[x]),
+              { id: "star", icon: Star, label: t("mobile:star"), filled: starred, run: () => act(starred ? "unstar" : "star", [id]) },
+              { id: "find", icon: Search, label: t("mobile:findHere"), disabled: !detail, run: () => setFind((n) => n + 1) },
+            ].filter((a, i, list) => list.findIndex((b) => b.id === a.id) === i)}
+            more={more}
+            main={{ id: "reply", icon: Reply, label: t("mobile:reply"), disabled: !detail, run: answers.reply.run }}
+          />
+        </InSide>
+      ) : <header
+        className="flex shrink-0 items-center gap-2 px-3"
+        style={{ paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)`, paddingRight: "calc(var(--safe-right) + var(--beside) + 12px)", paddingBottom: "calc(4px + var(--under))" }}
       >
-        <IconButton icon={layout.panes > 1 ? X : ArrowLeft} label={t(layout.panes > 1 ? "mobile:close" : "mobile:back")} onClick={() => useUi.getState().openThread(null)} />
+        <IconButton icon={layout.panes > 1 ? X : ArrowLeft} label={t(layout.panes > 1 ? "mobile:close" : "mobile:back")} onClick={close} />
         <span className={cx("min-w-0 flex-1 truncate px-1 font-medium", !layout.short && "invisible")} aria-hidden>
           {layout.short && displaySubject(detail?.thread.subject ?? "")}
         </span>
@@ -144,7 +170,8 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
         >
           <Star size={20} strokeWidth={1.75} aria-hidden className={detail?.thread.isStarred ? "fill-star text-star" : ""} />
         </Button>
-      </header>
+      </header>}
+      {side && <div className="shrink-0" style={{ height: `calc(var(--safe-top) + ${layout.short ? 6 : 14}px)` }} />}
 
       {find > 0 && <FindBar scroller={scroller} signal={find} onClose={() => setFind(0)} />}
       <QuoteSelection scroller={scroller} onQuote={quote} />
@@ -172,7 +199,7 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
         </article>
       </div>
 
-      {!deck && !composing && (
+      {!deck && !side && !composing && (
         <div
           role="toolbar"
           aria-label={t("mobile:more")}

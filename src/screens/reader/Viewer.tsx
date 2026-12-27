@@ -33,6 +33,7 @@ export function Viewer() {
           <Dialog.Content
             aria-describedby={undefined}
             className="file-view fixed inset-0 z-50 flex flex-col bg-bg1 text-ink outline-none"
+            style={{ paddingLeft: "var(--safe-left)", paddingRight: "var(--safe-right)" }}
             onKeyDown={(e) => {
               if (e.key === "ArrowRight") go(1);
               else if (e.key === "ArrowLeft") go(-1);

@@ -25,13 +25,13 @@ export { css };
 
 /** Where a screen beside the navigation puts its two halves. */
 export function useScreen() {
-  const { layout, rects, win } = useLayout({ thread: true, composer: "none" }, "settings");
+  const { layout, rects, win, body } = useLayout({ thread: true, composer: "none" }, "settings");
   const deck = useDeck();
   const { list, reader, nav, deck: low } = rects;
   const split = !!list && !!reader && reader.x > list.x;
-  const bottomNav = layout.nav === "bottom" || layout.posture === "tabletop";
-  const navW = bottomNav ? 0 : nav.width;
-  const whole: Rect = { x: 0, y: 0, width: win.width, height: win.height };
+  const bottomNav = layout.nav === "bottom" || layout.side || layout.posture === "tabletop";
+  const navW = layout.side ? body.x : bottomNav ? 0 : nav.width;
+  const whole = body;
   let region: Rect = bottomNav ? whole : (list ?? whole);
   if (low) region = { ...whole, y: low.y, height: win.height - low.y };
   else if (split) region = reader;
@@ -40,7 +40,7 @@ export function useScreen() {
     deck,
     split,
     navW,
-    width: win.width - navW,
+    width: layout.side ? body.width : win.width - navW,
     divider: split ? rects.dividers[0] : undefined,
     leftWidth: split ? list.width : 0,
     /** Empty band between the halves: the hinge, when there is one. */
@@ -49,7 +49,7 @@ export function useScreen() {
     region,
     listRegion: split ? list : region,
     /** Room the on-screen keyboard takes from the bottom of the pane. */
-    keyboard: Math.max(0, win.keyboard - (bottomNav ? nav.height : 0)),
+    keyboard: Math.max(0, win.keyboard - (bottomNav && !layout.side ? nav.height : 0)),
   };
 }
 

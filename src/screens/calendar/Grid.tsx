@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { CalendarEvent } from "@core/ipc/types";
 import { HOUR_PX, layoutDay, msToY, packSpans, startOfDayMs } from "@core/lib/calendarGrid";
 import { eventEnd, isCancelled, rsvpKind, withoutShadowedCancels } from "@core/components/calendar/eventUtils";
 import { tint, useEventHex } from "@core/components/calendar/calendarColor";
+import { attachHoldDrag } from "../../input/holdDrag";
 import { attachTouch } from "../../input/touch";
 import { clock, clockRange, fullDate, weekday } from "./dates";
+import { firstSpan, minuteOf, moved, stretched, type Span } from "./drag";
 import c from "./calendar.module.css";
 import s from "./screen.module.css";
 
@@ -25,10 +27,25 @@ interface Props {
   /** An empty spot, to the half hour. */
   onSlot: (at: number) => void;
   onStep: (delta: 1 | -1) => void;
+  /** Held and dragged over empty hours. */
+  onRange: (from: number, to: number) => void;
+  /** Held and dragged to another time. Nothing has changed yet. */
+  onMove: (ev: CalendarEvent, from: number, to: number) => void;
+  canMove: (ev: CalendarEvent) => boolean;
+}
+
+/** What is being dragged: a new event, or one that exists. */
+interface Drag extends Span {
+  day: number;
+  ev: CalendarEvent | null;
+  start: number;
+  grip: number;
+  y: number;
+  going: boolean;
 }
 
 /** One day or a week by the hour. */
-export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, onStep }: Props) {
+export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, onStep, onRange, onMove, canMove }: Props) {
   const { t } = useTranslation("mobile");
   const one = days.length === 1;
   // Tall enough that a half-hour (day) or 45-minute (week) meeting is a full target.
@@ -49,6 +66,57 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, 
       }),
     [],
   );
+
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const live = useRef<Drag | null>(null);
+  const doing = useRef({ onRange, onMove, canMove, events, hourPx });
+  doing.current = { onRange, onMove, canMove, events, hourPx };
+  useEffect(() => {
+    const el = scroller.current!;
+    const show = (next: Drag | null) => {
+      live.current = next;
+      setDrag(next);
+    };
+    const minutesAt = (y: number) => ((y - el.querySelector("[data-column]")!.getBoundingClientRect().top) / doing.current.hourPx) * 60;
+    const columnAt = (x: number) => {
+      const all = [...el.querySelectorAll<HTMLElement>("[data-column]")];
+      return all.find((col) => x < col.getBoundingClientRect().right) ?? all.at(-1)!;
+    };
+    return attachHoldDrag(el, {
+      begin: ({ x, y }, target) => {
+        if (!target.closest("[data-column]")) return false;
+        const at = minutesAt(y);
+        const day = Number(columnAt(x).dataset.column);
+        const key = target.closest<HTMLElement>("[data-event]")?.dataset.event;
+        if (!key) {
+          const span = firstSpan(at);
+          show({ ...span, day, ev: null, start: span.from, grip: 0, y, going: false });
+          return true;
+        }
+        const ev = doing.current.events.find((e) => eventKey(e) === key);
+        if (!ev || !doing.current.canMove(ev) || ev.startsAt < day || eventEnd(ev) > startOfDayMs(day, 1)) return false;
+        const from = (ev.startsAt - day) / 60_000;
+        show({ from, to: from + (eventEnd(ev) - ev.startsAt) / 60_000, day, ev, start: from, grip: at - from, y, going: false });
+        return true;
+      },
+      move: ({ x, y }) => {
+        const d = live.current;
+        if (!d) return;
+        const going = d.going || Math.abs(y - d.y) > 6;
+        const at = minutesAt(y);
+        if (d.ev) return show({ ...d, going, day: Number(columnAt(x).dataset.column), ...(going && moved(d.to - d.from, d.grip, at)) });
+        show({ ...d, going, ...(going && stretched(d.start, at)) });
+      },
+      end: (keep) => {
+        const d = live.current;
+        show(null);
+        if (!d || !keep) return;
+        const from = minuteOf(d.day, d.from), to = minuteOf(d.day, d.to);
+        if (!d.ev) doing.current.onRange(from, to);
+        else if (from !== d.ev.startsAt) doing.current.onMove(d.ev, from, to);
+      },
+    });
+  }, []);
 
   const allDay = useMemo(() => packSpans(events.filter((e) => e.allDay), days), [events, days]);
   const columns = useMemo(() => {
@@ -124,6 +192,7 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, 
             <div
               key={day}
               className={c.columnDay}
+              data-column={day}
               onClick={(e) => {
                 if (e.target !== e.currentTarget) return;
                 const half = Math.floor(((e.clientY - e.currentTarget.getBoundingClientRect().top) / hourPx) * 2);
@@ -135,6 +204,8 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, 
                 <Piece
                   key={`${b.ev.id}-${b.ev.startsAt}`}
                   ev={b.ev}
+                  id={eventKey(b.ev)}
+                  lifted={drag?.ev != null && eventKey(drag.ev) === eventKey(b.ev)}
                   still={narrow}
                   dense={!one}
                   past={eventEnd(b.ev) <= now}
@@ -148,6 +219,12 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, 
                   </span>
                 </Piece>
               ))}
+              {drag?.day === day && (
+                <span aria-hidden="true" className={c.dragged} data-dense={!one || undefined} style={{ top: (drag.from / 60) * hourPx, height: ((drag.to - drag.from) / 60) * hourPx }}>
+                  <span className={c.name}>{drag.ev ? drag.ev.summary || t("calendar:noTitle") : t("calendarScreen.newEvent")}</span>
+                  <span className={c.time}>{`${clock(minuteOf(day, drag.from))} – ${clock(minuteOf(day, drag.to))}`}</span>
+                </span>
+              )}
               {day === today && <span aria-hidden="true" className={c.now} style={{ top: msToY(now, day, hourPx) }} />}
               {narrow && <ColumnTap onClick={() => onDay(day)} />}
             </div>
@@ -157,6 +234,8 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, 
     </>
   );
 }
+
+const eventKey = (ev: CalendarEvent) => `${ev.id}-${ev.startsAt}`;
 
 /** The day's own button, above, is the one for keyboards and screen readers. */
 function ColumnTap({ style, onClick }: { style?: CSSProperties; onClick: () => void }) {
@@ -173,8 +252,8 @@ export function DayButton({ day, today, chosen, label, onClick }: { day: number;
 }
 
 function Piece({
-  ev, still, dense, past, base, style, onOpen, children,
-}: { ev: CalendarEvent; still: boolean; dense?: boolean; past?: boolean; base: string; style: CSSProperties; onOpen: (ev: CalendarEvent) => void; children: ReactNode }) {
+  ev, id, lifted, still, dense, past, base, style, onOpen, children,
+}: { ev: CalendarEvent; id?: string; lifted?: boolean; still: boolean; dense?: boolean; past?: boolean; base: string; style: CSSProperties; onOpen: (ev: CalendarEvent) => void; children: ReactNode }) {
   const hex = useEventHex()(ev);
   const { t } = useTranslation("mobile");
   const answer = rsvpKind(ev);
@@ -182,6 +261,8 @@ function Piece({
   const shared = {
     className: base,
     style: { ...style, "--cal": tint(hex) } as CSSProperties,
+    "data-event": id,
+    "data-lifted": lifted || undefined,
     "data-dense": dense || undefined,
     "data-still": still || undefined,
     "data-past": past || undefined,

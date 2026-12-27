@@ -48,6 +48,12 @@
 .hour > span { position: absolute; top: 0; left: 0; width: calc(var(--gutter) - 8px); color: var(--text-muted); font-size: 10.5px; line-height: 1; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translateY(-50%); }
 .hour::after { position: absolute; right: 0; left: var(--gutter); height: 1px; background: var(--border-subtle); content: ""; }
 .columnDay { position: relative; min-width: 0; }
+/* A held finger drags out an event here; it must not start selecting text. */
+.columnDay, .monthGrid { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.dragged { position: absolute; inset-inline: 2px 3px; z-index: 3; display: flex; min-height: 20px; flex-direction: column; overflow: hidden; padding: 4px 10px; border: 2px solid var(--accent); border-radius: 10px; background: color-mix(in oklab, var(--accent) 22%, var(--surface)); box-shadow: var(--shadow-floating); color: var(--foreground); pointer-events: none; }
+.dragged[data-dense] { inset-inline: 0; padding: 2px 4px; border-radius: 7px; }
+.dragged[data-dense] :is(.name, .time) { font-size: var(--text-xs); white-space: normal; }
+.event[data-lifted] { opacity: .4; }
 .columnDay[data-divided] { border-left: 1px solid var(--border-subtle); }
 .columnDay[data-weekend] { background: color-mix(in oklab, var(--surface-muted) 55%, transparent); }
 .event { position: absolute; container-type: size; padding: 0; border: 0; background: transparent; color: color-mix(in oklab, var(--cal) var(--wc-ink), var(--foreground)); font: inherit; text-align: left; cursor: pointer; }
@@ -156,6 +162,7 @@
 .cell[data-other] .date { color: var(--text-muted); }
 .cell[data-today] .date { color: var(--accent); }
 .cell[data-chosen] .date { background: var(--accent); color: var(--accent-foreground); }
+.cell[data-picked] { background: color-mix(in oklab, var(--accent) 18%, var(--surface)); }
 .dots { display: flex; height: 6px; gap: 3px; }
 .dots > span { width: 6px; height: 6px; border-radius: 50%; background: var(--cal); }
 .names { display: grid; min-width: 0; gap: 2px; }

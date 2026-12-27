@@ -2,18 +2,26 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "motion/react";
 import { useShallow } from "zustand/react/shallow";
-import { CalendarDays, Mail, PenLine, Search, Settings, type LucideIcon } from "lucide-react";
+import { CalendarDays, Mail, PenLine, Plus, Search, Settings, type LucideIcon } from "lucide-react";
 import { useUnreadCounts } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
 import { motionTokens } from "@kit/lib/motion-tokens";
 import { LiquidTabBar } from "../kit/liquid-tab-bar/liquid-tab-bar";
 import type { Layout, Rect } from "../layout/layout";
+import { controls } from "../state/controls";
 import { newMessage } from "../state/actions";
-import { shownNav, useLook, type NavItem } from "../state/look";
+import { shownNav, useLook, type Look, type NavItem } from "../state/look";
 import { useMobile, type Tab } from "../state/mobile";
 import { cx, IconButton, Logo } from "./basics";
 
 export const NAV_ICONS: Record<NavItem, LucideIcon> = { mail: Mail, search: Search, calendar: CalendarDays, settings: Settings };
+
+/** Down one edge New email is a round button under the tabs, while the list has the window to itself. */
+export const penBelow = (look: Pick<Look, "composePhone">, layout: Layout, tab: Tab) =>
+  !!layout.side && layout.panes === 1 && look.composePhone === "bar" && tab !== "onboarding" || !!layout.side && layout.panes === 1 && tab === "calendar";
+const SIDE_TAB = 48;
+/** The tabs with the space around them: `.side-nav` in app.css. */
+export const sideNavHeight = (tabs: number, pen: boolean) => tabs * SIDE_TAB + 4 + 8 + 20 + (pen ? 60 : 0);
 
 export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidden: boolean }) {
   const { t } = useTranslation("mobile");
@@ -45,6 +53,45 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
     newMessage();
   };
 
+  if (layout.side) {
+    return (
+      <nav aria-label={t("nav.label")} inert={hidden} data-edge={rect.x > 0 ? "right" : "left"} className={cx("side-nav absolute", hidden && "invisible")} style={place}>
+        <div className="side-group">
+          {tabs.map((item) => {
+            const on = tab === item.value;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                aria-current={on ? "page" : undefined}
+                aria-label={item.badge ? `${item.label}, ${item.badgeLabel}` : item.label}
+                title={item.label}
+                onClick={() => setTab(item.value as Tab)}
+                className={cx("relative isolate grid h-12 w-13 place-items-center [&_svg]:size-[22px] [&_svg]:stroke-[1.75]", on ? "text-ink" : "text-soft over:text-ink")}
+              >
+                {on && (
+                  <motion.span
+                    layoutId="side-lens"
+                    className="absolute inset-0 -z-10 rounded-full bg-[color-mix(in_oklab,var(--accent)_24%,var(--surface))]"
+                    transition={still ? { duration: 0 } : motionTokens.spring.morph}
+                  />
+                )}
+                {item.icon}
+                {!!item.badge && (
+                  <span className="absolute -top-0.5 left-[28px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[0.75rem] leading-none text-on-accent tabular-nums">
+                    {item.badge > 99 ? "99+" : item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {penBelow(look, layout, tab) && (tab === "calendar"
+          ? <IconButton icon={Plus} label={t("calendarScreen.newEvent")} variant="primary" className="h-13 w-13! rounded-full!" onClick={() => controls.calendar?.add()} />
+          : <IconButton icon={PenLine} label={t("compose")} variant="primary" className="h-13 w-13! rounded-full!" onClick={compose} />)}
+      </nav>
+    );
+  }
   if (bottom) {
     return (
       <nav aria-label={t("nav.label")} inert={hidden} className={cx("absolute flex items-center justify-center gap-3 bg-bg1", hidden && "invisible")} style={{ ...place, paddingBottom: "var(--safe-bottom)" }}>

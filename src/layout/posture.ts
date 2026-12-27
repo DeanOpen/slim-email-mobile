@@ -13,6 +13,8 @@ const listeners = new Set<() => void>();
 function setFold(next: Fold) {
   if (JSON.stringify(next) === JSON.stringify(fold)) return;
   fold = next;
+  // The safe area moves with the fold, and says so to nobody.
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   for (const notify of listeners) notify();
 }
 
@@ -50,8 +52,19 @@ export function simulatedFacts(kind: Simulation, width: number, height: number):
   return { ...facts, folds: [{ ...state, ...band }] };
 }
 
+/** `?bars=right`: a folding iPhone, with the clock in the corner and its buttons down one edge. `?bars=left`: the left one of two apps. */
+const barsAt = import.meta.env.DEV && typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("bars") as "left" | "right" | null) : null;
+function withBars(facts: WindowFacts): WindowFacts {
+  if (!barsAt) return facts;
+  const outer = facts.folds.length === 0;
+  document.documentElement.style.setProperty(outer ? `--safe-${barsAt}` : "--safe-top", outer ? "84px" : "89px");
+  const { width } = facts.view;
+  const taken = barsAt === "left" ? [] : [{ x: width - 84, y: 0, width: 84, height: outer ? 174 : 104 }];
+  return { ...facts, bars: barsAt, taken };
+}
+
 function applySimulation() {
-  setFold(decide(simulatedFacts(simulated, window.innerWidth, window.innerHeight)).fold);
+  setFold(decide(withBars(simulatedFacts(simulated, window.innerWidth, window.innerHeight))).fold);
 }
 
 /** Development only: pretend to be on one of a foldable's screens. */
@@ -59,7 +72,7 @@ export function simulateFold(kind: Simulation) {
   if (!import.meta.env.DEV) return;
   simulated = kind;
   window.removeEventListener("resize", applySimulation);
-  if (kind !== "single") window.addEventListener("resize", applySimulation);
+  if (kind !== "single" || barsAt) window.addEventListener("resize", applySimulation);
   applySimulation();
 }
 
@@ -69,4 +82,5 @@ export const simulationOf = ({ screen, posture }: Fold): Simulation => (posture 
 if (import.meta.env.DEV && typeof window !== "undefined") {
   const asked = new URLSearchParams(window.location.search).get("fold") as Simulation;
   if (SIMULATIONS.includes(asked)) simulateFold(asked);
+  else if (barsAt) simulateFold("single");
 }

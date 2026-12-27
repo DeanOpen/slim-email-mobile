@@ -44,6 +44,8 @@ struct Facts: Encodable, Equatable {
   var ready = false
   var folds: [FoldFact] = []
   var taken: [Box] = []
+  /// The edge the system puts bars along, "left" or "right". Nil: they go across, as everywhere else.
+  var bars: String?
   var hinge = false
   /// Only a hinge that says it is closed or open tells the screens apart. Nil means it can't.
   var closed: Bool?
@@ -60,6 +62,7 @@ final class FoldWatcher: UIView {
   private(set) var folds: [FoldFact] = []
   /// Where the camera, the clock and the like sit. They take a corner, while the safe area gives up the whole edge.
   private(set) var taken: [Box] = []
+  private(set) var bars: String?
 
   override func updateConstraints() {
     super.updateConstraints()
@@ -77,6 +80,12 @@ final class FoldWatcher: UIView {
           height: Double(region.frame.height))
       }
       taken = reservedRegions(kind: .occlusion).map { Box($0.frame) }
+      let leftToRight = effectiveUserInterfaceLayoutDirection == .leftToRight
+      switch traitCollection.verticalBarEdge {
+      case .leading: bars = leftToRight ? "left" : "right"
+      case .trailing: bars = leftToRight ? "right" : "left"
+      default: bars = nil
+      }
     }
     onChange?()
   }
@@ -144,6 +153,7 @@ class WindowFoldPlugin: Plugin {
     now.ready = window != nil
     now.folds = watcher.folds
     now.taken = watcher.taken
+    now.bars = watcher.bars
     now.hinge = hinge
     now.closed = closed
     now.builtIn = window == nil || window?.screen === UIScreen.main

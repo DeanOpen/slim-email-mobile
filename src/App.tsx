@@ -14,7 +14,7 @@ import { keepTypingInView } from "./input/reveal";
 import { useBackButton } from "./input/useBackButton";
 import { widthAt, type Rect } from "./layout/layout";
 import { useFold } from "./layout/posture";
-import { useLayout } from "./layout/useLayout";
+import { useLayout, useEdges } from "./layout/useLayout";
 import { Composer as ComposerScreen } from "./screens/Composer";
 import { Inbox as InboxScreen } from "./screens/Inbox";
 import { Plugged } from "./screens/Plugged";
@@ -26,10 +26,11 @@ import { startCommands } from "./input/commands";
 import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
 import { PaneDivider } from "./kit/pane-divider/pane-divider";
-import { composeFloats, saveLook, setPane, useLook } from "./state/look";
+import { composeFloats, saveLook, setPane, useLook, shownNav } from "./state/look";
 import { useWidgets } from "./native/widgets";
 import { DeckContext } from "./ui/deck";
-import { Nav } from "./ui/Nav";
+import { Nav, penBelow, sideNavHeight } from "./ui/Nav";
+import { SideContext } from "./ui/side";
 import { CommandMenu, ShortcutHelp } from "./ui/CommandMenu";
 import { Sheets } from "./ui/Sheets";
 import { Snackbar } from "./ui/Snackbar";
@@ -56,9 +57,10 @@ export default function App() {
   const viewing = useMobile((s) => s.viewing);
   const menu = useUi((s) => s.paletteOpen || s.helpOpen);
   const [deck, setDeck] = useState<HTMLElement | null>(null);
+  const [sideEl, setSideEl] = useState<HTMLElement | null>(null);
   const { hinge } = useFold();
 
-  const { layout, rects, win } = useLayout({
+  const { layout, rects, win, body } = useLayout({
     thread: threadId != null,
     composer: composer ? (composer.replyTo ? "reply" : "new") : "none",
   });
@@ -71,13 +73,14 @@ export default function App() {
   const mail = tab === "mail";
   // On one pane, what is on top covers the rest.
   const top: PaneId = composer ? "composer" : threadId != null ? "reader" : "list";
-  const bottomNav = layout.nav === "bottom";
+  const side = !!layout.side;
+  const bottomNav = layout.nav === "bottom" || side;
   const setup = tab === "onboarding" && (bottomNav || layout.posture === "tabletop");
   const navHidden = setup || (single && bottomNav && layout.posture !== "tabletop" && mail && (top !== "list" || selecting));
   // A selection swaps the bottom bar for its own.
   const list = rects.list && single && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
 
-  useBackButton([viewing, menu || null, sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
+  useBackButton([viewing, menu || null, sheet, composer, threadId, selecting || null, mail || noAccount ? null : tab].filter((x) => x != null).length, () => {
     const ui = useUi.getState();
     const m = useMobile.getState();
     if (m.viewing) m.closeView();
@@ -91,26 +94,32 @@ export default function App() {
 
   const lifted = (r: Rect | null) => r && win.keyboard > 0 ? { ...r, height: Math.min(r.height, win.height - win.keyboard - r.y) } : r;
   const area: Rect = bottomNav || layout.posture === "tabletop"
-    ? { x: 0, y: 0, width: win.width, height: layout.posture === "tabletop" ? (rects.deck?.y ?? 0) - (hinge?.height ?? 0) : win.height - (setup ? 0 : rects.nav.height) }
+    ? { ...body, height: side ? win.height : layout.posture === "tabletop" ? (rects.deck?.y ?? 0) - (hinge?.height ?? 0) : win.height - (setup ? 0 : rects.nav.height) }
     : { x: rects.nav.width, y: 0, width: win.width - rects.nav.width, height: win.height };
   const region = (from: PaneId, wide?: Rect): Rect => {
     if (layout.posture === "tabletop") {
       const y = rects.deck!.y;
       return { x: 0, y, width: win.width, height: win.height - y };
     }
-    if (single && bottomNav) return { x: 0, y: 0, width: win.width, height: win.height };
+    if (single && bottomNav) return body;
     if (single || wide) return area;
     return rects[from] ?? rects.reader ?? rects.list ?? area;
   };
   // Messages stay clear of a Compose button in the corner.
   const corner = useLook((s) => composeFloats(s, layout)) && mail && !selecting && (!single || top === "list") ? 60 : 0;
   const toastPane = single ? rects[top] ?? area : rects.list ?? rects.reader ?? area;
-  const barBelow = !mail || layout.posture === "tabletop" || (top === "list" && !selecting) ? 12 : 76;
+  const barBelow = side || !mail || layout.posture === "tabletop" || (top === "list" && !selecting) ? 12 : 76;
   const toastBottom = !mail
-    ? win.height - area.height + 12
-    : win.height - toastPane.y - toastPane.height + (single || selecting ? barBelow : 12) + corner + win.keyboard;
+    ? win.height - area.height + 12 + (side ? win.insetBottom : 0)
+    : (side ? win.insetBottom : 0) + win.height - toastPane.y - toastPane.height + (single || selecting ? barBelow : 12) + corner + win.keyboard;
+
+  // Down one edge the tabs stay under what the open email or draft puts there, unless the keyboard needs the room.
+  const tabsBelow = side && !navHidden && !(win.keyboard > 0 && composer != null);
+  const tabsHeight = useLook((s) => sideNavHeight(shownNav(s).length, penBelow(s, layout, tab)));
+  const column = side ? { left: rects.nav.x, top: rects.nav.y, width: rects.nav.width, height: rects.nav.height - win.keyboard - (tabsBelow ? tabsHeight : 0) } : null;
 
   return (
+    <SideContext.Provider value={side && mail ? sideEl : null}>
     <DeckContext.Provider value={mail && layout.posture === "tabletop" ? deck : null}>
       <Pane rect={mail ? list : null} covered={single && top !== "list"} divided={!single}>
         <Inbox layout={layout} />
@@ -155,7 +164,8 @@ export default function App() {
           style={{ left: rects.deck.x, top: rects.deck.y, width: rects.deck.width, height: rects.deck.height }}
         />
       )}
-      <Nav rect={rects.nav} layout={layout} hidden={navHidden} />
+      <Nav rect={rects.nav} layout={layout} hidden={navHidden || (side && !tabsBelow)} />
+      {column && <div ref={setSideEl} className="side" data-edge={rects.nav.x > 0 ? "right" : "left"} data-bottom={!tabsBelow || undefined} style={column} />}
       {hinge && layout.posture !== "flat" && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
       <Snackbar left={toastPane.x} width={toastPane.width} bottom={toastBottom} />
       <Sheets regionFor={region} />
@@ -163,6 +173,7 @@ export default function App() {
       <CommandMenu />
       <ShortcutHelp />
     </DeckContext.Provider>
+    </SideContext.Provider>
   );
 }
 
@@ -220,6 +231,7 @@ function Pane({
   const last = useRef<Rect>({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
   if (rect) last.current = rect;
   const r = last.current;
+  const edges = useEdges(r);
   const above = r.y + r.height < window.innerHeight - 1;
   const [rises] = useState(rise);
   return (
@@ -230,7 +242,8 @@ function Pane({
       data-rise={rises ? "" : undefined}
       inert={!rect || covered}
       // The bar below a pane already keeps clear of the home indicator.
-      style={{ left: r.x, top: r.y, width: r.width, height: r.height, ...(above ? { "--safe-bottom": "0px" } : undefined) } as CSSProperties}
+      style={{ left: r.x, top: r.y, width: r.width, height: r.height, ...(above ? { "--safe-bottom": "0px" } : undefined),
+        "--safe-right": `${edges.right}px`, "--beside": `${edges.beside}px`, "--under": `${edges.under}px`, ...(edges.top != null && { "--safe-top": `${edges.top}px` }) } as CSSProperties}
     >
       {children}
     </section>

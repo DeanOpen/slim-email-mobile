@@ -39,6 +39,7 @@ import { FileIcon } from "./reader/Files";
 import { useLook } from "../state/look";
 import { cx, DeckButton, IconButton, TextButton, MainButton } from "../ui/basics";
 import { InDeck, useDeck } from "../ui/deck";
+import { InSide, SideBar, useSide } from "../ui/side";
 import { PeopleInput } from "../kit/people-input/people-input";
 
 interface Fields {
@@ -489,6 +490,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       }}
     />
   );
+  const side = useSide() != null;
   const actions: ThreadAction[] = [
     { id: "send", icon: SendHorizontal, label: t("mobile:send"), run: () => void send() },
     { id: "later", icon: Clock, label: t("mobile:sendLaterTitle"), run: later },
@@ -516,8 +518,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       }}
     >
       <header
-        className="flex shrink-0 items-center gap-2 px-3 pb-1"
-        style={{ paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)`, paddingRight: "calc(var(--safe-right) + 12px)" }}
+        className="flex shrink-0 items-center gap-2 px-3"
+        style={{ paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)`, paddingRight: "calc(var(--safe-right) + var(--beside) + 12px)", paddingBottom: "calc(4px + var(--under))" }}
       >
         <IconButton icon={X} label={t("mobile:close")} onClick={close} />
         <h1 className="min-w-0 flex-1 truncate px-1 text-lg font-medium">{t(`compose:modeTitles.${state.mode}`)}</h1>
@@ -646,7 +648,23 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
         </div>
       )}
       </div>
-      {!deck && (
+      {side && (
+        <InSide>
+          <SideBar
+            keep
+            label={t("mobile:message")}
+            actions={[
+              { id: "attach", icon: Paperclip, label: t("mobile:attach"), run: attach },
+              { id: "format", icon: Type, label: t("mobile:formatting"), active: tool === "format", run: () => setTool(tool === "format" ? null : "format") },
+              ...(ai ? [{ id: "write", icon: Sparkles, label: t(body.empty ? "compose:ai.write" : "compose:ai.edit"), active: tool === "write", run: () => setTool(tool === "write" ? null : "write") }] : []),
+              { id: "later", icon: Clock, label: t("mobile:sendLaterTitle"), run: later },
+            ]}
+            more={{ id: "more", icon: Ellipsis, label: t("mobile:moreTools"), run: more }}
+            main={{ id: "send", icon: SendHorizontal, label: t("mobile:send"), disabled: sending, run: () => void send() }}
+          />
+        </InSide>
+      )}
+      {!deck && !side && (
         // Measured by its own width: beside the fold this pane is narrower than most phones.
         <div className="@container shrink-0">
         <div
