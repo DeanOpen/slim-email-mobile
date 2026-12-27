@@ -1,0 +1,105 @@
+/* Kit tokens only. Controls keep the kit's own size: kit/theme.css gives them
+   their 48px touch area, and full-width rows are at least that tall. */
+:is(.screen, .sheet) input:not([type="radio"]) { min-height: 2.75rem; }
+.screen {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+}
+.grow { min-width: 0; flex: 1; }
+.fixed { flex-shrink: 0; }
+.divided { border-left: 1px solid var(--border); }
+
+.page { container: page / inline-size; display: flex; height: 100%; min-width: 0; flex-direction: column; padding-top: var(--safe-top); padding-right: var(--safe-right); }
+/* The title starts where the centred column below it starts. */
+.head { display: flex; height: 4rem; flex-shrink: 0; align-items: center; gap: var(--space-2); padding: 0 max(var(--space-3), calc((100% - var(--column, 40rem)) / 2 - var(--space-2))); }
+.head[data-short] { height: 3rem; }
+.title { min-width: 0; flex: 1; margin: 0; overflow: hidden; padding-inline: var(--space-2); font-size: var(--text-xl); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.title[data-sub] { padding-inline: 0; font-size: var(--text-lg); }
+.scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--space-1) var(--space-4) var(--space-10); scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+:global([data-pointer="mouse"]) .scroll { scrollbar-width: thin; }
+.column { display: flex; width: 100%; max-width: var(--column, 40rem); flex-direction: column; gap: var(--space-8); margin-inline: auto; }
+.deck { height: 100%; }
+
+.wide { width: 100%; }
+.start { align-self: flex-start; }
+
+.groupHead { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-4) var(--space-2); }
+.groupTitle { margin: 0; font-size: var(--text-base); font-weight: 500; }
+.scope { display: inline-flex; flex-shrink: 0; align-items: center; gap: .375rem; color: var(--text-secondary); font-size: var(--text-sm); }
+.group { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); }
+.group > * + * { border-top: 1px solid var(--border-subtle); }
+.card { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); }
+.note { margin: 0; padding: var(--space-2) var(--space-4) 0; color: var(--text-secondary); font-size: var(--text-sm); }
+
+.row { display: flex; box-sizing: border-box; width: 100%; min-height: 3.5rem; align-items: center; gap: var(--space-4); padding: 0 var(--space-4); border: 0; background: transparent; color: var(--foreground); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
+.group > * + .row { border-top: 1px solid var(--border-subtle); }
+.row:active { background: var(--surface-muted); }
+:global([data-pointer="mouse"]) .row:hover { background: var(--surface-muted); }
+.row:focus-visible { outline-offset: -2px; }
+.row[data-active] { background: var(--accent-subtle); }
+.row[data-active] .rowIcon { color: var(--accent); }
+.row[data-tone="danger"], .row[data-tone="danger"] .rowIcon { color: var(--danger); }
+.row[data-tone="accent"], .row[data-tone="accent"] .rowIcon { color: var(--accent); font-weight: 500; }
+.rowIcon { display: grid; min-width: 1.5rem; flex-shrink: 0; place-items: center; color: var(--text-secondary); }
+.words { display: grid; min-width: 0; flex: 1; gap: 2px; padding: var(--space-3) 0; overflow-wrap: anywhere; }
+.hint { color: var(--text-secondary); font-size: var(--text-sm); font-weight: 400; }
+.value { max-width: 45%; flex-shrink: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Half a fold is too narrow for both: the name wins, its page has the value. */
+@container page (max-width: 19rem) { .value { display: none; } }
+.chevron { flex-shrink: 0; margin-right: -4px; color: var(--text-muted); }
+.block { padding: var(--space-3) var(--space-4) var(--space-4); }
+.blockLabel { margin: 0 0 var(--space-2); }
+.segments button { min-width: 0; }
+
+.sheet { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-1); }
+/* The frame clips what sticks out of a segment, so the segments fill it. */
+.segments { --control-height-sm: 2.625rem; }
+.radios legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.radios label { min-height: 3.25rem; padding-inline: var(--space-4); }
+.radios label strong { font-size: var(--text-base); }
+
+.info { display: flex; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-muted); font-size: var(--text-sm); }
+.info svg { flex-shrink: 0; margin-top: 1px; color: var(--text-secondary); }
+
+.swatches { display: grid; margin-inline: -8px; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); }
+.swatch { display: grid; height: 3rem; place-items: center; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.swatch span { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; color: var(--background); }
+.swatch[aria-checked="true"] span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--foreground); }
+.stepper { display: flex; align-items: center; padding: var(--space-1); }
+.stepper output { flex: 1; text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sample p { margin: 0; }
+.sample p:first-child { font-weight: 500; }
+.sample p + p { color: var(--text-secondary); }
+.swipes { display: flex; }
+.swipes span { display: flex; min-width: 0; min-height: 3.5rem; flex: 1; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); background: color-mix(in oklab, var(--tint) 14%, var(--surface)); color: var(--tint); font-weight: 500; }
+.swipes span + span { justify-content: flex-end; }
+
+.editorBox { border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); }
+.editorBox:focus-within { border-color: var(--foreground); }
+.editor { min-height: 8rem; padding: var(--space-3) var(--space-4); outline: none; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.editor:empty::before { color: var(--text-muted); content: attr(data-placeholder); white-space: pre-line; }
+.tools { display: flex; border-top: 1px solid var(--border-subtle); }
+.fieldLabel { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 500; }
+
+.lead { display: flex; align-items: flex-start; gap: var(--space-4); }
+.lead > svg { flex-shrink: 0; margin-top: 1px; color: var(--text-secondary); }
+.lead h2 { margin: 0; font-size: var(--text-lg); font-weight: 500; overflow-wrap: anywhere; }
+.lead p { margin: var(--space-1) 0 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+.facts { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-4) 0; padding-left: var(--space-6); list-style: disc; }
+.fact { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 0 var(--space-4); }
+.fact dd { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.inline { display: flex; align-items: flex-end; gap: var(--space-2); }
+.inline > :first-child { flex: 1; min-width: 0; }
+.error { margin: 0; color: var(--danger); font-size: var(--text-sm); }
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+.dl { margin: 0; }
+.dl > * + *, .dl + * { border-top: 1px solid var(--border-subtle); }
+.about { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: 0 var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }

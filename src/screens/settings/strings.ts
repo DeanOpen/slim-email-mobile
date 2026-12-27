@@ -1,0 +1,83 @@
+import i18n from "@core/i18n";
+
+const settings = {
+  shared: "All your devices",
+  sharedOff: "Not shared yet",
+  device: "This device",
+  legendShared: "Shared with all your devices, except where marked.",
+  legendDirect: "Stays on this device until you connect a server.",
+  group: { mail: "Mail", app: "App" },
+  page: {
+    accounts: "Accounts", server: "Sync and server", appearance: "Appearance", inbox: "Inbox and swipes",
+    notifications: "Notifications", signatures: "Signatures", ai: "AI",
+    addAccount: "Add account", connect: "Connect to a server", signature: "Edit signature",
+  },
+  detail: {
+    direct: "Direct", server: "Connected", ai: "Ready", aiOff: "Not set up", on: "On", off: "Off",
+  },
+  accounts: {
+    ok: "Up to date", syncing: "Syncing", error: "Sync problem", offline: "Offline", needs_reauth: "Sign in again",
+    name: "Sender name", nameHint: "Shown to people you write to.", save: "Save", signIn: "Sign in again",
+    refused: "Your provider refused the saved password. To enter a new one, remove this account and add it again. Drafts and unsent mail on this device are deleted with it, so copy what you need first.",
+    remove: "Remove from the app", removeHint: "Your mail stays with your provider.",
+    removed: "Removed {{email}}", markers: "Account markers", markersHint: "Show which account each conversation belongs to.",
+  },
+  appearance: {
+    look: "Look", language: "Language and time", clock: "Clock", clockAuto: "Regional", clock12: "12-hour", clock24: "24-hour",
+    size: "Text size", sizeHint: "Works on top of the text size set in your system.",
+    sample: "Lunch on Thursday?", sampleBody: "I booked the table by the window for 12:30.",
+    layout: "Layout", layoutHint: "Follows the window: one pane on a phone, two or three when there is room. Nothing to set.",
+  },
+  inbox: {
+    list: "List", reading: "Reading", sending: "Sending", swipes: "Swipes",
+    swipeHint: "Swipe a conversation to act on it. The same actions are always in its menu.",
+    right: "Swipe right", left: "Swipe left", none: "Off", archive: "Archive", snooze: "Snooze", trash: "Delete", toggleRead: "Read or unread",
+    photosHint: "Looks each sender up once. Initials show otherwise.",
+    advance: "Open the next conversation", advanceHint: "After you archive or snooze the one you're reading.",
+    leave: "Leave after replying", leaveHint: "Move on once a reply is sent.",
+    undo: "Time to undo a send", seconds: "{{n}} seconds",
+    imagesHint: "Off blocks tracking pixels in mail.",
+  },
+  notifications: {
+    new: "New mail", enabled: "Notify me", enabledHint: "When mail arrives while the app is closed.", sounds: "Sounds and extras",
+    codesHint: "One-time codes go straight to the clipboard.",
+    meetings: "Meeting reminders", permission: "Allowed by the system", permissionHint: "Each device asks for its own permission.",
+    allowed: "Allowed", ask: "Allow", blocked: "Blocked in system settings",
+    direct: "Direct mode has no push. New mail and reminders show up the next time the app runs.",
+    server: "Your server encrypts each notification for this device. The relay that delivers it can't read it.",
+  },
+  signatures: {
+    add: "Add signature", useNew: "Use for new mail", useReply: "Use for replies and forwards",
+    saved: "Changes are saved as you type.", delete: "Delete signature", deleted: "Signature deleted", empty: "No signature for this account.",
+    bold: "Bold", italic: "Italic",
+  },
+  ai: {
+    provider: "Provider", key: "API key", keySet: "Saved", keyMissing: "Not set", keyHint: "Leave it empty to remove the saved key.",
+    keyDirect: "The key is stored in this device's secure storage and never shown again.",
+    keyServer: "The key is kept on your server, which makes the AI calls. Your devices never hold it.",
+    model: "Model", save: "Save", writing: "Writing", reading: "Reading and sorting",
+    repliesHint: "Sends the conversation to the AI when you start a reply.",
+    voiceHint: "Drafts follow how you write, learned from mail you sent.",
+    sortHint: "Sorts what no rule catches into Marketing, News, Social and Pitch.",
+    retentionHint: "Only use providers that don't store or train on your mail.",
+  },
+  server: {
+    preview: "Design preview. There is no server yet, so nothing here leaves this device.",
+    directTitle: "Direct", directBody: "This device talks to your mail provider itself.",
+    fact1: "Send later waits until the app next runs. It can't send while the app is closed.",
+    fact2: "New mail arrives when you open the app.",
+    fact3: "Settings, snoozes and drafts stay on this device.",
+    connect: "Connect to a server",
+    connected: "Connected to {{name}}", signedIn: "Signed in as {{user}}",
+    lastSync: "Last synced", justNow: "Just now", waiting: "Waiting to upload", nothing: "Nothing",
+    syncNow: "Sync now", synced: "Everything is up to date",
+    operator: "Whoever runs this server can technically read the mail on it.",
+    devices: "Devices", thisDevice: "This device", desktop: "Slim Email on Mac", desktopSeen: "Active 2 hours ago", tablet: "Tablet", tabletSeen: "Active yesterday",
+    signOutDevice: "Sign out {{name}}", signedOut: "{{name}} signed out",
+    offline: "Mail kept on this device", offlineHint: "Older mail loads when you open it. Every subject and sender stays searchable.",
+    days: "{{n}} days", year: "1 year",
+    disconnect: "Disconnect", disconnectHint: "This device goes back to Direct. Mail on the server stays there.", disconnected: "Disconnected from the server",
+  },
+};
+
+i18n.addResourceBundle("en", "mobile", { settings }, true, true);

@@ -1,0 +1,38 @@
+.page { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; padding-right: var(--safe-right); }
+.halves { display: flex; width: 100%; height: 100%; }
+.halves[data-way="column"] { flex-direction: column; }
+.half { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+.half[data-tint] { background: var(--surface-muted); }
+.scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.pad { display: flex; width: 100%; max-width: 32rem; box-sizing: border-box; flex-direction: column; gap: var(--space-8); margin-inline: auto; padding: var(--space-4) var(--space-6) var(--space-8); }
+.half[data-center] .pad { min-height: 100%; justify-content: center; }
+.top { display: flex; min-height: 3.5rem; flex-shrink: 0; align-items: center; gap: var(--space-1); padding: var(--safe-top) var(--space-3) 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.top > span { padding-inline: calc(var(--space-6) - var(--space-3)); }
+.top > button + span { padding-inline: 0; }
+.intro h1 { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: 1.2; text-wrap: balance; }
+.intro p { margin: var(--space-3) 0 0; color: var(--text-secondary); text-wrap: pretty; }
+.foot { flex-shrink: 0; padding: var(--space-3) var(--space-6) calc(var(--safe-bottom) + var(--space-4)); border-top: 1px solid var(--border-subtle); background: var(--background); }
+.foot > * { width: 100%; max-width: 32rem; margin-inline: auto; }
+.foot > button { display: flex; }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.tight { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.facts h2 { margin: 0 0 var(--space-3); font-size: var(--text-base); font-weight: 500; }
+.facts ul { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.facts li { display: flex; gap: var(--space-3); }
+.facts svg { flex-shrink: 0; margin-top: 1px; color: var(--text-secondary); }
+
+.intro .brand { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-6); color: var(--foreground); font-size: var(--text-lg); font-weight: 500; }
+@media (min-width: 600px) { .intro h1 { font-size: var(--text-3xl); } }
+/* These cards decide everything that follows: read at body size. */
+.cards { font-size: var(--text-base); }
+.cards [role="radio"] { padding-block: var(--space-4); }
+.cards [role="radio"] > :last-child > :last-child { font-size: var(--text-sm); }
+
+.ports { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; align-items: end; gap: var(--space-3); }
+.viewfinder { position: relative; display: grid; width: min(100%, 13rem); aspect-ratio: 1; box-sizing: border-box; place-items: center; align-self: center; padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-muted); color: var(--text-secondary); text-align: center; }
+.viewfinder svg { margin-inline: auto; }
+.viewfinder p { margin: var(--space-3) 0 0; font-size: var(--text-sm); }
+.plain { margin: 0; color: var(--text-secondary); }
+.ok { color: var(--success); }
