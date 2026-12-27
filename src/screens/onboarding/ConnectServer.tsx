@@ -127,7 +127,7 @@ export function ConnectServer({ onConnected, again, onStep }: { onConnected: (st
       else setStep({ ...step, refused: true });
     };
     return (
-      <Ask title={t("mobile:onboarding.server.homeTitle")} body={t(step.refused ? "mobile:onboarding.server.homeOff" : "mobile:onboarding.server.homeBody")}>
+      <Ask title={t("mobile:onboarding.server.homeTitle")} body={t(step.refused ? "mobile:onboarding.server.homeOff" : "mobile:onboarding.server.homeBody", { name: hostOf(step.url) })}>
         {failed}
         <div className={css.tight}>
           {step.refused && <Button type="button" size="lg" onClick={() => void openAppSettings()}>{t("mobile:scan.settings")}</Button>}
@@ -257,18 +257,21 @@ function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login:
     set(e.target.value);
     setMissing("");
   };
+  // Said while typing, not after everything is filled in.
+  const short = 10 - [...password].length;
+  const hint = !password ? t("mobile:onboarding.server.atLeast") : short > 0 ? t("mobile:onboarding.server.short", { count: short }) : t("mobile:onboarding.server.longEnough");
   const words = { showPassword: t("mobile:onboarding.server.show"), hidePassword: t("mobile:onboarding.server.hide") };
   return (
     <form className={css.stack} noValidate onSubmit={submit}>
-      <h2 className={shared.title} data-sub="">{t(fresh ? "mobile:onboarding.server.setupTitle" : "mobile:onboarding.server.signInTitle", { name })}</h2>
+      <h2 className={shared.title} data-sub="">{t(fresh ? "mobile:onboarding.server.setupTitle" : "mobile:onboarding.server.signInTitle")}</h2>
       {fresh && <p className={css.plain}>{t("mobile:onboarding.server.setupBody")}</p>}
       {fresh && !found.setupCode && (
         <Input label={t("server:connect.setupCode")} description={t("server:connect.setupCodeHint")} autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} onChange={type(setCode)} />
       )}
       <Input label={t("mobile:onboarding.server.user")} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={user} onChange={type(setUser)} />
       <PasswordField
-        label={t(fresh ? "server:connect.newPassword" : "mobile:onboarding.server.password")}
-        description={fresh ? t("server:connect.passwordHint") : undefined}
+        label={t("mobile:onboarding.server.password")}
+        description={fresh ? hint : undefined}
         messages={words}
         autoComplete={fresh ? "new-password" : "current-password"}
         value={password}
@@ -276,7 +279,7 @@ function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login:
       />
       {missing ? <p role="alert" className={shared.error}>{missing}</p> : failed}
       <div className={css.tight}>
-        <Button type="submit" size="lg">{t(fresh ? "server:connect.create" : "mobile:onboarding.server.signIn")}</Button>
+        <Button type="submit" size="lg" disabled={fresh && (!user.trim() || short > 0)}>{t(fresh ? "mobile:onboarding.server.find" : "mobile:onboarding.server.signIn")}</Button>
         {other}
       </div>
     </form>
