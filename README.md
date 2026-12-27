@@ -1,8 +1,48 @@
 # Slim Email for phones and tablets
 
-The touch-first interface of Slim Email. It shares its data layer, stores, translations and UI kit with the desktop app, which is included as a submodule in `vendor/comail`.
+Slim Email for iPhone and Android, and the ones that fold. [slim.email](https://slim.email)
 
-It runs on Android and iPhone, and in a browser, on built-in sample mail. **It can't connect to a real mailbox yet:** the mail engine is not in the phone app.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/unfold-dark.webp">
+  <img src="docs/images/unfold-light.webp" alt="An iPhone Duo and a Galaxy Z Fold8 opening side by side: the email stays on the right half and the inbox comes into view on the left" width="100%">
+</picture>
+
+Open the phone and the email you were reading moves over beside your inbox. Close it and you're back to one screen, draft included.
+
+- **iPhone Duo:** buttons run down the edge, under the clock, so mail gets the full height.
+- **Galaxy Z Fold8 and Z Fold8 Ultra:** list and email meet at the fold. The wide screen adds a side bar.
+
+> [!NOTE]
+> **It can't connect to a real mailbox yet:** the mail engine is not in the phone app. It runs on Android and iPhone, and in a browser, on built-in sample mail.
+
+### Set it down half open
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/half-dark.webp">
+  <img src="docs/images/half-light.webp" alt="A Galaxy Z Fold8 Ultra half open on a table, with the email upright and large buttons on the half that lies flat" width="70%">
+</picture>
+
+The email stands up in front of you. Reply, archive and snooze become large buttons on the half that lies flat.
+
+### The same app on both
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phones-dark.webp">
+  <img src="docs/images/phones-light.webp" alt="An iPhone showing the calendar beside an Android phone showing the inbox" width="60%">
+</picture>
+
+Tabs and New email sit at the bottom, where your thumb is. Swipe a row to archive or snooze it.
+
+### Samsung DeX and full keyboard support
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/desk-dark.webp">
+  <img src="docs/images/desk-light.webp" alt="Slim Email on a monitor through Samsung DeX, with a keyboard and the phone it runs on" width="80%">
+</picture>
+
+Connect a Galaxy to a monitor and the app spreads out: right-click menus, buttons on hover, and panes you can resize. Any phone, foldable or tablet with a keyboard gets the desktop app's shortcuts, and you can change them.
+
+The touch-first interface shares its data layer, stores, translations and UI kit with the [desktop app](https://github.com/NextOSP/comail), which is included as a submodule in `vendor/comail`.
 
 ## Run it
 
@@ -54,3 +94,5 @@ Licensed under the AGPL, see `LICENSE`.
 ## Licence
 
 [AGPL-3.0](LICENSE), like the desktop app. Three folders are not covered by it: `src/kit/liquid-tab-bar`, `src/kit/stretch-refresh` and `src/kit/undo-toast` contain Arc Pro source. It may be used here as part of this app, but not taken out and reused without [a licence of your own](https://uiarc.dev/license).
+
+iPhone is a trademark of Apple Inc. Galaxy, Galaxy Z Fold and Samsung DeX are trademarks of Samsung Electronics. The devices above are renders of our own; `render/` in the website's repository makes them.
