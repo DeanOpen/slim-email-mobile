@@ -1,7 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, BellRing, CircleCheck } from "lucide-react";
 import { Button } from "@kit/button/button";
+import type { Account } from "@core/ipc/types";
+import { queryClient } from "@core/queries/client";
 import { useAccounts } from "@core/queries/hooks";
 import { updateSettings } from "@core/queries/settings";
 import { startDemo } from "../../demo/mode";
@@ -16,7 +18,7 @@ import { IconButton, Logo } from "../../ui/basics";
 import { css as shared, RegionContext } from "../settings/parts";
 import { AddAccount } from "./AddAccount";
 import { ConnectServer } from "./ConnectServer";
-import { SERVER_READY, useConnection } from "./connection";
+import { useConnection, useOpenedLink } from "./connection";
 import css from "./onboarding.module.css";
 
 type Step = "welcome" | "server" | "account" | "notify" | "done";
@@ -28,14 +30,21 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   const { data: accounts } = useAccounts();
   // Whoever had an account already was asked about notifications before.
   const [first] = useState(!accounts?.length);
-  const [step, setStep] = useState<Step>("welcome");
+  // Connected, but the server has no mail account yet: that is what is missing.
+  const [step, setStep] = useState<Step>(() => (connection.mode === "server" ? "account" : "welcome"));
   const [asking, setAsking] = useState(false);
-  const before: Record<Step, Step> = { welcome: "welcome", server: "welcome", account: connection.mode === "server" ? "server" : "welcome", notify: "account", done: "account" };
+  const before: Record<Step, Step> = { welcome: "welcome", server: "welcome", account: "welcome", notify: "welcome", done: "account" };
   useBackButton(step === "welcome" ? 0 : 1, () => setStep(before[step]));
 
-  const direct = () => {
-    connection.set({ mode: "direct", server: null });
-    setStep("account");
+  const opened = useOpenedLink((s) => s.link != null);
+  useEffect(() => {
+    if (opened) setStep("server");
+  }, [opened]);
+  const next = () => void mayNotify().then((granted) => setStep(first && !granted ? "notify" : "done"));
+  /** Its accounts came along, unless the server is new. */
+  const connected = () => {
+    if (queryClient.getQueryData<Account[]>(["accounts"])?.length) next();
+    else setStep("account");
   };
   const allow = async () => {
     setAsking(true);
@@ -62,9 +71,9 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
       ),
       body: (
         <div className={css.tight}>
-          <Button size="lg" onClick={direct}>{t("onboarding.welcome.add")}</Button>
-          {SERVER_READY && <Button size="lg" variant="secondary" onClick={() => setStep("server")}>{t("onboarding.welcome.server")}</Button>}
+          <Button size="lg" onClick={() => setStep("server")}>{t("onboarding.welcome.server")}</Button>
           <Button size="lg" variant="secondary" onClick={startDemo}>{t("onboarding.welcome.demo")}</Button>
+          <p className={css.plain}>{t("onboarding.welcome.needs")}</p>
           <p className={css.legal}>
             {legal.map((k) => <Button key={k} size="sm" variant="ghost" onClick={() => openLink(LINKS[k])}>{t(`about.${k}`)}</Button>)}
           </p>
@@ -73,11 +82,11 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
     },
     server: {
       lead: intro(t("onboarding.server.title"), t("onboarding.server.body")),
-      body: <ConnectServer onConnected={() => setStep("account")} />,
+      body: <ConnectServer onConnected={connected} />,
     },
     account: {
       lead: intro(t("onboarding.account.title")),
-      body: <AddAccount onAdded={() => void mayNotify().then((granted) => setStep(first && !granted ? "notify" : "done"))} />,
+      body: <AddAccount onAdded={next} />,
     },
     notify: {
       lead: intro(t("onboarding.notify.title"), t("onboarding.notify.body")),

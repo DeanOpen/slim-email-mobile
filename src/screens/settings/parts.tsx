@@ -17,7 +17,7 @@ import { useLayout } from "../../layout/useLayout";
 import { useDeck } from "../../ui/deck";
 import { IconButton } from "../../ui/basics";
 import { Sheet } from "../../ui/Sheet";
-import { SERVER_READY, useConnection } from "../onboarding/connection";
+import { useConnection } from "../onboarding/connection";
 import css from "./parts.module.css";
 
 export { css };
@@ -77,8 +77,6 @@ export type Scope = "shared" | "device";
 export function ScopeMark({ scope }: { scope: Scope }) {
   const { t } = useTranslation("mobile");
   const direct = useConnection((s) => s.mode !== "server");
-  // Without a server everything stays on this device: nothing to tell apart.
-  if (!SERVER_READY) return null;
   const Icon = scope === "device" ? Smartphone : direct ? CloudOff : Cloud;
   return (
     <span className={css.scope}>

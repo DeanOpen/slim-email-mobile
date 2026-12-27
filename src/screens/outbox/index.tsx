@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, CalendarClock, CircleAlert, LoaderCircle, Send, WifiOff } from "lucide-react";
+import { ArrowLeft, CalendarClock, CircleAlert, CloudOff, LoaderCircle, Send, WifiOff } from "lucide-react";
 import { MOCK_MODE } from "@core/ipc/mock";
 import type { MessageDetail } from "@core/ipc/types";
 import { addressName } from "@core/lib/format";
@@ -8,6 +8,8 @@ import { dateLocale } from "@core/lib/dateLocale";
 import { startOfDayMs } from "@core/lib/calendarGrid";
 import { describeSendFailure } from "@core/lib/sendError";
 import { useAccounts } from "@core/queries/hooks";
+import { scheduledBadge } from "@core/lib/server";
+import { useServerStatus } from "@core/queries/server";
 import { useUi } from "@core/stores/ui";
 import i18n from "@core/i18n";
 import { Avatar } from "@kit/avatar/avatar";
@@ -24,13 +26,15 @@ import { cancelSend, retryNow, sendNow, signInAgain, useOutbox, type Group, type
 import s from "../calendar/screen.module.css";
 import css from "./outbox.module.css";
 
-const GROUPS: Group[] = ["failed", "sending", "scheduled"];
+const GROUPS: Group[] = ["failed", "waiting", "sending", "scheduled"];
 
 export function OutboxScreen({ onOpenThread, onCompose, onBack }: ScreenProps) {
   const { t } = useTranslation("mobile");
   const { ref, layout, fold } = usePane();
   const offline = useUi((s) => s.offline);
   const { items, isLoading, isError, refetch } = useOutbox();
+  const { data: server } = useServerStatus();
+  const unsent = server?.state !== "off" ? server?.waitingChanges ?? 0 : 0;
 
   useEffect(() => {
     if (MOCK_MODE) void import("./demo").then((d) => d.fillDemoOutbox());
@@ -43,6 +47,7 @@ export function OutboxScreen({ onOpenThread, onCompose, onBack }: ScreenProps) {
         <h1 className={s.heading}>{t("outboxScreen.title")}</h1>
       </header>
       {offline && <p role="status" className={css.offline}><WifiOff size={18} strokeWidth={1.75} aria-hidden="true" />{t("outboxScreen.offline")}</p>}
+      {unsent > 0 && <p role="status" className={css.offline}><CloudOff size={18} strokeWidth={1.75} aria-hidden="true" />{t("outboxScreen.changes", { count: unsent })}</p>}
       <div className={s.scroll}>
         {isError ? (
           <EmptyState
@@ -85,7 +90,7 @@ function Waits({ item, onOpenThread, onCompose }: { item: Waiting } & Pick<Scree
   };
   const subject = m.subject || t("outboxScreen.noSubject");
   // Handed to the server, outcome unknown: sending again could deliver it twice.
-  const settled = m.sendState === "unconfirmed" || m.sendState === "accepted";
+  const settled = m.sendState === "unconfirmed" || m.sendState === "accepted" || m.sendState === "may_still_send";
   const { data: accounts } = useAccounts();
   const account = accounts?.find((a) => a.id === m.accountId);
   const email = account?.email ?? "";
@@ -132,7 +137,7 @@ function Waits({ item, onOpenThread, onCompose }: { item: Waiting } & Pick<Scree
 }
 
 function Status({ m, group, email }: { m: MessageDetail; group: Group; email: string }) {
-  const { t } = useTranslation("mobile");
+  const { t } = useTranslation(["mobile", "server"]);
   if (group === "failed") {
     const [title, body] = trouble(m, email);
     return (
@@ -149,9 +154,18 @@ function Status({ m, group, email }: { m: MessageDetail; group: Group; email: st
       </div>
     );
   }
+  if (group === "waiting") {
+    const late = scheduledBadge("waiting", m.sendAt ?? 0, Date.now()) === "waitingLate";
+    return (
+      <div className={css.status}>
+        <Badge tone="warning" icon={<CloudOff />}>{late ? t("outboxScreen.waitingGroup") : t("server:badge.waiting", { when: when(m.sendAt!) })}</Badge>
+        <p>{t("outboxScreen.waitsHere")}</p>
+      </div>
+    );
+  }
   return (
     <div className={css.status}>
-      <Badge icon={<CalendarClock />}>{m.sendAt ? t("outboxScreen.due", { when: when(m.sendAt) }) : t("outboxScreen.waiting")}</Badge>
+      <Badge icon={<CalendarClock />}>{!m.sendAt ? t("outboxScreen.waiting") : m.sendFrom === "server" ? t("server:badge.scheduledServer", { when: when(m.sendAt) }) : t("outboxScreen.due", { when: when(m.sendAt) })}</Badge>
     </div>
   );
 }
@@ -160,6 +174,8 @@ function trouble(m: MessageDetail, email: string): [string, string] {
   const t = i18n.t.bind(i18n);
   if (m.sendState === "unconfirmed") return [t("thread:sendUnconfirmedTitle"), t("thread:sendUnconfirmedHint")];
   if (m.sendState === "accepted") return [t("thread:sendAcceptedTitle"), t("thread:sendAcceptedHint")];
+  if (m.sendState === "not_sent") return [t("server:notSent.badge"), t("server:notSent.body")];
+  if (m.sendState === "may_still_send") return [t("server:maySend.title"), t("server:maySend.body")];
   const failure = describeSendFailure(m.sendError);
   const title = t("thread:sendFailedTitle");
   if (failure.kind === "adminDisabledSmtp") return [title, t("thread:sendError.smtpDisabledBody")];

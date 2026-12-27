@@ -1,135 +1,278 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { QrCode } from "lucide-react";
+import { LoaderCircle, QrCode, ShieldCheck } from "lucide-react";
 import { Button } from "@kit/button/button";
+import { Checkbox } from "@kit/checkbox/checkbox";
 import { Input } from "@kit/input/input";
+import { call } from "@core/ipc/commands";
+import { parseError } from "@core/ipc/errors";
+import type { ServerStatus } from "@core/ipc/types";
+import { formatFingerprint, readServerTarget } from "@core/lib/server";
+import { queryClient } from "@core/queries/client";
+import { receiveServerStatus, serverErrorText, suggestOldCopies } from "@core/queries/server";
 import { useBackButton } from "../../input/useBackButton";
 import { PasswordField } from "../../kit/password-field/password-field";
+import { openAppSettings } from "../../native/scan";
 import { css as shared, Note } from "../settings/parts";
-import { findServer, parseCode, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
+import { askToReach, find, hostOf, lookAt, mayReach, useOpenedLink, type Found } from "./connection";
 import { LinkHelp } from "./LinkHelp";
 import css from "./onboarding.module.css";
 import { ScanCode } from "./ScanCode";
 
-/** The code from the desktop app first, or an address and sign-in. MOCK behind `connection.ts`. */
-export function ConnectServer({ onConnected }: { onConnected: () => void }) {
-  const { t } = useTranslation("mobile");
-  const [server, setServer] = useState<ServerInfo | null>(null);
+type Step =
+  | { at: "start" }
+  /** Android wants to be asked before an app reaches the home network. */
+  | { at: "home"; text: string; url: string; refused?: boolean }
+  /** No authority vouches for the certificate, and there was no code to compare it with. */
+  | { at: "check"; url: string; seen: string }
+  | { at: "enter"; found: Found };
+
+/**
+ * Finds the server, makes sure whose it is, then signs in. The engine does both
+ * and refuses to send a code or password to a server that isn't settled.
+ * `again`: a connected device signs in once more, at the server it knows.
+ */
+export function ConnectServer({ onConnected, again }: { onConnected: (status: ServerStatus) => void; again?: ServerStatus }) {
+  const { t } = useTranslation(["mobile", "server"]);
+  const [step, setStep] = useState<Step>(() =>
+    again?.url
+      ? { at: "enter", found: { url: again.url, name: hostOf(again.url), fingerprint: again.fingerprint, way: "login" } }
+      : { at: "start" });
   const [address, setAddress] = useState("");
-  const [problem, setProblem] = useState<AddressProblem | null>(null);
+  const [problem, setProblem] = useState("");
   const [scanning, setScanning] = useState(false);
-  const [user, setUser] = useState("");
-  const [password, setPassword] = useState("");
-  const [failed, setFailed] = useState<"wrong" | "missing" | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useBackButton(server ? 1 : 0, () => setServer(null));
-
-  const connect = (info: ServerInfo, name: string) => {
-    useConnection.getState().set({ mode: "server", server: { ...info, user: name } });
-    onConnected();
+  const [connecting, setConnecting] = useState(false);
+  const start = () => {
+    setProblem("");
+    setStep({ at: "start" });
   };
-  /** Whether the code was one of ours. */
-  const pair = (code: string) => {
-    const found = parseCode(code);
-    if (found) connect(found, found.user);
-    return found != null;
-  };
-  const find = async () => {
+  useBackButton(step.at !== "start" && !connecting ? 1 : 0, start);
+
+  /** `sure`: the certificate the person compared by eye. */
+  const look = async (text: string, sure?: string) => {
+    const target = readServerTarget(text);
+    if (!target.ok) return setProblem(t(target.problem === "empty" ? "mobile:onboarding.server.empty" : `server:errors.${target.problem}`));
+    setProblem("");
     setBusy(true);
-    const found = await findServer(address);
-    setBusy(false);
-    if (typeof found === "string") return setProblem(found);
-    setServer(found);
+    try {
+      if (!(await mayReach(target.url))) return setStep({ at: "home", text, url: target.url });
+      setStep({ at: "enter", found: await find(text, sure) });
+    } catch (err) {
+      const seen = parseError(err).code === "untrusted_certificate" && !target.link ? await lookAt(target.url).catch(() => null) : null;
+      if (!seen) return setProblem(serverErrorText(err));
+      // A device that knows its server never compares by eye: the known certificate or a new code.
+      if (again) return setProblem(serverErrorText(err));
+      if (sure === seen) return setStep({ at: "enter", found: { url: target.url, name: hostOf(target.url), fingerprint: seen, way: "login" } });
+      setStep({ at: "check", url: target.url, seen });
+    } finally {
+      setBusy(false);
+    }
   };
-  const enter = async () => {
-    if (!user.trim() || !password) return setFailed("missing");
-    setBusy(true);
-    const ok = await signIn(server!, user.trim(), password);
-    setBusy(false);
-    if (ok) connect(server!, user.trim());
-    else setFailed("wrong");
+  /** Whether the code was one of ours. What it leads to is shown before anything is done with it. */
+  const scanned = (code: string) => {
+    if (!readServerTarget(code).ok || !/^slimemail:/i.test(code.trim())) return false;
+    void look(code);
+    return true;
   };
 
-  if (server) {
+  // A link opened from another app shows the same question as a scanned code.
+  const opened = useOpenedLink((s) => s.link);
+  useEffect(() => {
+    if (!opened) return;
+    useOpenedLink.getState().set(null);
+    void look(opened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened]);
+
+  const enter = async (work: () => Promise<ServerStatus>) => {
+    setProblem("");
+    setConnecting(true);
+    try {
+      const status = await work();
+      receiveServerStatus(status);
+      // Which mail this is may have changed altogether.
+      await queryClient.invalidateQueries();
+      void suggestOldCopies();
+      onConnected(status);
+    } catch (err) {
+      setProblem(serverErrorText(err));
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const failed = problem && <p role="alert" className={shared.error}>{problem}</p>;
+  if (connecting) {
     return (
-      <form
-        className={css.stack}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void enter();
-        }}
-      >
-        <h2 className={shared.title} data-sub="">{t("onboarding.server.signInTitle", { name: server.name })}</h2>
-        <Note>{t("onboarding.server.safety")}</Note>
-        <Input
-          label={t("onboarding.server.user")}
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          inputMode="email"
-          value={user}
-          onChange={(e) => {
-            setUser(e.target.value);
-            setFailed(null);
-          }}
-        />
-        <PasswordField
-          label={t("onboarding.server.password")}
-          messages={{ showPassword: t("onboarding.server.show"), hidePassword: t("onboarding.server.hide") }}
-          autoComplete="current-password"
-          aria-invalid={failed ? true : undefined}
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setFailed(null);
-          }}
-        />
-        {failed && <p role="alert" className={shared.error}>{t(`onboarding.server.${failed}`)}</p>}
-        <div className={css.tight}>
-          <Button type="submit" size="lg" loading={busy}>{t("onboarding.server.signIn")}</Button>
-          <Button type="button" variant="ghost" onClick={() => setServer(null)}>{t("onboarding.server.change")}</Button>
-        </div>
-        <p className={shared.hint}>{t("onboarding.server.preview")}</p>
-      </form>
+      <p role="status" className={css.reason}>
+        <LoaderCircle size={24} strokeWidth={1.75} className="animate-spin motion-reduce:animate-none" aria-hidden />
+        <span>{t("mobile:onboarding.server.connecting")}</span>
+      </p>
     );
   }
+  if (step.at === "home") {
+    const go = async () => {
+      if (await askToReach()) await look(step.text);
+      else setStep({ ...step, refused: true });
+    };
+    return (
+      <Ask title={t("mobile:onboarding.server.homeTitle")} body={t(step.refused ? "mobile:onboarding.server.homeOff" : "mobile:onboarding.server.homeBody")}>
+        {failed}
+        <div className={css.tight}>
+          {step.refused && <Button type="button" size="lg" onClick={() => void openAppSettings()}>{t("mobile:scan.settings")}</Button>}
+          <Button type="button" size="lg" variant={step.refused ? "secondary" : "primary"} loading={busy} onClick={() => void go()}>{t(step.refused ? "mobile:retry" : "mobile:onboarding.server.find")}</Button>
+          <Button type="button" variant="ghost" onClick={start}>{t("mobile:onboarding.server.change")}</Button>
+        </div>
+      </Ask>
+    );
+  }
+  if (step.at === "check") return <Compare step={step} busy={busy} failed={failed} onSame={() => void look(step.url, step.seen)} onScan={() => { start(); setScanning(true); }} onBack={start} />;
+  if (step.at === "enter") return <Enter key={step.found.way} found={step.found} login={again?.login ?? ""} failed={failed} onBack={start} onEnter={(work) => void enter(work)} />;
+
   return (
     <form
       className={css.stack}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        void find();
+        void look(address);
       }}
     >
       <Button type="button" size="lg" onClick={() => setScanning(true)}>
         <QrCode size={20} strokeWidth={1.75} aria-hidden />
-        {t("onboarding.server.scan")}
+        {t("mobile:onboarding.server.scan")}
       </Button>
-      <h2 className={css.or}>{t("onboarding.server.orType")}</h2>
+      <h2 className={css.or}>{t("mobile:onboarding.server.orType")}</h2>
       <Input
-        label={t("onboarding.server.address")}
-        placeholder={t("onboarding.server.placeholder")}
-        type="url"
+        label={t("mobile:onboarding.server.address")}
+        placeholder={t("mobile:onboarding.server.placeholder")}
+        type="text"
         inputMode="url"
-        autoComplete="url"
+        // A link holds a one-time code: keyboards shouldn't learn it.
+        autoComplete="off"
+        autoCorrect="off"
         autoCapitalize="none"
         spellCheck={false}
         value={address}
-        error={problem ? t(`onboarding.server.${problem}`) : undefined}
+        error={problem || undefined}
         onChange={(e) => {
           setAddress(e.target.value);
-          setProblem(null);
+          setProblem("");
         }}
       />
       <div className={css.tight}>
-        <Button type="submit" variant="secondary" size="lg" loading={busy}>{t("onboarding.server.find")}</Button>
+        <Button type="submit" variant="secondary" size="lg" loading={busy}>{t("mobile:onboarding.server.find")}</Button>
         <LinkHelp />
       </div>
-      <Note>{t("onboarding.server.safety")}</Note>
-      <p className={shared.hint}>{t("onboarding.server.preview")}</p>
-      {scanning && <ScanCode onCode={pair} onClose={() => setScanning(false)} />}
+      <Note>{t("mobile:onboarding.server.safety")}</Note>
+      {scanning && <ScanCode onCode={scanned} onClose={() => setScanning(false)} />}
+    </form>
+  );
+}
+
+function Ask({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <div className={css.stack}>
+      <h2 className={shared.title} data-sub="">{title}</h2>
+      <p className={css.plain}>{body}</p>
+      {children}
+    </div>
+  );
+}
+
+function Compare({ step, busy, failed, onSame, onScan, onBack }: { step: { url: string; seen: string }; busy: boolean; failed: ReactNode; onSame: () => void; onScan: () => void; onBack: () => void }) {
+  const { t } = useTranslation("mobile");
+  const [same, setSame] = useState(false);
+  return (
+    <Ask title={t("onboarding.server.checkTitle")} body={t("onboarding.server.checkBody", { name: hostOf(step.url) })}>
+      <Button type="button" size="lg" onClick={onScan}><QrCode size={20} strokeWidth={1.75} aria-hidden />{t("onboarding.server.scan")}</Button>
+      <Fingerprint hex={step.seen} />
+      <Checkbox checked={same} onCheckedChange={(v) => setSame(v === true)} label={t("onboarding.server.checkSame")} />
+      {failed}
+      <div className={css.tight}>
+        <Button type="button" size="lg" variant="secondary" disabled={!same} loading={busy} onClick={onSame}>{t("onboarding.server.find")}</Button>
+        <Button type="button" variant="ghost" onClick={onBack}>{t("onboarding.server.change")}</Button>
+      </div>
+    </Ask>
+  );
+}
+
+export function Fingerprint({ hex, label }: { hex: string; label?: string }) {
+  const { t } = useTranslation("mobile");
+  return (
+    <div className={css.print}>
+      <span>{label ?? t("onboarding.server.fingerprint")}</span>
+      <code>{formatFingerprint(hex)}</code>
+    </div>
+  );
+}
+
+function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login: string; failed: ReactNode; onBack: () => void; onEnter: (work: () => Promise<ServerStatus>) => void }) {
+  const { t } = useTranslation(["mobile", "server"]);
+  const [user, setUser] = useState(login);
+  const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [code, setCode] = useState(found.setupCode ?? "");
+  const [missing, setMissing] = useState("");
+  const { url, fingerprint, name } = found;
+  const other = <Button type="button" variant="ghost" onClick={onBack}>{t("mobile:onboarding.server.change")}</Button>;
+  const proof = (
+    <p className={css.reason}>
+      <ShieldCheck size={24} strokeWidth={1.75} aria-hidden />
+      <span>{t(fingerprint ? "mobile:onboarding.server.matched" : "mobile:onboarding.server.trusted")}</span>
+    </p>
+  );
+  if (found.way === "pair") {
+    return (
+      <Ask title={t("mobile:onboarding.server.confirmTitle", { name })} body={t("mobile:onboarding.server.confirmBody")}>
+        {proof}
+        {failed}
+        <div className={css.tight}>
+          <Button type="button" size="lg" onClick={() => onEnter(() => call("server_connect_link", { link: found.link! }))}>{t("mobile:onboarding.server.connect")}</Button>
+          {other}
+        </div>
+      </Ask>
+    );
+  }
+  const fresh = found.way === "setup";
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const as = user.trim();
+    if (!as || !password || (fresh && !code.trim())) return setMissing(t("mobile:onboarding.server.missing"));
+    if (fresh && [...password].length < 10) return setMissing(t("server:errors.bad_password"));
+    if (fresh && password !== repeat) return setMissing(t("server:connect.mismatch"));
+    onEnter(() => fresh
+      ? call("server_set_up", { url, fingerprint, setupCode: code.trim(), login: as, password })
+      : call("server_connect", { url, fingerprint, login: as, password }));
+  };
+  const type = (set: (value: string) => void) => (e: { target: { value: string } }) => {
+    set(e.target.value);
+    setMissing("");
+  };
+  const words = { showPassword: t("mobile:onboarding.server.show"), hidePassword: t("mobile:onboarding.server.hide") };
+  return (
+    <form className={css.stack} noValidate onSubmit={submit}>
+      <h2 className={shared.title} data-sub="">{t(fresh ? "mobile:onboarding.server.setupTitle" : "mobile:onboarding.server.signInTitle", { name })}</h2>
+      <Note>{t(fresh ? "server:connect.setup" : "mobile:onboarding.server.safety")}</Note>
+      {fresh && !found.setupCode && (
+        <Input label={t("server:connect.setupCode")} description={t("server:connect.setupCodeHint")} autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} onChange={type(setCode)} />
+      )}
+      <Input label={t("mobile:onboarding.server.user")} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={user} onChange={type(setUser)} />
+      <PasswordField
+        label={t(fresh ? "server:connect.newPassword" : "mobile:onboarding.server.password")}
+        description={fresh ? t("server:connect.passwordHint") : undefined}
+        messages={words}
+        autoComplete={fresh ? "new-password" : "current-password"}
+        value={password}
+        onChange={type(setPassword)}
+      />
+      {fresh && <PasswordField label={t("server:connect.repeat")} messages={words} autoComplete="new-password" value={repeat} onChange={type(setRepeat)} />}
+      {missing ? <p role="alert" className={shared.error}>{missing}</p> : failed}
+      <div className={css.tight}>
+        <Button type="submit" size="lg">{t(fresh ? "server:connect.create" : "mobile:onboarding.server.signIn")}</Button>
+        {other}
+      </div>
     </form>
   );
 }

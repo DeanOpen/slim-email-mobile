@@ -13,15 +13,17 @@ import { haptic } from "../../native/haptic";
 /** Queued mail due within this is in its undo window, not scheduled. */
 const SOON = 60_000;
 
-export type Group = "failed" | "sending" | "scheduled";
+export type Group = "failed" | "waiting" | "sending" | "scheduled";
 export interface Waiting {
   message: MessageDetail;
   threadId: number;
   group: Group;
 }
 
-function groupOf(m: MessageDetail): Group {
-  if (m.sendState === "failed" || m.sendState === "unconfirmed" || m.sendState === "accepted") return "failed";
+export function groupOf(m: MessageDetail): Group {
+  if (m.sendState === "failed" || m.sendState === "not_sent" || m.sendState === "may_still_send" || m.sendState === "unconfirmed" || m.sendState === "accepted") return "failed";
+  // Only here so far. Whatever its time says, nobody sends it before the server has it.
+  if (m.sendFrom === "waiting") return "waiting";
   if (m.sendState === "sending" || (m.sendAt != null && m.sendAt < Date.now() + SOON)) return "sending";
   return "scheduled";
 }

@@ -8,13 +8,14 @@ import { SearchField } from "@kit/search-field/search-field";
 import type { AiAutomationRule, Settings } from "@core/ipc/types";
 import { commandScore } from "@core/keyboard/commandScore";
 import { useAiStatus, useSettings, useSplits } from "@core/queries/hooks";
+import { useServerStatus } from "@core/queries/server";
 import { useUi } from "@core/stores/ui";
 import { DEMO, leaveDemo } from "../../demo/mode";
 import { useBackButton } from "../../input/useBackButton";
 import { InDeck } from "../../ui/deck";
 import { AddAccount } from "../onboarding/AddAccount";
 import { ConnectServer } from "../onboarding/ConnectServer";
-import { SERVER_READY, useConnection } from "../onboarding/connection";
+import { useConnection } from "../onboarding/connection";
 import { AboutPage, Version } from "./about";
 import { AccountsPage, useShownAccounts } from "./accounts";
 import { applyAppearance } from "./apply";
@@ -41,13 +42,10 @@ import { SignatureEditor, SignaturesPage } from "./signatures";
 
 export { applyAppearance };
 
-/** Pages that exist in this build. */
-const here = (page: Top) => page !== "server" || SERVER_READY;
-
 /** The open page, one level below it when there is one, and the setting a search led to. */
 type Path = {
   page: Top;
-  sub?: { kind: "addAccount" | "connect" } | { kind: "signature"; id: string } | { kind: "tab" | "newTab"; id: number | null } | { kind: "rule"; rule: AiAutomationRule };
+  sub?: { kind: "addAccount" } | { kind: "connect"; how: "new" | "again" } | { kind: "signature"; id: string } | { kind: "tab" | "newTab"; id: number | null } | { kind: "rule"; rule: AiAutomationRule };
   find?: string;
 };
 
@@ -77,7 +75,7 @@ export function SettingsScreen() {
     if (!asked) return;
     useUi.getState().set({ settingsTab: null });
     const page = FROM_DESKTOP[asked];
-    if (page) setPath({ page: here(page) ? page : "accounts" });
+    if (page) setPath({ page });
   }, [asked]);
   const detailRef = useRef<HTMLDivElement>(null);
   useFound(detailRef, path);
@@ -199,7 +197,7 @@ function Menu({ s, current, onOpen }: { s: Settings; current: Top | null; onOpen
   const results = useMemo(() => {
     const q = query.trim();
     if (!q) return null;
-    const scored = ENTRIES.filter((x) => here(x.page)).map((x) => {
+    const scored = ENTRIES.map((x) => {
       const label = t(x.label as never) as string;
       const page = t(`mobile:settings.page.${x.page}`);
       return { ...x, text: label, where: page, score: commandScore(`${label} ${page} ${x.words}`, q) };
@@ -230,8 +228,8 @@ function Menu({ s, current, onOpen }: { s: Settings; current: Top | null; onOpen
           <LinkRow tone="accent" icon={<LogOut size={22} strokeWidth={1.75} />} label={t("mobile:demo.exit")} hint={t("mobile:demo.exitHint")} onClick={leaveDemo} />
         </div>
       )}
-      {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((g) => <Group key={g} title={t(`mobile:settings.group.${g}`)}>{PAGES[g].filter(here).map(row)}</Group>)}
-      {SERVER_READY && <p className={css.note} style={{ paddingTop: 0 }}>{t(server ? "mobile:settings.legendShared" : "mobile:settings.legendDirect")}</p>}
+      {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((g) => <Group key={g} title={t(`mobile:settings.group.${g}`)}>{PAGES[g].map(row)}</Group>)}
+      <p className={css.note} style={{ paddingTop: 0 }}>{t(server ? "mobile:settings.legendShared" : "mobile:settings.legendDirect")}</p>
       <Version />
     </div>
   );
@@ -240,10 +238,11 @@ function Menu({ s, current, onOpen }: { s: Settings; current: Top | null; onOpen
 function Body({ s, path, go, up, short, wide }: { s: Settings; path: Path; go: (p: Path) => void; up: () => void; short: boolean; wide: boolean }) {
   const { page, sub } = path;
   const { data: splits } = useSplits();
+  const { data: status } = useServerStatus();
   if (sub) {
     switch (sub.kind) {
       case "addAccount": return <AddAccount onAdded={up} />;
-      case "connect": return <ConnectServer onConnected={up} />;
+      case "connect": return <ConnectServer again={sub.how === "again" ? status : undefined} onConnected={up} />;
       case "signature": return <SignatureEditor s={s} id={sub.id} onClose={up} />;
       case "rule": return <RuleEditor key={sub.rule.id} s={s} initial={sub.rule} onClose={up} />;
       default: return <TabEditor s={s} rule={splits?.find((x) => x.id === sub.id) ?? null} onClose={up} />;
@@ -252,7 +251,7 @@ function Body({ s, path, go, up, short, wide }: { s: Settings; path: Path; go: (
   const openRule = (rule: AiAutomationRule) => go({ page, sub: { kind: "rule", rule } });
   switch (page) {
     case "accounts": return <AccountsPage s={s} onAdd={() => go({ page, sub: { kind: "addAccount" } })} onApps={() => go({ page: "apps" })} />;
-    case "server": return <ServerPage onConnect={() => go({ page, sub: { kind: "connect" } })} />;
+    case "server": return <ServerPage onConnect={(how) => go({ page, sub: { kind: "connect", how } })} />;
     case "inbox": return <InboxPage s={s} />;
     case "reading": return <ReadingPage s={s} />;
     case "writing": return <WritingPage s={s} />;

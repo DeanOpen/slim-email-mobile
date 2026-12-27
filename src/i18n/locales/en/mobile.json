@@ -231,7 +231,11 @@
     "emptyTitle": "Nothing waiting",
     "emptyBody": "Emails you schedule stay here until they go out.",
     "loadFailed": "Couldn't load the outbox",
-    "loadFailedHint": "Try again in a moment."
+    "loadFailedHint": "Try again in a moment.",
+    "waitingGroup": "Not on your server yet",
+    "waitsHere": "This email is only on this device. Your server sends it once it has it, so open Slim Email again when you're online.",
+    "changes_one": "{{count}} change hasn't reached your server yet.",
+    "changes_other": "{{count}} changes haven't reached your server yet."
   },
   "settings": {
     "shared": "All your devices",
@@ -277,7 +281,7 @@
       "about": "About"
     },
     "detail": {
-      "direct": "Direct",
+      "direct": "Not connected",
       "server": "Connected",
       "ai": "Ready",
       "aiOff": "Not set up",
@@ -447,43 +451,36 @@
       "retentionHint": "Only use providers that don't store or train on your mail."
     },
     "server": {
-      "preview": "Design preview. There is no server yet, so nothing here leaves this device.",
-      "directTitle": "Direct",
-      "directBody": "This device talks to your mail provider itself.",
-      "fact1": "Send later waits until the app next runs. It can't send while the app is closed.",
-      "fact2": "New mail arrives when you open the app.",
-      "fact3": "Settings, snoozes and drafts stay on this device.",
       "connect": "Connect to your server",
       "connected": "Connected to {{name}}",
       "signedIn": "Signed in as {{user}}",
       "lastSync": "Last synced",
-      "justNow": "Just now",
       "waiting": "Waiting to upload",
       "nothing": "Nothing",
       "syncNow": "Sync now",
-      "synced": "Everything is up to date",
       "safety": "The connection and the server's disk are encrypted. Anyone who controls that machine could still read your mail.",
       "identity": "Server identity",
-      "byCode": "Matched by code",
+      "byCode": "Its own certificate, checked",
       "byHttps": "Trusted certificate",
       "devices": "Devices",
       "thisDevice": "This device",
-      "desktop": "Slim Email on Mac",
-      "desktopSeen": "Active 2 hours ago",
-      "tablet": "Tablet",
-      "tabletSeen": "Active yesterday",
       "addDevice": "Add a device",
       "addDeviceText": "On the new device, open Slim Email, choose Your own server and scan this code.",
-      "addDevicePreview": "The code appears here once there is a server.",
       "signOutDevice": "Sign out {{name}}",
       "signedOut": "{{name}} signed out",
       "offline": "Mail kept on this device",
-      "offlineHint": "Older mail loads when you open it. Every subject and sender stays searchable.",
-      "days": "{{n}} days",
-      "year": "1 year",
-      "disconnect": "Disconnect",
-      "disconnectHint": "This device goes back to Direct. Mail on the server stays there.",
-      "disconnected": "Disconnected from the server"
+      "disconnect": "Disconnect this device",
+      "disconnectHint": "Removes your mail and settings from this device. They stay on your server and your other devices.",
+      "offTitle": "Not connected",
+      "offBody": "Your mail comes from your own server. Connect to it to see your mail here.",
+      "changes_one": "{{count}} change",
+      "changes_other": "{{count}} changes",
+      "never": "Not yet",
+      "offlineText": "Whole emails from the last 90 days, encrypted. Older ones load when you open them.",
+      "disconnectConfirm": "Tap again to disconnect",
+      "leaving": "Disconnecting",
+      "revokeConfirm": "Tap again to sign out {{name}}",
+      "newLink": "Connect with a new code or link"
     }
   },
   "set": {
@@ -742,34 +739,43 @@
   "onboarding": {
     "welcome": {
       "text": "Mail and calendar in one fast app. Your mail never passes through us.",
-      "add": "Add your email account",
-      "server": "Use your own server",
-      "demo": "Try the demo"
+      "server": "Connect to your server",
+      "demo": "Try the demo",
+      "needs": "On a phone, Slim Email gets your mail from your own server. You can start one from Slim Email on a computer."
     },
     "server": {
       "title": "Connect to your server",
       "body": "Scan the code shown in Slim Email on your computer. It signs this device in and checks that the server is really yours.",
-      "address": "Server address",
+      "address": "Server address or link",
       "placeholder": "mail.example.com",
       "find": "Continue",
       "scan": "Scan the code",
-      "orType": "Or type the address and sign in",
-      "empty": "Type the address of your server.",
-      "invalid": "That doesn't look like an address. Try something like mail.example.com.",
-      "insecure": "This address isn't encrypted. Use one that starts with https, or scan the code instead.",
-      "notFound": "No server answered there with a certificate this device trusts. Check the address, or scan the code instead.",
-      "preview": "Design preview. There is no server yet, so nothing you type here is sent.",
+      "orType": "Or type its address",
+      "empty": "Type the address of your server, or scan the code.",
       "signInTitle": "Sign in to {{name}}",
       "safety": "The connection and the server's disk are encrypted. Anyone who controls that machine could still read your mail.",
-      "user": "Email or user name",
+      "user": "User name",
       "password": "Password",
       "show": "Show password",
       "hide": "Hide password",
       "signIn": "Sign in",
       "change": "Use another server",
-      "wrong": "That name and password don't match. Check both and try again.",
       "missing": "Fill in both fields to sign in.",
-      "badCode": "This code isn't from Slim Email, or it has no certificate to check. Show a new one on your computer."
+      "badCode": "This isn't a code from Slim Email. Show a new one on your computer.",
+      "confirmTitle": "Connect to {{name}}?",
+      "confirmBody": "This signs the device in to that server. Only go on if the code or link comes from your own server.",
+      "matched": "Its certificate is the one in the code.",
+      "trusted": "Its certificate is trusted.",
+      "fingerprint": "Certificate",
+      "connect": "Connect",
+      "connecting": "Connecting. Your accounts and settings come first, then your mail.",
+      "checkTitle": "Check that this is your server",
+      "checkBody": "{{name}} made its own certificate, so its address alone doesn't prove it's yours. Scanning the code is the safest way. Or compare this with Settings, Sync, Server certificate in Slim Email on your computer.",
+      "checkSame": "I compared it, and every character is the same",
+      "homeTitle": "Allow your home network",
+      "homeBody": "This server is in your own network. Android asks before an app may reach devices there. Slim Email only talks to your server.",
+      "homeOff": "Slim Email can't reach a server in your home network without this. Allow it in the phone's settings, under Permissions.",
+      "setupTitle": "Set up {{name}}"
     },
     "link": {
       "title": "Reinstalled, or can't scan?",
@@ -857,7 +863,7 @@
   },
   "erase": {
     "title": "Erase everything",
-    "about": "Removes every account with its mail, files and sign-in, unsent drafts, AI keys and what you wrote in Settings from this device. Your mail stays with your provider.",
+    "about": "Signs this device out and removes everything from it: mail, files, drafts and settings. What hasn't reached your server yet is lost. Your mail and accounts stay on your server.",
     "action": "Erase everything on this device",
     "confirm": "Tap again to erase",
     "busy": "Erasing"
@@ -906,5 +912,46 @@
     "none": "There is no camera to use here. Type the address instead.",
     "hint": "On your computer: Settings, Sync, Add a device. Hold the code inside the frame.",
     "light": "Light"
+  },
+  "start": {
+    "lostTitle": "The mail on this phone can't be opened",
+    "lostBody": "The key that protects it is gone, for example after a repair. Your mail is still on your server. Start over and connect again.",
+    "failedTitle": "Slim Email couldn't start",
+    "failedBody": "Nothing was deleted. Try again, or restart the phone.",
+    "over": "Start over",
+    "overConfirm": "Tap again to erase this device's copy"
+  },
+  "attachment": {
+    "noApp": "No app on this phone can open this file. You can save or share it instead."
+  },
+  "serverWords": {
+    "connect": {
+      "setupCodeHint": "The server shows it when it starts for the first time."
+    },
+    "recovery": {
+      "once": "It's shown only this once. Keep it somewhere other than this phone and the server, like a password manager or on paper."
+    },
+    "devices": {
+      "oldCopy": "Probably this device before you reinstalled. Last seen {{when}}. Sign it out if you no longer use it.",
+      "oldCopyToast": "An older copy of this device is still signed in to your server."
+    },
+    "disconnect": {
+      "waiting_one": "{{count}} change hasn't reached the server and will be lost.",
+      "waiting_other": "{{count}} changes haven't reached the server and will be lost."
+    },
+    "sendLater": {
+      "server": "Your server sends it, even with this phone off."
+    },
+    "toast": {
+      "signed_out": "Your server signed this device out."
+    },
+    "errors": {
+      "unreachable": "No answer from this server. Check that it's running and that this device is on the same network.",
+      "signed_out": "The server signed this device out. Sign in again.",
+      "other_server": "This isn't the server this device is connected to. Use a code or link from the right one, or disconnect first."
+    },
+    "otherServer": {
+      "body": "The server at {{url}} isn't the one this device was connected to. Syncing has stopped and nothing was sent to it. Changes that haven't reached your server are kept on this device."
+    }
   }
 }

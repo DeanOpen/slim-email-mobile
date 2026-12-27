@@ -140,7 +140,7 @@ export const LEFT_OUT: Partial<Record<Key, string>> = {
 
 /** The desktop's names for these pages, for links from other screens. */
 export const FROM_DESKTOP: Record<string, Top> = {
-  accounts: "accounts", sync: "accounts", appearance: "appearance", theme: "appearance", notifications: "notifications", reading: "reading", compose: "writing",
+  accounts: "accounts", sync: "server", appearance: "appearance", theme: "appearance", notifications: "notifications", reading: "reading", compose: "writing",
   calendar: "calendar", shortcuts: "shortcuts", splits: "tabs", snippets: "snippets", labels: "labels", ai: "ai", ai_automation: "rules", rag: "search",
   mcp: "server", stats: "stats", storage: "storage", about: "about",
 };

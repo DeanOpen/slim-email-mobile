@@ -27,6 +27,7 @@ import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
 import { PaneDivider } from "./kit/pane-divider/pane-divider";
 import { composeFloats, saveLook, setPane, useLook, shownNav } from "./state/look";
+import { wakeOnReturn } from "./native/shell";
 import { useWidgets } from "./native/widgets";
 import { DeckContext } from "./ui/deck";
 import { Nav, penBelow, sideNavHeight } from "./ui/Nav";
@@ -201,6 +202,7 @@ function useShared() {
     return startCommands();
   }, []);
   useEffect(keepTypingInView, []);
+  useEffect(wakeOnReturn, []);
   const { data: accounts } = useAccounts();
   const archive = useUi((s) => s.archiveFolderPrompt);
   const panel = useUi((s) => s.panel);

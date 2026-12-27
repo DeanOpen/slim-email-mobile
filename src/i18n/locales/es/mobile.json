@@ -231,7 +231,11 @@
     "emptyTitle": "Nada en espera",
     "emptyBody": "Los correos que programes se quedan aquí hasta que salgan.",
     "loadFailed": "No se pudo cargar la bandeja de salida",
-    "loadFailedHint": "Inténtalo de nuevo en un momento."
+    "loadFailedHint": "Inténtalo de nuevo en un momento.",
+    "waitingGroup": "Aún no está en tu servidor",
+    "waitsHere": "Este correo solo está en este dispositivo. Tu servidor lo envía en cuanto lo tiene, así que abre Slim Email de nuevo cuando tengas conexión.",
+    "changes_one": "{{count}} cambio aún no ha llegado a tu servidor.",
+    "changes_other": "{{count}} cambios aún no han llegado a tu servidor."
   },
   "settings": {
     "shared": "Todos tus dispositivos",
@@ -277,7 +281,7 @@
       "about": "Acerca de"
     },
     "detail": {
-      "direct": "Directo",
+      "direct": "Sin conectar",
       "server": "Conectado",
       "ai": "Listo",
       "aiOff": "Sin configurar",
@@ -447,43 +451,36 @@
       "retentionHint": "Usa solo proveedores que no guarden tu correo ni entrenen con él."
     },
     "server": {
-      "preview": "Vista previa del diseño. Aún no hay servidor, así que nada sale de este dispositivo.",
-      "directTitle": "Directo",
-      "directBody": "Este dispositivo habla con tu proveedor de correo.",
-      "fact1": "El envío programado espera a que la app se abra de nuevo. No puede enviar con la app cerrada.",
-      "fact2": "El correo nuevo llega cuando abres la app.",
-      "fact3": "Los ajustes, lo pospuesto y los borradores se quedan en este dispositivo.",
       "connect": "Conectar con tu servidor",
       "connected": "Conectado a {{name}}",
       "signedIn": "Sesión iniciada como {{user}}",
       "lastSync": "Última sincronización",
-      "justNow": "Ahora mismo",
       "waiting": "Pendiente de subir",
       "nothing": "Nada",
       "syncNow": "Sincronizar ahora",
-      "synced": "Todo está al día",
       "safety": "La conexión y el disco del servidor están cifrados. Quien controle esa máquina aún podría leer tu correo.",
       "identity": "Identidad del servidor",
-      "byCode": "Verificado con código",
+      "byCode": "Su propio certificado, comprobado",
       "byHttps": "Certificado de confianza",
       "devices": "Dispositivos",
       "thisDevice": "Este dispositivo",
-      "desktop": "Slim Email en Mac",
-      "desktopSeen": "Activo hace 2 horas",
-      "tablet": "Tableta",
-      "tabletSeen": "Activa ayer",
       "addDevice": "Añadir un dispositivo",
       "addDeviceText": "En el dispositivo nuevo, abre Slim Email, elige Tu propio servidor y escanea este código.",
-      "addDevicePreview": "El código aparecerá aquí cuando haya un servidor.",
       "signOutDevice": "Cerrar sesión en {{name}}",
       "signedOut": "Sesión cerrada en {{name}}",
       "offline": "Correo guardado en este dispositivo",
-      "offlineHint": "El correo más antiguo se carga al abrirlo. Siempre puedes buscar por asunto y remitente.",
-      "days": "{{n}} días",
-      "year": "1 año",
-      "disconnect": "Desconectar",
-      "disconnectHint": "Este dispositivo vuelve al modo Directo. El correo del servidor se queda allí.",
-      "disconnected": "Desconectado del servidor"
+      "disconnect": "Desconectar este dispositivo",
+      "disconnectHint": "Quita tu correo y tus ajustes de este dispositivo. Siguen en tu servidor y en tus otros dispositivos.",
+      "offTitle": "Sin conexión a un servidor",
+      "offBody": "Tu correo viene de tu propio servidor. Conéctate para verlo aquí.",
+      "changes_one": "{{count}} cambio",
+      "changes_other": "{{count}} cambios",
+      "never": "Todavía no",
+      "offlineText": "Los correos completos de los últimos 90 días, cifrados. Los más antiguos se cargan al abrirlos.",
+      "disconnectConfirm": "Toca otra vez para desconectar",
+      "leaving": "Desconectando",
+      "revokeConfirm": "Toca otra vez para cerrar la sesión de {{name}}",
+      "newLink": "Conectar con un código o enlace nuevo"
     }
   },
   "set": {
@@ -742,34 +739,43 @@
   "onboarding": {
     "welcome": {
       "text": "Correo y calendario en una app rápida. Tu correo nunca pasa por nosotros.",
-      "add": "Añadir tu cuenta de correo",
-      "server": "Usar tu propio servidor",
-      "demo": "Probar la demo"
+      "server": "Conectar con tu servidor",
+      "demo": "Probar la demo",
+      "needs": "En un teléfono, Slim Email recibe tu correo desde tu propio servidor. Puedes iniciar uno desde Slim Email en un ordenador."
     },
     "server": {
       "title": "Conectar con tu servidor",
       "body": "Escanea el código que muestra Slim Email en tu ordenador. Inicia sesión en este dispositivo y comprueba que el servidor es realmente tuyo.",
-      "address": "Dirección del servidor",
+      "address": "Dirección o enlace del servidor",
       "placeholder": "mail.example.com",
       "find": "Continuar",
       "scan": "Escanear el código",
-      "orType": "O escribe la dirección e inicia sesión",
-      "empty": "Escribe la dirección de tu servidor.",
-      "invalid": "Eso no parece una dirección. Prueba algo como mail.example.com.",
-      "insecure": "Esta dirección no está cifrada. Usa una que empiece por https o escanea el código.",
-      "notFound": "Ningún servidor respondió allí con un certificado de confianza para este dispositivo. Revisa la dirección o escanea el código.",
-      "preview": "Vista previa del diseño. Aún no hay servidor, así que nada de lo que escribas aquí se envía.",
+      "orType": "O escribe su dirección",
+      "empty": "Escribe la dirección de tu servidor o escanea el código.",
       "signInTitle": "Inicia sesión en {{name}}",
       "safety": "La conexión y el disco del servidor están cifrados. Quien controle esa máquina aún podría leer tu correo.",
-      "user": "Correo o nombre de usuario",
+      "user": "Nombre de usuario",
       "password": "Contraseña",
       "show": "Mostrar contraseña",
       "hide": "Ocultar contraseña",
       "signIn": "Inicia sesión",
       "change": "Usar otro servidor",
-      "wrong": "El nombre y la contraseña no coinciden. Revísalos e inténtalo de nuevo.",
       "missing": "Rellena los dos campos para iniciar sesión.",
-      "badCode": "Este código no es de Slim Email o no tiene un certificado que comprobar. Muestra uno nuevo en tu ordenador."
+      "badCode": "Este código no es de Slim Email. Muestra uno nuevo en tu ordenador.",
+      "confirmTitle": "¿Conectar con {{name}}?",
+      "confirmBody": "Este dispositivo iniciará sesión en ese servidor. Continúa solo si el código o el enlace viene de tu propio servidor.",
+      "matched": "Su certificado es el del código.",
+      "trusted": "Su certificado es de confianza.",
+      "fingerprint": "Certificado",
+      "connect": "Conectar",
+      "connecting": "Conectando. Primero llegan tus cuentas y ajustes, luego tu correo.",
+      "checkTitle": "Comprueba que es tu servidor",
+      "checkBody": "{{name}} creó su propio certificado, así que su dirección por sí sola no demuestra que sea tuyo. Escanear el código es lo más seguro. O compara esto con Ajustes, Sincronización, Certificado del servidor en Slim Email en tu ordenador.",
+      "checkSame": "Lo he comparado y todos los caracteres coinciden",
+      "homeTitle": "Permite tu red doméstica",
+      "homeBody": "Este servidor está en tu propia red. Android pregunta antes de que una app pueda acceder a los dispositivos que hay en ella. Slim Email solo habla con tu servidor.",
+      "homeOff": "Sin esto, Slim Email no puede acceder a un servidor de tu red doméstica. Permítelo en los ajustes del teléfono, en Permisos.",
+      "setupTitle": "Configurar {{name}}"
     },
     "link": {
       "title": "¿Reinstalaste o no puedes escanear?",
@@ -857,7 +863,7 @@
   },
   "erase": {
     "title": "Borrar todo",
-    "about": "Quita de este dispositivo todas las cuentas con su correo, archivos y acceso, los borradores sin enviar, las claves de IA y lo que escribiste en Ajustes. Tu correo sigue en tu proveedor.",
+    "about": "Cierra la sesión de este dispositivo y lo quita todo: correo, archivos, borradores y ajustes. Lo que aún no haya llegado a tu servidor se pierde. Tu correo y tus cuentas siguen en tu servidor.",
     "action": "Borrar todo en este dispositivo",
     "confirm": "Toca otra vez para borrar",
     "busy": "Borrando"
@@ -906,5 +912,46 @@
     "none": "Aquí no hay ninguna cámara. Escribe la dirección.",
     "hint": "En el ordenador: Ajustes, Sincronización, Añadir un dispositivo. Mantén el código dentro del marco.",
     "light": "Luz"
+  },
+  "start": {
+    "lostTitle": "No se puede abrir el correo de este teléfono",
+    "lostBody": "La clave que lo protege ya no está, por ejemplo tras una reparación. Tu correo sigue en tu servidor. Empieza de nuevo y vuelve a conectarte.",
+    "failedTitle": "Slim Email no pudo iniciarse",
+    "failedBody": "No se ha borrado nada. Inténtalo de nuevo o reinicia el teléfono.",
+    "over": "Empezar de nuevo",
+    "overConfirm": "Toca otra vez para borrar la copia de este dispositivo"
+  },
+  "attachment": {
+    "noApp": "Ninguna app de este teléfono puede abrir este archivo. Puedes guardarlo o compartirlo."
+  },
+  "serverWords": {
+    "connect": {
+      "setupCodeHint": "El servidor lo muestra al arrancar por primera vez."
+    },
+    "recovery": {
+      "once": "Solo se muestra esta vez. Guárdala en un lugar distinto de este teléfono y del servidor, como un gestor de contraseñas o en papel."
+    },
+    "devices": {
+      "oldCopy": "Probablemente este dispositivo antes de reinstalar. Visto por última vez: {{when}}. Cierra su sesión si ya no lo usas.",
+      "oldCopyToast": "Una copia anterior de este dispositivo sigue con la sesión iniciada en tu servidor."
+    },
+    "disconnect": {
+      "waiting_one": "{{count}} cambio no ha llegado al servidor y se perderá.",
+      "waiting_other": "{{count}} cambios no han llegado al servidor y se perderán."
+    },
+    "sendLater": {
+      "server": "Tu servidor lo envía, aunque este teléfono esté apagado."
+    },
+    "toast": {
+      "signed_out": "Tu servidor cerró la sesión de este dispositivo."
+    },
+    "errors": {
+      "unreachable": "Este servidor no responde. Comprueba que esté en marcha y que este dispositivo esté en la misma red.",
+      "signed_out": "El servidor cerró la sesión de este dispositivo. Inicia sesión de nuevo.",
+      "other_server": "Este no es el servidor al que está conectado este dispositivo. Usa un código o enlace del correcto, o desconecta primero."
+    },
+    "otherServer": {
+      "body": "El servidor en {{url}} no es al que estaba conectado este dispositivo. La sincronización se ha detenido y no se le ha enviado nada. Los cambios que no han llegado a tu servidor se guardan en este dispositivo."
+    }
   }
 }

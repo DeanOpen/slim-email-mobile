@@ -15,9 +15,6 @@ env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: always
   NDK_VERSION: 28.2.13676358
-  # Sample mail, until the mail engine is in the phone app. Then this goes, and
-  # so does --prerelease in release.yml.
-  VITE_MOCK: "1"
 
 jobs:
   build:

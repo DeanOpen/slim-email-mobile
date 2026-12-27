@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { CalendarEvent, ThreadSummary } from "@core/ipc/types";
+import type { Account, CalendarEvent, ThreadSummary } from "@core/ipc/types";
 import { addDays, startOfDayMs } from "@core/lib/calendarGrid";
 import { participantSummary } from "@core/lib/format";
 import { displaySubject } from "@core/lib/subject";
 import { useAccounts, useSettings, useThreads, useUnreadCounts, useVisibleCalendarEvents } from "@core/queries/hooks";
+import { queryClient } from "@core/queries/client";
 import { useUi } from "@core/stores/ui";
 import { newEvent, newMessage, openRow, searchFor, showDay } from "../state/actions";
 import { useLook } from "../state/look";
 import { useMobile } from "../state/mobile";
+import { isServerLink, useOpenedLink } from "../screens/onboarding/connection";
 import { isNative } from ".";
 
 /** The native half is `plugins/mail-widgets`. */
@@ -62,6 +64,16 @@ export function openPlace(address: string) {
   }
 }
 
+/** Only shows the question. Any app or page can open such a link, so nothing is sent before the person says yes. */
+function openServerLink(link: string) {
+  useOpenedLink.getState().set(link);
+  const { setTab } = useMobile.getState();
+  if (queryClient.getQueryData<Account[]>(["accounts"])?.length) {
+    useUi.getState().set({ settingsTab: "sync" });
+    setTab("settings");
+  } else setTab("onboarding");
+}
+
 /** Keeps the widgets in step with the mail, and opens what was tapped on them. */
 export function useWidgets() {
   const { t, i18n } = useTranslation(["mobile", "thread"]);
@@ -100,12 +112,21 @@ export function useWidgets() {
   }, [next]);
 
   const ready = accounts != null && accounts.length > 0;
+  const waiting = useRef<string | null>(null);
   useEffect(() => {
-    if (!isNative || !ready) return;
+    if (!isNative || !accounts) return;
+    if (ready && waiting.current) {
+      openPlace(waiting.current);
+      waiting.current = null;
+    }
     const take = async () => {
       const { invoke } = await import("@tauri-apps/api/core");
       const { open } = await invoke<{ open: string | null }>("plugin:mail-widgets|take");
-      if (open) openPlace(open);
+      if (!open) return;
+      if (isServerLink(open)) openServerLink(open);
+      else if (ready) openPlace(open);
+      // There is no mail to open yet; once there is, it still is what was tapped.
+      else waiting.current = open;
     };
     let later = 0;
     const look = () => {
@@ -124,5 +145,6 @@ export function useWidgets() {
       document.removeEventListener("visibilitychange", look);
       window.removeEventListener("focus", look);
     };
-  }, [ready]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, accounts != null]);
 }
