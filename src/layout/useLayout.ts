@@ -13,13 +13,15 @@ interface Win {
 }
 
 function read(): Win {
-  const root = getComputedStyle(document.documentElement);
+  const page = document.documentElement;
+  const root = getComputedStyle(page);
   const px = (name: string) => parseFloat(root.getPropertyValue(name)) || 0;
   const vv = window.visualViewport;
   const covered = vv && vv.scale === 1 ? window.innerHeight - vv.height - vv.offsetTop : 0;
   return {
-    width: window.innerWidth,
-    height: window.innerHeight,
+    // Not innerWidth: while Android's web view starts, that can be twice the real width.
+    width: page.clientWidth || window.innerWidth,
+    height: page.clientHeight || window.innerHeight,
     keyboard: covered > 80 ? Math.round(covered) : 0,
     insetBottom: px("--safe-bottom"),
     insetLeft: px("--safe-left"),
