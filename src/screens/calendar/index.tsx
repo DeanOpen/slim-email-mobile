@@ -50,9 +50,8 @@ const MODE_KEY = "slimemail.calendarView";
 const SIDE_BY_SIDE = 800;
 const AGENDA = 340, AGENDA_MIN = 260, GRID_MIN = 420;
 const PAGE = 28;
-/** From here on a sheet takes the half of the screen that was tapped, not all of it. */
+/** From here on a sheet takes the right of the screen, not all of it. */
 const HALVES = 640, SHEET_MIN = 340;
-type Side = "left" | "right";
 
 const nextHour = () => new Date(Date.now() + 3_600_000).setMinutes(0, 0, 0);
 
@@ -78,11 +77,10 @@ export function CalendarScreen() {
   const [mode, setModeState] = useState(savedMode);
   const [day, setDay] = useState(today);
   const [range, setRange] = useState({ from: today, days: PAGE });
-  const [event, setEvent] = useState<{ ev: CalendarEvent; side: Side } | null>(null);
-  const [picking, setPicking] = useState<Side | null>(null);
-  const [choosing, setChoosing] = useState<Side | null>(null);
-  const [writing, setWritingState] = useState<{ draft: EventDraft; side: Side } | null>(null);
-  const tap = useRef({ x: 0, at: -Infinity });
+  const [event, setEvent] = useState<CalendarEvent | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [writing, setWriting] = useState<EventDraft | null>(null);
   const agendaRef = useRef<HTMLDivElement>(null);
 
   // With room for both, the agenda stays put and the grid sits beside it.
@@ -94,14 +92,6 @@ export function CalendarScreen() {
   const agendaMax = box.width - GRID_MIN;
   const agendaWidth = fold?.left ?? Math.max(AGENDA_MIN, Math.min(agendaMax, wanted));
   const gridWidth = split ? box.width - agendaWidth - (fold?.gap ?? 0) : box.width;
-
-  /** The side of the last tap. Keys and other screens open things on the right. */
-  const tapped = (): Side => {
-    if (performance.now() - tap.current.at > 1500) return "right";
-    const middle = split ? agendaWidth + (fold?.gap ?? 0) / 2 : box.width / 2;
-    return tap.current.x - box.x < middle ? "left" : "right";
-  };
-  const setWriting = (draft: EventDraft) => setWritingState({ draft, side: tapped() });
 
   const setMode = (next: Mode) => {
     setModeState(next);
@@ -154,7 +144,7 @@ export function CalendarScreen() {
 
   // Shortcuts and the command menu, while nothing is open on top.
   useControls("calendar", {
-    step, today: () => goTo(Date.now()), add, calendars: () => setChoosing(tapped()),
+    step, today: () => goTo(Date.now()), add, calendars: () => setChoosing(true),
     view: (next) => (split && next === "agenda" ? undefined : setMode(next)),
   }, !(event || picking || writing || choosing));
 
@@ -165,7 +155,7 @@ export function CalendarScreen() {
     if (!asked) return;
     useUi.getState().set({ eventCreate: null });
     // Never over something half written.
-    setWritingState((now) => now ?? { draft: eventDraft(asked, nextHour()), side: "right" });
+    setWriting((now) => now ?? eventDraft(asked, nextHour()));
   }, [asked]);
   useEffect(() => {
     if (focusDay == null) return;
@@ -174,18 +164,9 @@ export function CalendarScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusDay]);
 
-  // Never over a fold: a sheet stays on the side it was opened from.
-  const sideRegion = (side: Side): Rect => {
-    if (region !== box) return region;
-    if (!split) {
-      if (box.width < HALVES) return box;
-      const width = Math.max(SHEET_MIN, box.width / 2);
-      return { ...box, width, x: side === "left" ? box.x : box.x + box.width - width };
-    }
-    return side === "left"
-      ? { ...box, width: agendaWidth }
-      : { ...box, x: box.x + box.width - gridWidth, width: gridWidth };
-  };
+  // Whatever is opened comes up on the right, never over a fold, so the list it was opened from stays in view.
+  const sheetWidth = split ? gridWidth : box.width < HALVES ? box.width : Math.max(SHEET_MIN, box.width / 2);
+  const sheetRegion: Rect = region !== box ? region : { ...box, x: box.x + box.width - sheetWidth, width: sheetWidth };
 
   // Where the tabs float over the screen, the calendar's own tab changes the view and "New event" is beside it.
   const inBar = !deck && !split && layout.nav === "bottom" && !layout.side && layout.panes === 1 && layout.posture !== "tabletop";
@@ -234,7 +215,7 @@ export function CalendarScreen() {
         today={today}
         now={now}
         loading={agenda.isLoading}
-        onOpen={(ev) => setEvent({ ev, side: tapped() })}
+        onOpen={(ev) => setEvent(ev)}
         onEarlier={() => setRange((r) => ({ from: addDays(r.from, -14), days: r.days + 14 }))}
         onLater={() => setRange((r) => ({ ...r, days: r.days + PAGE }))}
       />
@@ -250,7 +231,7 @@ export function CalendarScreen() {
       wide={gridWidth >= 700 && !layout.short}
       list={!split}
       onDay={goTo}
-      onOpen={(ev) => setEvent({ ev, side: tapped() })}
+      onOpen={(ev) => setEvent(ev)}
       onRange={(from, to) => setWriting(from === to
         ? newEvent(new Date(from).setHours(9))
         : eventDraft({ prefill: { startsAt: from, endsAt: startOfDayMs(to, 1), allDay: true } }, from))}
@@ -268,7 +249,7 @@ export function CalendarScreen() {
         today={today}
         now={now}
         narrow={grid === "week" && gridWidth < 560}
-        onOpen={(ev) => setEvent({ ev, side: tapped() })}
+        onOpen={(ev) => setEvent(ev)}
         onDay={(d) => { goTo(d); setMode("day"); }}
         onSlot={(at) => setWriting(newEvent(at))}
         onStep={step}
@@ -284,17 +265,16 @@ export function CalendarScreen() {
   );
 
   return (
-    <section ref={ref} aria-label={t("nav.calendar")} className={`${s.screen} ${c.root}`} data-clock={clockStyle()}
-      onPointerDownCapture={(e) => { tap.current = { x: e.clientX, at: performance.now() }; }}>
+    <section ref={ref} aria-label={t("nav.calendar")} className={`${s.screen} ${c.root}`} data-clock={clockStyle()}>
       <header className={`${s.bar} ${book ? c.bookBar : ""}`} data-short={layout.short || undefined}>
         <Half book={book} width={fold?.left} side="left">
-        <Button type="button" variant="ghost" className={c.month} aria-haspopup="dialog" aria-label={t("calendarScreen.pickDate", { month })} onClick={() => setPicking(tapped())}>
+        <Button type="button" variant="ghost" className={c.month} aria-haspopup="dialog" aria-label={t("calendarScreen.pickDate", { month })} onClick={() => setPicking(true)}>
           {month}
           <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
         </Button>
         <span className={s.space} />
         {!book && !deck && !dock && !inBar && switcher(false)}
-        <IconAction icon={ListChecks} label={t("calendar:calendars")} aria-haspopup="dialog" onClick={() => setChoosing(tapped())} />
+        <IconAction icon={ListChecks} label={t("calendar:calendars")} aria-haspopup="dialog" onClick={() => setChoosing(true)} />
         <Button type="button" variant="ghost" aria-label={t("calendar:today")} title={t("calendar:today")} className={s.icon} onClick={() => goTo(Date.now())}>
           <TodayIcon day={new Date(today).getDate()} />
         </Button>
@@ -351,13 +331,13 @@ export function CalendarScreen() {
         </InDeck>
       )}
 
-      {choosing && <Calendars region={sideRegion(choosing)} onClose={() => setChoosing(null)} />}
-      {picking && <DatePicker day={day} region={sideRegion(picking)} onClose={() => setPicking(null)} onPick={goTo} />}
+      {choosing && <Calendars region={sheetRegion} onClose={() => setChoosing(false)} />}
+      {picking && <DatePicker day={day} region={sheetRegion} onClose={() => setPicking(false)} onPick={goTo} />}
       {writing && (
         <EventForm
-          start={writing.draft}
-          region={sideRegion(writing.side)}
-          onClose={() => setWritingState(null)}
+          start={writing}
+          region={sheetRegion}
+          onClose={() => setWriting(null)}
           onSaved={goTo}
           onDropped={(draft) => useUi.getState().pushToast({
             kind: "info", message: t("calendarScreen.dropped"), actionLabel: t("undo"), durationMs: 6000,
@@ -365,7 +345,7 @@ export function CalendarScreen() {
           })}
         />
       )}
-      {event && <EventSheet event={event.ev} region={sideRegion(event.side)} onClose={() => setEvent(null)} onEdit={edit} />}
+      {event && <EventSheet event={event} region={sheetRegion} onClose={() => setEvent(null)} onEdit={edit} />}
     </section>
   );
 }
