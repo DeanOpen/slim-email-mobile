@@ -1,13 +1,15 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "motion/react";
 import { useShallow } from "zustand/react/shallow";
-import { CalendarDays, Mail, PenLine, Plus, Search, Settings, type LucideIcon } from "lucide-react";
+import { CalendarDays, CalendarRange, Check, ChevronUp, Columns3, List, Mail, PenLine, Plus, Search, Settings, Square, type LucideIcon } from "lucide-react";
 import { useUnreadCounts } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
 import { motionTokens } from "@kit/lib/motion-tokens";
 import { LiquidTabBar } from "../kit/liquid-tab-bar/liquid-tab-bar";
+import { PointerMenu } from "../kit/pointer-menu/pointer-menu";
 import type { Layout, Rect } from "../layout/layout";
+import { useCalendarView, type CalendarMode } from "../state/calendarView";
 import { controls } from "../state/controls";
 import { newMessage } from "../state/actions";
 import { shownNav, useLook, type Look, type NavItem } from "../state/look";
@@ -15,6 +17,8 @@ import { useMobile, type Tab } from "../state/mobile";
 import { cx, IconButton, Logo } from "./basics";
 
 export const NAV_ICONS: Record<NavItem, LucideIcon> = { mail: Mail, search: Search, calendar: CalendarDays, settings: Settings };
+
+const VIEW_ICONS: Record<CalendarMode, LucideIcon> = { agenda: List, day: Square, week: Columns3, month: CalendarRange };
 
 /** Down one edge New email is a round button under the tabs, while the list has the window to itself. */
 export const penBelow = (look: Pick<Look, "composePhone">, layout: Layout, tab: Tab) =>
@@ -33,6 +37,11 @@ export function Nav({ rect, layout, hidden, floats }: { rect: Rect; layout: Layo
   const look = useLook(useShallow((s) => ({ nav: s.nav, hidden: s.hidden, composeWide: s.composeWide, composePhone: s.composePhone, names: s.names })));
   const named = look.names && !layout.short;
   const bottom = layout.nav === "bottom" || layout.posture === "tabletop";
+  const view = useCalendarView();
+  const [views, setViews] = useState<{ x: number; y: number; up: true } | null>(null);
+  // The press that closes the menu is also a tap on the tab.
+  const closed = useRef(0);
+  const shown = tab === "calendar" ? view.mode : null;
   const tabs = useMemo(
     () => shownNav(look).map((id) => {
       const Icon = NAV_ICONS[id];
@@ -42,9 +51,21 @@ export function Nav({ rect, layout, hidden, floats }: { rect: Rect; layout: Layo
         icon: <Icon aria-hidden />,
         badge: id === "mail" ? unread : undefined,
         badgeLabel: t("unreadCount", { count: unread }),
+        ...(id === "calendar" && shown && {
+          label: t(`calendarScreen.${shown}`),
+          more: {
+            mark: <ChevronUp aria-hidden />,
+            spoken: `${t("nav.calendar")}, ${t(`calendarScreen.${shown}`)}`,
+            open: (el: HTMLElement) => {
+              if (performance.now() - closed.current < 400) return;
+              const r = el.getBoundingClientRect();
+              setViews({ x: r.left, y: r.top - 12, up: true });
+            },
+          },
+        }),
       };
     }),
-    [t, unread, look],
+    [t, unread, look, shown],
   );
   const place = { left: rect.x, top: rect.y, width: rect.width, height: rect.height };
 
@@ -99,6 +120,21 @@ export function Nav({ rect, layout, hidden, floats }: { rect: Rect; layout: Layo
         {/* Beside the tabs, so it takes no more of the list than they do.
             Calendar has its own main button, New event. */}
         {look.composePhone === "bar" && layout.posture !== "tabletop" && tab !== "calendar" && <IconButton icon={PenLine} label={t("compose")} variant="primary" className="h-12 w-12!" style={{ borderRadius: "1rem" }} onClick={compose} />}
+        {shown && <IconButton icon={Plus} label={t("calendarScreen.newEvent")} variant="primary" className="h-12 w-12!" style={{ borderRadius: "1rem" }} aria-haspopup="dialog" onClick={() => controls.calendar?.add()} />}
+        {views && view.mode && (
+          <PointerMenu
+            at={views}
+            label={t("calendarScreen.views")}
+            groups={[view.modes.map((m) => {
+              const Icon = m === view.mode ? Check : VIEW_ICONS[m];
+              return { id: m, label: t(`calendarScreen.${m}`), icon: <Icon size={18} strokeWidth={1.75} />, onSelect: () => controls.calendar?.view(m) };
+            })]}
+            onClose={() => {
+              closed.current = performance.now();
+              setViews(null);
+            }}
+          />
+        )}
       </nav>
     );
   }

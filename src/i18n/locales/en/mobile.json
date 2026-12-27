@@ -825,7 +825,8 @@
       "failed": "Couldn't sign in. {{detail}}",
       "emayler": "Emayler",
       "gmailHint": "Create an app password at myaccount.google.com/apppasswords.",
-      "microsoftHint": "Microsoft needs an app ID of your own. You set it up once."
+      "microsoftHint": "Microsoft needs an app ID of your own. You set it up once.",
+      "appId": "Microsoft app ID"
     },
     "done": {
       "title": "You're all set",

@@ -11,9 +11,6 @@
 .nowLine::after { height: 2px; border-radius: 1px; background: var(--accent); content: ""; }
 .month { justify-content: flex-start; min-width: 0; padding-inline: 8px; color: var(--foreground); font-size: var(--text-xl); }
 .dock { display: flex; flex: none; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
-.dock[data-over] { position: absolute; z-index: 2; right: 0; bottom: var(--bar); left: 0; border-top: 0; pointer-events: none; }
-.dock[data-over] > * { box-shadow: var(--shadow-floating); pointer-events: auto; }
-.main[data-over] { --bar: calc(var(--nav-bar, 0px) + 64px); }
 .dock > :first-child { min-width: 0; flex: 1; }
 .deck { display: flex; height: 100%; flex-direction: column; justify-content: center; gap: 12px; padding: 0 16px; }
 .deckRow { display: flex; align-items: center; justify-content: space-between; }

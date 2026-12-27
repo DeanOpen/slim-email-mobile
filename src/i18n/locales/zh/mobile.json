@@ -816,7 +816,8 @@
       "failed": "无法登录。{{detail}}",
       "emayler": "Emayler",
       "gmailHint": "在 myaccount.google.com/apppasswords 创建应用专用密码。",
-      "microsoftHint": "Microsoft 需要你自己的应用 ID，只需设置一次。"
+      "microsoftHint": "Microsoft 需要你自己的应用 ID，只需设置一次。",
+      "appId": "Microsoft 应用 ID"
     },
     "done": {
       "title": "一切就绪",

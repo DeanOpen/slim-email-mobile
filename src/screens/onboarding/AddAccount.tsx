@@ -1,17 +1,19 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Cloud, Mail, Zap } from "lucide-react";
+import { Cloud, ExternalLink, Mail, Zap } from "lucide-react";
 import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
 import { call } from "@core/ipc/commands";
-import { errorMessage } from "@core/ipc/errors";
+import { errorMessage, parseError } from "@core/ipc/errors";
 import type { Account, AddPasswordAccountArgs } from "@core/ipc/types";
 import { queryClient } from "@core/queries/client";
 import { useSettings } from "@core/queries/hooks";
+import { updateSettings } from "@core/queries/settings";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { DEMO, leaveDemo } from "../../demo/mode";
 import { useBackButton } from "../../input/useBackButton";
-import { OwnApp } from "../settings/apps";
+import { openLink } from "../../native";
+import { MS_APP } from "../settings/apps";
 import { css as shared, LinkRow } from "../settings/parts";
 import { useConnection } from "./connection";
 import { EmaylerLogo, GOOGLE, MICROSOFT } from "./logos";
@@ -47,14 +49,14 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
     try {
       await added(await call("start_oauth", { provider: id, signup }));
     } catch (err) {
-      const text = errorMessage(err);
-      if (/no OAuth app configured/i.test(text)) {
-        // Without an app of one's own: Google takes an app password instead, Microsoft doesn't.
-        if (id === "gmail") setProvider("gmail");
-        else if (id === "microsoft") setProvider("microsoft");
-        else setError(text);
-      }
-      else if (!/cancelled/i.test(text)) setError(text);
+      // The engine's own words: what is shown is translated.
+      const { message } = parseError(err);
+      if (/cancelled/i.test(message)) return;
+      const missing = /no OAuth app configured/i.test(message);
+      // Without an app of one's own, Google takes an app password instead. Microsoft doesn't.
+      if (missing && id === "gmail") return setProvider("gmail");
+      if (id === "microsoft") setProvider("microsoft");
+      if (!missing) setError(errorMessage(err));
     } finally {
       setWaiting(false);
     }
@@ -95,18 +97,18 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
   }
   if (provider === "microsoft") {
     return (
-      <div className={css.stack}>
-        <h2 className={shared.title} data-sub="">Microsoft</h2>
-        <p className={css.plain}>{t("onboarding.account.microsoftHint")}</p>
-        {settings && <OwnApp s={settings} app="ms" />}
-        {waiting ? wait : (
-          <div className={css.tight}>
-            <Button size="lg" disabled={!settings?.msClientId} onClick={() => void oauth("microsoft")}>{t("onboarding.server.signIn")}</Button>
-            <Button variant="ghost" onClick={() => setProvider(null)}>{t("onboarding.account.change")}</Button>
-          </div>
-        )}
-        {failed}
-      </div>
+      <MicrosoftApp
+        known={settings?.msClientId ?? ""}
+        waiting={waiting && wait}
+        failed={failed}
+        onBack={() => {
+          setError("");
+          setProvider(null);
+        }}
+        onSignIn={async (id) => {
+          if (await updateSettings({ msClientId: id })) await oauth("microsoft");
+        }}
+      />
     );
   }
   if (provider) return <PasswordForm key={provider} provider={provider} promise={promise} onBack={() => setProvider(null)} onAdded={added} />;
@@ -129,6 +131,43 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
       )}
       {failed}
     </div>
+  );
+}
+
+/** Microsoft signs in only through a registered app, so its ID is asked for right here. */
+function MicrosoftApp({
+  known, waiting, failed, onBack, onSignIn,
+}: { known: string; waiting: ReactNode; failed: ReactNode; onBack: () => void; onSignIn: (id: string) => Promise<void> }) {
+  const { t } = useTranslation(["mobile", "settings"]);
+  const [id, setId] = useState(known);
+  const whole = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id.trim());
+  return (
+    <form
+      className={css.stack}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (whole) void onSignIn(id.trim());
+      }}
+    >
+      <h2 className={shared.title} data-sub="">Microsoft</h2>
+      <p className={css.plain}>{t("mobile:onboarding.account.microsoftHint")}</p>
+      <Input label={t("mobile:onboarding.account.appId")} placeholder={MS_APP.example} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={id} onChange={(e) => setId(e.target.value)} />
+      {failed}
+      {waiting || (
+        <div className={css.tight}>
+          <Button type="submit" size="lg" disabled={!whole}>{t("mobile:onboarding.server.signIn")}</Button>
+          <Button type="button" variant="ghost" onClick={onBack}>{t("mobile:onboarding.account.change")}</Button>
+        </div>
+      )}
+      <div className={shared.group}>
+        <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t(`settings:oauth.guide.${MS_APP.open}`)} onClick={() => openLink(MS_APP.url)} />
+        <details className={shared.more}>
+          <summary className={shared.row}>{t("settings:oauth.howTo")}</summary>
+          <ol className={shared.steps}>{MS_APP.steps.map((k) => <li key={k}>{t(`settings:oauth.guide.${k}`)}</li>)}</ol>
+        </details>
+      </div>
+    </form>
   );
 }
 

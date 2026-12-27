@@ -11,7 +11,7 @@ import { motionTokens } from "@kit/lib/motion-tokens";
  */
 export function PointerMenu({
   at, groups, label, onClose,
-}: { at: { x: number; y: number }; groups: ContextMenuItem[][]; label: string; onClose: () => void }) {
+}: { at: { x: number; y: number; /** Ends at the point instead of starting there. */ up?: boolean }; groups: ContextMenuItem[][]; label: string; onClose: () => void }) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState(at);
@@ -22,7 +22,7 @@ export function PointerMenu({
     const el = ref.current!;
     setPlace({
       x: Math.max(8, Math.min(at.x, window.innerWidth - el.offsetWidth - 8)),
-      y: Math.max(8, Math.min(at.y, window.innerHeight - el.offsetHeight - 8)),
+      y: Math.max(8, Math.min(at.up ? at.y - el.offsetHeight : at.y, window.innerHeight - el.offsetHeight - 8)),
     });
   }, [at]);
   useEffect(() => {
@@ -61,7 +61,7 @@ export function PointerMenu({
       aria-label={label}
       tabIndex={-1}
       className={`${styles.menu} scroll max-h-[calc(100dvh-16px)]`}
-      style={{ left: place.x, top: place.y, transformOrigin: "0 0" }}
+      style={{ left: place.x, top: place.y, transformOrigin: at.up ? "50% 100%" : "0 0" }}
       initial={reduced ? false : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}

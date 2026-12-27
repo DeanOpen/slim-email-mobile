@@ -14,6 +14,7 @@ import { Button } from "@kit/button/button";
 import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { EmptyState } from "../../kit/empty-state/empty-state";
 import { PaneDivider } from "../../kit/pane-divider/pane-divider";
+import { useCalendarView, type CalendarMode } from "../../state/calendarView";
 import { useControls } from "../../state/controls";
 import { saveLook, setPane, useLook } from "../../state/look";
 import { Agenda } from "./Agenda";
@@ -43,7 +44,7 @@ function Half({ book, side, width, children }: { book: boolean; side: "left" | "
   return <div className={c.half} data-side={side} style={{ width, padding: "0 12px" }}>{children}</div>;
 }
 
-type Mode = "agenda" | "day" | "week" | "month";
+type Mode = CalendarMode;
 const MODES: Mode[] = ["agenda", "day", "week", "month"];
 const MODE_KEY = "slimemail.calendarView";
 const SIDE_BY_SIDE = 800;
@@ -169,8 +170,16 @@ export function CalendarScreen() {
       : { ...box, x: box.x + box.width - gridWidth, width: gridWidth };
   };
 
+  // Where the tabs float over the screen, the calendar's own tab changes the view and "New event" is beside it.
+  const inBar = !deck && !split && layout.nav === "bottom" && !layout.side && layout.panes === 1 && layout.posture !== "tabletop";
+  useLayoutEffect(() => {
+    if (!inBar) return;
+    useCalendarView.setState({ mode, modes: MODES });
+    return () => useCalendarView.setState({ mode: null });
+  }, [inBar, mode]);
+
   // The switch and "New event" sit under the thumb wherever there is height for it.
-  const dock = !deck && !split && (layout.size === "compact" || !layout.short);
+  const dock = !inBar && !deck && !split && (layout.size === "compact" || !layout.short);
   const dockRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = document.documentElement.style;
@@ -178,8 +187,6 @@ export function CalendarScreen() {
     return () => void root.removeProperty("--own-bar");
   }, [dock]);
   // Beside the rail it sits at the right of the header, like Compose over the inbox; without one, under the thumb.
-  // Where the tabs float over the screen, the row above them does too.
-  const over = dock && layout.nav === "bottom" && !layout.side && layout.panes === 1 && layout.posture !== "tabletop";
   const rail = layout.nav !== "bottom" && layout.posture !== "tabletop";
   const create = <MainButton icon={Plus} label={t("calendarScreen.newEvent")} names={names && rail && box.width >= 820} className={c.create} aria-haspopup="dialog" onClick={add} />;
   const book = split && !!fold;
@@ -268,13 +275,13 @@ export function CalendarScreen() {
           <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
         </Button>
         <span className={s.space} />
-        {!book && !deck && !dock && switcher(false)}
+        {!book && !deck && !dock && !inBar && switcher(false)}
         <IconAction icon={ListChecks} label={t("calendar:calendars")} aria-haspopup="dialog" onClick={() => setChoosing(true)} />
         <Button type="button" variant="ghost" aria-label={t("calendar:today")} title={t("calendar:today")} className={s.icon} onClick={() => goTo(Date.now())}>
           <TodayIcon day={new Date(today).getDate()} />
         </Button>
         {!book && !deck && grid !== "agenda" && steps}
-        {!deck && (rail || !dock) && create}
+        {!deck && (rail || !dock) && !inBar && create}
         </Half>
         {book && <span aria-hidden="true" className={c.fold} style={{ width: fold!.gap, alignSelf: "stretch" }} />}
         {book && <Half book side="right">{switcher(false)}<span className={s.space} />{steps}</Half>}
@@ -309,10 +316,10 @@ export function CalendarScreen() {
           )}
         </div>
       ) : (
-        <div className={c.main} data-over={over || undefined}>{mode === "agenda" ? agendaPane : gridPane}</div>
+        <div className={c.main}>{mode === "agenda" ? agendaPane : gridPane}</div>
       )}
 
-      {dock && <div ref={dockRef} className={c.dock} data-over={over || undefined}>{switcher(true)}{!rail && !layout.side && create}</div>}
+      {dock && <div ref={dockRef} className={c.dock}>{switcher(true)}{!rail && !layout.side && create}</div>}
       {deck && (
         <InDeck>
           <div className={c.deck}>

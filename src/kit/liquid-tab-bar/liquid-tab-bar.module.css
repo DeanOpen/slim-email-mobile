@@ -18,6 +18,7 @@
 .icon { position: absolute; top: 50%; left: var(--liquid-inset); display: grid; width: 22px; height: 22px; margin-top: -11px; place-items: center; }
 .icon svg { width: 22px; height: 22px; stroke-width: 1.75; }
 .label { position: absolute; top: 50%; left: calc(var(--liquid-inset) + 30px); margin-top: -.5em; line-height: 1; white-space: nowrap; }
+.label svg { width: 14px; height: 14px; margin-left: 4px; stroke-width: 2; vertical-align: -2px; }
 .label[data-badged] { left: calc(var(--liquid-inset) + 46px); }
 .lens { position: absolute; inset: 0; background: var(--liquid-lens); color: var(--foreground); pointer-events: none; will-change: clip-path; }
 .badgeAnchor { position: absolute; z-index: 2; top: 2px; left: calc(var(--liquid-inset) + 13px); display: flex; pointer-events: none; }

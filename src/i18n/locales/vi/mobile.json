@@ -816,7 +816,8 @@
       "failed": "Không đăng nhập được. {{detail}}",
       "emayler": "Emayler",
       "gmailHint": "Tạo mật khẩu ứng dụng tại myaccount.google.com/apppasswords.",
-      "microsoftHint": "Microsoft yêu cầu bạn tự tạo mã ứng dụng. Chỉ làm một lần."
+      "microsoftHint": "Microsoft yêu cầu bạn tự tạo mã ứng dụng. Chỉ làm một lần.",
+      "appId": "Mã ứng dụng Microsoft (Client ID)"
     },
     "done": {
       "title": "Xong!",

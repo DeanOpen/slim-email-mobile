@@ -825,7 +825,8 @@
       "failed": "No se pudo iniciar sesión. {{detail}}",
       "emayler": "Emayler",
       "gmailHint": "Crea una contraseña de aplicación en myaccount.google.com/apppasswords.",
-      "microsoftHint": "Microsoft necesita un ID de aplicación tuyo. Se configura una sola vez."
+      "microsoftHint": "Microsoft necesita un ID de aplicación tuyo. Se configura una sola vez.",
+      "appId": "ID de aplicación de Microsoft"
     },
     "done": {
       "title": "Todo listo",

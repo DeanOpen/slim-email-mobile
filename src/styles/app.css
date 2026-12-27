@@ -155,6 +155,8 @@
 
 /* Panes: placed in pixels by the layout, so a resize never remounts them. */
 .pane {
+  /* Nothing in a pane, like a sticky heading, may show over the bar. */
+  isolation: isolate;
   position: absolute;
   display: flex;
   flex-direction: column;

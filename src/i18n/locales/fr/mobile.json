@@ -825,7 +825,8 @@
       "failed": "Connexion impossible. {{detail}}",
       "emayler": "Emayler",
       "gmailHint": "Créez un mot de passe d’application sur myaccount.google.com/apppasswords.",
-      "microsoftHint": "Microsoft demande votre propre ID d’application, à configurer une seule fois."
+      "microsoftHint": "Microsoft demande votre propre ID d’application, à configurer une seule fois.",
+      "appId": "ID d’application Microsoft"
     },
     "done": {
       "title": "Tout est prêt",

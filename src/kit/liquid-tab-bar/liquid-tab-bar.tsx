@@ -14,6 +14,8 @@ export interface LiquidTab {
   badge?: number;
   /** Spoken with the tab, such as "3 unread". Defaults to the number. */
   badgeLabel?: string;
+  /** Opens something when tapped while selected. Its mark follows the label. */
+  more?: { mark: ReactNode; spoken: string; open: (tab: HTMLElement) => void };
 }
 
 /**
@@ -149,6 +151,7 @@ export function LiquidTabBar({ tabs, value, onValueChange, slot = 64, bare = fal
     if (!tab) return;
     if (focus) tabRefs.current[index]?.focus({ preventScroll: true });
     if (tab.value !== value) onValueChange(tab.value);
+    else if (!focus && tabRefs.current[index]) tab.more?.open(tabRefs.current[index]);
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
@@ -211,7 +214,8 @@ export function LiquidTabBar({ tabs, value, onValueChange, slot = 64, bare = fal
     if (target === activeIndex && Math.abs(velocity) > 4) target = clamp(activeIndex + Math.sign(velocity), 0, count - 1);
     animate(left, target, { ...glide, velocity: left.getVelocity() });
     animate(right, target, { ...glide, velocity: right.getVelocity() });
-    select(target);
+    // Letting go where it was isn't a tap.
+    if (target !== activeIndex) select(target);
   }
 
   const style = { "--liquid-pad": `${PAD}px`, "--liquid-gap": `${GAP}px`, "--liquid-height": `${HEIGHT}px`, "--liquid-slot": `${slot}px`, "--liquid-inset": `${(slot - ICON) / 2}px` } as CSSProperties;
@@ -224,7 +228,7 @@ export function LiquidTabBar({ tabs, value, onValueChange, slot = 64, bare = fal
     data-held={held || undefined} onKeyDown={onKeyDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onPointerLeave={() => leanToward(null)}>
     <div className={styles.row}>{row(false)}</div>
     {found >= 0 && <motion.div className={styles.lens} style={{ clipPath }} aria-hidden="true"><div className={styles.row}>{row(true)}</div></motion.div>}
-    <div className={styles.measure} aria-hidden="true">{tabs.map((tab, i) => <span key={tab.value} ref={node => { measureRefs.current[i] = node; }} className={styles.label}>{tab.label}</span>)}</div>
+    <div className={styles.measure} aria-hidden="true">{tabs.map((tab, i) => <span key={tab.value} ref={node => { measureRefs.current[i] = node; }} className={styles.label}>{tab.label}{tab.more?.mark}</span>)}</div>
   </motion.div>;
 }
 
@@ -241,7 +245,7 @@ function Tab({ tab, slot, open, show, room, inverted, reduced, selected, focusab
   const content = <>
     <span className={styles.clip}>
       <span className={styles.icon}>{tab.icon}</span>
-      {inverted && room > 0 && <motion.span className={styles.label} data-badged={!!tab.badge || undefined} style={{ opacity: labelOpacity, x: labelX }}>{tab.label}</motion.span>}
+      {inverted && room > 0 && <motion.span className={styles.label} data-badged={!!tab.badge || undefined} style={{ opacity: labelOpacity, x: labelX }}>{tab.label}{tab.more?.mark}</motion.span>}
     </span>
     {/* Drawn once, above the lens, so neither the pill nor the lens edge can cut it. */}
     {!inverted && <span className={styles.badgeAnchor} aria-hidden="true"><AnimatePresence initial={false}>
@@ -249,7 +253,7 @@ function Tab({ tab, slot, open, show, room, inverted, reduced, selected, focusab
     </AnimatePresence></span>}
   </>;
   if (inverted) return <motion.span className={styles.tab} style={{ width }}>{content}</motion.span>;
-  return <motion.button ref={setRef} type="button" role="tab" aria-selected={selected} aria-label={tab.badge ? `${tab.label}, ${tab.badgeLabel ?? tab.badge}` : tab.label} tabIndex={focusable ? 0 : -1}
+  return <motion.button ref={setRef} type="button" role="tab" aria-selected={selected} aria-haspopup={tab.more && selected ? "menu" : undefined} aria-label={tab.more?.spoken ?? (tab.badge ? `${tab.label}, ${tab.badgeLabel ?? tab.badge}` : tab.label)} tabIndex={focusable ? 0 : -1}
     className={styles.tab} data-selected={selected || undefined} style={{ width }} onClick={onClick} onPointerDown={onPointerDown} onPointerEnter={event => { if (event.pointerType === "mouse") onHover(); }}>
     {content}
   </motion.button>;

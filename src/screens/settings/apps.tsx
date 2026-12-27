@@ -10,8 +10,10 @@ const APPS = {
   ms: { id: "msClientId", secret: "msClientSecret", steps: ["m1", "m2", "m3", "m4", "m5", "m6"], url: "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade", open: "openMs", example: "00000000-0000-0000-0000-000000000000" },
 } as const;
 
+export const MS_APP = APPS.ms;
+
 /** Where someone fills in their own Google or Microsoft app registration. */
-export function OwnApp({ s, app }: { s: Settings; app: keyof typeof APPS }) {
+function OwnApp({ s, app }: { s: Settings; app: keyof typeof APPS }) {
   const { t } = useTranslation(["mobile", "settings"]);
   const a = APPS[app];
   return (
