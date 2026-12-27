@@ -36,9 +36,9 @@ function draw(svg, size, file, { clear = false, grey = false } = {}) {
   if (size !== FULL) execFileSync("sips", ["-z", `${size}`, `${size}`, out], { stdio: "ignore" });
 }
 
-// The glass is a circle of 576 around (512, 500). On Android it gets 63 of the
-// layer's 108dp, inside the 66dp that no launcher's mask cuts.
-const SPAN = (576 * 108) / 63;
+// The glass is a circle of 576 around (512, 500). A launcher shows the middle 72 of the
+// layer's 108dp, so 50dp gives the glass the same 70% of the icon as on a computer.
+const SPAN = (576 * 108) / 50;
 const LAYER = `viewBox="${512 - SPAN / 2} ${500 - SPAN / 2} ${SPAN} ${SPAN}"`;
 const TILE = /\n<g clip-path="url\(#tileC\)">[\s\S]*?\n<\/g>\n/;
 const EDGE = /<rect x="10[01]" y="10[01]" width="82[24]" height="82[24]"[^>]*fill="none"[^>]*\/>/;
@@ -50,8 +50,10 @@ const glass = (svg) => {
   return EDGE.test(bare) ? bare.replace(EDGE, "") : bare;
 };
 const layer = (svg) => swap(svg, /viewBox="[^"]*"/, LAYER);
-const backdrop = swap(swap(dark, GLASS, ""), /<clipPath id="tileC">[\s\S]*?<\/clipPath>/, '<clipPath id="tileC"><rect x="0" y="0" width="1024" height="1024"/></clipPath>');
-const behind = swap(backdrop, /<rect x="100" y="100" width="824" height="824" filter/, '<rect x="0" y="0" width="1024" height="1024" filter');
+/** The layer is larger than the artwork's canvas: the colour behind it has to reach the edges. */
+const spread = (svg) => swap(swap(svg, /<clipPath id="tileC">[\s\S]*?<\/clipPath>/, '<clipPath id="tileC"><rect x="-200" y="-200" width="1424" height="1424"/></clipPath>'),
+  '<rect x="0" y="0" width="1024" height="1024" fill="url(#tile)"/>', '<rect x="-200" y="-200" width="1424" height="1424" fill="url(#tile)"/>');
+const behind = spread(swap(dark, GLASS, ""));
 
 // Themed icons use one colour: the outline of the glass and the fold of the envelope.
 const blob = /<clipPath id="g"><path d="([^"]+)"/.exec(dark)[1];
@@ -61,7 +63,7 @@ const mono = `<svg xmlns="http://www.w3.org/2000/svg" ${LAYER} width="1024" heig
 </svg>`;
 
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-const round = swap(layer(dark), /viewBox="[^"]*"/, 'viewBox="152 140 720 720"').replace(/(<svg[^>]*>)/, '$1<style>:root{clip-path:circle(50%)}</style>');
+const round = swap(dark, /viewBox="[^"]*"/, 'viewBox="100 88 824 824"').replace(/(<svg[^>]*>)/, '$1<style>:root{clip-path:circle(50%)}</style>');
 for (const [name, scale] of Object.entries(DENSITIES)) {
   const dir = `icons/android/mipmap-${name}`;
   draw(layer(glass(dark)), 108 * scale, `${dir}/ic_launcher_foreground.png`, { clear: true });
@@ -99,6 +101,6 @@ draw(art("dark-small"), 160, "public/logo-dark.png", { clear: true });
 draw(dark, 180, "public/apple-touch-icon.png");
 draw(dark, 512, "public/icon-512.png");
 draw(dark, 192, "public/icon-192.png");
-draw(layer(dark).replace(/<clipPath id="tileC">[\s\S]*?<\/clipPath>/, '<clipPath id="tileC"><rect x="0" y="0" width="1024" height="1024"/></clipPath>'), 512, "public/icon-maskable-512.png");
+draw(layer(spread(dark)), 512, "public/icon-maskable-512.png");
 
 rmSync(work, { recursive: true, force: true });
