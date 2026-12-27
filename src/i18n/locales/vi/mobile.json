@@ -308,6 +308,9 @@
       "sampleBody": "Mình đã đặt bàn cạnh cửa sổ lúc 12:30."
     },
     "layout": {
+      "size": "Kích thước",
+      "names": "Tên trên nút",
+      "namesHint": "Hiện chữ cùng biểu tượng ở thanh bên và thanh công cụ.",
       "preview": "Xem trước",
       "phone": "Điện thoại",
       "wide": "Màn hình lớn",

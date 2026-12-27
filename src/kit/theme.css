@@ -1,8 +1,13 @@
 /* What a phone changes in the kit. Everything else is the shared foundation
    and the shared violet palette, imported in styles/app.css. */
 :root[data-ui="beta"] {
+  /* The size chosen on the Layout page, times what the app calls normal: 14.4px text. */
+  --size: 1;
+  --ui: calc(var(--size) * 0.9);
+  font-size: calc(var(--ui) * 100%);
+
   /* Controls keep the kit's proportions; the rule at the end gives each one
-     the 48px a finger needs without drawing it. */
+     the 44px a finger needs without drawing it. */
   --control-height-sm: 2.25rem;
   --control-height-md: 2.5rem;
   --control-height-lg: 2.75rem;
@@ -32,13 +37,16 @@
   --iframe-scheme: dark;
 }
 
-/* The one place for touch size: an invisible 48px area around every kit button
+/* The one place for touch size: an invisible 44px area around every kit button
    and picker, centred on it. Leave 8px between neighbours. */
 :root[data-ui="beta"] :is(button[class*="_button_"], button[class*="_trigger_"]) { position: relative; }
 :root[data-ui="beta"] :is(button[class*="_button_"], button[class*="_trigger_"])::after {
   position: absolute;
-  inset: min(0px, (100% - 3rem) / 2);
+  inset: min(0px, (100% - 44px) / 2);
   content: "";
 }
 /* A row of segments scrolls sideways, which clips that area: give it room without changing the look. */
 :root[data-ui="beta"] div[class*="_root_"] > [class*="_track_"]:has(> button) { padding-block: 6px; margin-block: -3px; }
+
+/* Icons are drawn in px; this keeps them in step with the text beside them. */
+:root[data-ui="beta"] .lucide { zoom: var(--ui); }

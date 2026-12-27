@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { layoutFor, paneRects, type Layout, type Open, type PaneRects } from "./layout";
+import { layoutFor, paneRects, SHORT_MAX, type Layout, type Open, type PaneRects } from "./layout";
 import { useFold } from "./posture";
 import { useLook } from "../state/look";
 
@@ -55,6 +55,8 @@ export function useLayout(open: Open, left: "list" | "settings" = "list"): { lay
   const w = useSyncExternalStore(subscribe, () => (win ??= read()));
   const { screen, posture, hinge, crease } = useFold();
   const sideBySide = useLook((s) => s.sideBySide);
+  // The buttons in the side bar are 56px, 72px with their names, before the size chosen for the app.
+  const rail = useLook((s) => Math.round(((s.names && w.height >= SHORT_MAX ? 80 : 64) * s.size) / 100));
   const { thread, composer } = open;
   // Its own memo: dragging a divider moves panes, it doesn't change the kind of layout.
   const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, hinge, sideBySide }), [w.width, w.height, posture, screen, crease, hinge, sideBySide]);
@@ -62,8 +64,8 @@ export function useLayout(open: Open, left: "list" | "settings" = "list"): { lay
   layout = kind;
   return useMemo(() => {
     const rects = paneRects(kind, w.width, w.height, { thread, composer }, {
-      hinge, crease, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left,
+      hinge, crease, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left, rail,
     });
     return { layout: kind, rects, win: w };
-  }, [w, kind, hinge, crease, thread, composer, sizes, left]);
+  }, [w, kind, hinge, crease, thread, composer, sizes, left, rail]);
 }

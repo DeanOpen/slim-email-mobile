@@ -12,9 +12,15 @@ export type ToolbarItem = (typeof TOOLBAR_ITEMS)[number];
 const DENSITIES = ["comfortable", "compact"] as const;
 const WIDE_SPOTS = ["header", "rail", "floating"] as const;
 const PHONE_SPOTS = ["bar", "floating"] as const;
+/** Of the normal size, in percent. */
+export const SIZES = [80, 90, 100, 110, 120] as const;
 const PANES: PaneKey[] = ["list", "composer", "answer", "agenda", "settings"];
 
 export interface Look {
+  /** How big text, buttons and icons are. */
+  size: (typeof SIZES)[number];
+  /** Names with the icons of the side bar, the toolbars and the main buttons. */
+  names: boolean;
   density: (typeof DENSITIES)[number];
   /** Lines of message text per row. Null follows the shared "message previews" setting. */
   lines: 0 | 1 | 2 | null;
@@ -33,6 +39,8 @@ export interface Look {
 }
 
 export const DEFAULT_LOOK: Look = {
+  size: 100,
+  names: false,
   density: "comfortable",
   lines: null,
   pictures: true,
@@ -68,6 +76,8 @@ export function readLook(raw: string | null): Look {
     if (widths.length > 0) panes[spot] = Object.fromEntries(widths) as PaneSizes;
   }
   return {
+    size: one(saved.size, SIZES, DEFAULT_LOOK.size),
+    names: one(saved.names, [true, false], DEFAULT_LOOK.names),
     density: one(saved.density, DENSITIES, DEFAULT_LOOK.density),
     lines: one(saved.lines, [0, 1, 2, null] as const, null),
     pictures: one(saved.pictures, [true, false], true),
@@ -91,6 +101,13 @@ function stored(): string | null {
 }
 
 export const useLook = create<Look>(() => readLook(stored()));
+
+/** Everything is measured in rem, so the size of the root is the size of the app. Icons follow `--ui` (kit/theme.css). */
+const applySize = ({ size }: Pick<Look, "size">) => document.documentElement.style.setProperty("--size", String(size / 100));
+if (typeof document !== "undefined") {
+  applySize(useLook.getState());
+  useLook.subscribe((now, before) => now.size !== before.size && applySize(now));
+}
 
 export function saveLook() {
   try {

@@ -22,7 +22,8 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
   const account = useUi((s) => s.accountFilter);
   const unread = useUnreadCounts(account).data?.inbox ?? 0;
   const still = useReducedMotion();
-  const look = useLook(useShallow((s) => ({ nav: s.nav, hidden: s.hidden, composeWide: s.composeWide, composePhone: s.composePhone })));
+  const look = useLook(useShallow((s) => ({ nav: s.nav, hidden: s.hidden, composeWide: s.composeWide, composePhone: s.composePhone, names: s.names })));
+  const named = look.names && !layout.short;
   const bottom = layout.nav === "bottom" || layout.posture === "tabletop";
   const tabs = useMemo(
     () => shownNav(look).map((id) => {
@@ -61,7 +62,7 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
       className="scroll absolute flex flex-col items-center gap-1 border-r border-line-soft bg-bg0"
       style={{ ...place, paddingLeft: "var(--safe-left)", paddingTop: `calc(var(--safe-top) + ${layout.short ? 6 : 12}px)`, paddingBottom: "var(--safe-bottom)" }}
     >
-      <Logo size={32} label className={cx(layout.short ? "my-1.5" : look.composeWide === "rail" ? "mt-1 mb-3" : "mt-1 mb-5")} />
+      <Logo size={32} label className={cx(layout.short ? "my-1.5" : look.composeWide === "rail" ? "mt-1 mb-3" : "mt-1 mb-4")} />
       {look.composeWide === "rail" && (
         <IconButton icon={PenLine} label={t("compose")} variant="primary" style={{ borderRadius: "var(--radius-control)" }} className={layout.short ? "my-1" : "mb-3"} onClick={compose} />
       )}
@@ -73,9 +74,9 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
             type="button"
             aria-current={on ? "page" : undefined}
             aria-label={item.badge ? `${item.label}, ${item.badgeLabel}` : item.label}
-            title={layout.short ? item.label : undefined}
+            title={item.label}
             onClick={() => setTab(item.value as Tab)}
-            className={cx("flex w-18 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium", layout.short ? "h-12" : "h-16", on ? "text-ink" : "text-soft over:text-ink")}
+            className={cx("flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium", named ? "h-16 w-18" : "h-12 w-14", on ? "text-ink" : "text-soft over:text-ink")}
           >
             <span className="relative isolate grid h-8 w-14 place-items-center [&_svg]:size-[22px] [&_svg]:stroke-[1.75]">
               {on && (
@@ -92,7 +93,7 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
                 </span>
               )}
             </span>
-            {!layout.short && item.label}
+            {named && item.label}
           </button>
         );
       })}

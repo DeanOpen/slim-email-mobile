@@ -45,7 +45,7 @@ export function useLabelMap(): ReadonlyMap<number, RowLabel> | null {
 }
 
 /** The picture column: gutter for the unread dot, the picture, and the gap to the text. */
-export const pictureSize = (look: RowLook) => (!look.pictures ? 22 : look.density === "compact" ? 32 : 44);
+export const pictureSize = (look: RowLook) => (!look.pictures ? 22 : look.density === "compact" ? 32 : 40);
 export const pictureColumn = (look: RowLook) => `${(pictureSize(look) + (look.density === "compact" || !look.pictures ? 32 : 34)) / 16}rem`;
 
 /** What a conversation says about itself in the list. The Layout page shows the same thing as a preview. */
@@ -85,9 +85,9 @@ export function RowText({ look, name, count, unread, time, subject, snippet, fil
           </span>
         ))}
         {account?.as === "label" && (
-          <span className="flex max-w-28 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-normal" style={{ color: `color-mix(in oklab, ${account.color} 60%, var(--foreground))`, background: `color-mix(in oklab, ${account.color} 12%, transparent)` }}>
-            <span className="size-1.5 shrink-0 rounded-full" style={{ background: account.color }} aria-hidden />
-            <span className="truncate">{account.name}</span>
+          <span title={account.name} className="flex max-w-28 shrink-0 items-center gap-1.5 rounded-full text-xs font-normal @[28rem]:bg-(--tint) @[28rem]:px-2" style={{ color: `color-mix(in oklab, ${account.color} 60%, var(--foreground))`, "--tint": `color-mix(in oklab, ${account.color} 12%, transparent)` } as CSSProperties}>
+            <span className="size-2 shrink-0 rounded-full @[28rem]:size-1.5" style={{ background: account.color }} aria-hidden />
+            <span className="sr-only @[28rem]:not-sr-only @[28rem]:truncate">{account.name}</span>
           </span>
         )}
         {look.lines === 0 && marks}

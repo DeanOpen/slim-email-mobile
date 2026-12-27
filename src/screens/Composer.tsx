@@ -36,7 +36,8 @@ import { FormatBar, Mentions, QuickReplies, ResultBar, WriteBar } from "./compos
 import { Availability, Signatures, Snippets } from "./compose/panels";
 import { useWriter } from "./compose/writer";
 import { FileIcon } from "./reader/Files";
-import { cx, DeckButton, IconButton, TextButton } from "../ui/basics";
+import { useLook } from "../state/look";
+import { cx, DeckButton, IconButton, TextButton, MainButton } from "../ui/basics";
 import { InDeck, useDeck } from "../ui/deck";
 import { PeopleInput } from "../kit/people-input/people-input";
 
@@ -98,6 +99,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const editor = useRef<HTMLDivElement>(null);
   /** The caret is in the text. With the keyboard up, a low window has no room for suggestions as well. */
   const [writing, setWriting] = useState(false);
+  const names = useLook((s) => s.names);
   /** Which signature, until another account is chosen: undefined follows the settings. */
   const [chosenSignature, setChosenSignature] = useState<string | null | undefined>(undefined);
   const signatures = fields.accountId != null ? signaturesForAccount(settings, fields.accountId) : [];
@@ -661,10 +663,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           <IconButton icon={Ellipsis} label={t("mobile:moreTools")} aria-haspopup="dialog" onClick={more} />
           <span className="flex-1" />
           <IconButton icon={Clock} label={t("mobile:sendLaterTitle")} onClick={later} className="@max-[26rem]:hidden" />
-          <TextButton primary disabled={sending} aria-label={t("mobile:send")} onClick={() => void send()}>
-            <span className="@max-[21rem]:hidden">{t("mobile:send")}</span>
-            <SendHorizontal size={20} strokeWidth={1.75} aria-hidden />
-          </TextButton>
+          <MainButton icon={SendHorizontal} label={t("mobile:send")} names={names} disabled={sending} onClick={() => void send()} />
         </div>
         </div>
       )}

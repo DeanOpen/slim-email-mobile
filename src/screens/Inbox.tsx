@@ -28,7 +28,7 @@ import { composeFloats, useLook } from "../state/look";
 import { useMobile, type SwipeAction } from "../state/mobile";
 import { useInboxTabs } from "../state/tabs";
 import { Alerts, AsideRow, BundleMore, BundleRow } from "./InboxExtras";
-import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
+import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton, MainButton, rem } from "../ui/basics";
 import { InDeck } from "../ui/deck";
 import { pictureColumn, pictureSize, RowText, useAccountMarks, useLabelMap, useRowLook, type AccountMark, type RowLook } from "./RowText";
 
@@ -191,6 +191,7 @@ function Header({
   const accountId = useUi((s) => s.accountFilter);
   const count = useUi((s) => s.selection.length);
   const composeWide = useLook((s) => s.composeWide);
+  const names = useLook((s) => s.names) && !layout.short;
   const { data: accounts } = useAccounts();
   const account = accounts?.find((a) => a.id === accountId);
   const labelId = useUi((s) => s.labelFilter);
@@ -219,15 +220,15 @@ function Header({
   return (
     <header className="@container flex shrink-0 items-center gap-2 px-3 pb-1" style={style}>
       {inBundle && <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={() => useUi.getState().selectInboxTab({ splitId: SPLIT_IMPORTANT })} />}
-      <Button
-        variant="ghost"
+      <button
+        type="button"
         aria-haspopup="dialog"
         onClick={() => openSheet({ kind: "mailboxes" }, "list")}
-        className="-ml-1 min-w-0 shrink! px-3! text-ink!"
+        className="-ml-1 flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl px-2 text-ink active:bg-bg2 over:bg-bg2"
       >
-        <h1 className={cx("min-w-0 truncate font-display font-medium tracking-tight", layout.short ? "text-lg" : "text-2xl")}>{title ?? t(`common:view.${view}`)}</h1>
-        <ChevronDown size={20} strokeWidth={1.75} className="mt-0.5 text-muted" aria-hidden />
-      </Button>
+        <h1 className={cx("min-w-0 truncate font-display font-medium tracking-tight", layout.short ? "text-lg" : "text-xl")}>{title ?? t(`common:view.${view}`)}</h1>
+        <ChevronDown size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-muted" aria-hidden />
+      </button>
       <span className="flex-1" />
       <Button
         variant="ghost"
@@ -241,10 +242,7 @@ function Header({
       </Button>
       {/* Beside the rail there is room up here; phones have the pen in the bottom bar. */}
       {composeWide === "header" && layout.nav !== "bottom" && layout.posture !== "tabletop" && (
-        <Button aria-label={t("mobile:compose")} title={t("mobile:compose")} onClick={() => newMessage()} className="w-10 shrink-0 p-0! @min-[22rem]:w-auto @min-[22rem]:px-3!">
-          <PenLine size={18} strokeWidth={1.75} aria-hidden />
-          <span className="hidden @min-[22rem]:inline">{t("mobile:compose")}</span>
-        </Button>
+        <MainButton icon={PenLine} label={t("mobile:compose")} names={names} onClick={() => newMessage()} />
       )}
       <Button
         variant="ghost"
@@ -400,9 +398,9 @@ const Row = memo(function Row({ thread, self, swipe, look, account, labelMap, gr
               transition={still ? { duration: 0 } : motionTokens.spring.snappy}
             >
               {selected ? (
-                <span className="grid place-items-center rounded-full bg-accent text-on-accent" style={{ width: size, height: size }}><Check size={size / 2 + 2} strokeWidth={2} aria-hidden /></span>
+                <span className="grid place-items-center rounded-full bg-accent text-on-accent" style={{ width: rem(size), height: rem(size) }}><Check size={size / 2 + 2} strokeWidth={2} aria-hidden /></span>
               ) : selecting || !look.pictures ? (
-                <span className="rounded-full border-2 border-line-strong" style={{ width: size, height: size }} />
+                <span className="rounded-full border-2 border-line-strong" style={{ width: rem(size), height: rem(size) }} />
               ) : (
                 <span className="grid rounded-full" style={account?.as === "ring" ? { boxShadow: `0 0 0 2px var(--surface), 0 0 0 4px ${account.color}` } : undefined} title={account?.as === "ring" ? account.name : undefined}>
                   <Avatar person={who} size={size} />

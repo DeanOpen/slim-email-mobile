@@ -8,9 +8,9 @@ import { useFold } from "../../layout/posture";
 import { ChipGroup } from "../../kit/chip-group/chip-group";
 import { ReorderableList } from "../../kit/reorderable-list/reorderable-list";
 import { TOOLBAR_ICONS } from "../../state/actions";
-import { ALWAYS_SHOWN, resetLook, setLook, shownNav, TOOLBAR_ITEMS, useLook, type Look, type NavItem, type ToolbarItem } from "../../state/look";
+import { ALWAYS_SHOWN, resetLook, setLook, shownNav, SIZES, TOOLBAR_ITEMS, useLook, type Look, type NavItem, type ToolbarItem } from "../../state/look";
 import { SWIPE_ACTIONS, useMobile, type SwipeAction } from "../../state/mobile";
-import { Avatar, cx, Logo } from "../../ui/basics";
+import { Avatar, cx, Logo, rem } from "../../ui/basics";
 import { NAV_ICONS } from "../../ui/Nav";
 import { pictureSize, RowText, useRowLook, type RowLook } from "../RowText";
 import { css, Group, PickRow, Segmented, ToggleRow } from "./parts";
@@ -42,6 +42,16 @@ export function LayoutPage({ short, wide }: { short: boolean; wide: boolean }) {
   return (
     <>
       <Preview look={look} row={row} start={wide ? "wide" : "phone"} stays={!short} />
+      <Group title={t("settings.layout.size")} scope="device">
+        <Segmented<`${Look["size"]}`>
+          bare
+          label={t("settings.layout.size")}
+          value={`${look.size}`}
+          options={SIZES.map((x) => [`${x}`, `${x}%`])}
+          onChange={(size) => setLook({ size: Number(size) as Look["size"] })}
+        />
+        <ToggleRow label={t("settings.layout.names")} hint={t("settings.layout.namesHint")} on={look.names} onChange={(names) => setLook({ names })} />
+      </Group>
       <Group title={t("settings.layout.list")} scope="device">
         <Segmented<Look["density"]>
           label={t("settings.layout.density")}
@@ -226,7 +236,7 @@ function MiniList({ row, pen, floating }: { row: RowLook; pen?: boolean; floatin
         <div key={m.email} className={own.mail} style={{ paddingBlock: row.density === "compact" ? 6 : 12 }}>
           {row.pictures
             ? <Avatar person={m} size={size} lookup={false} />
-            : <span className="shrink-0 rounded-full border-2 border-line-strong" style={{ width: size, height: size }} />}
+            : <span className="shrink-0 rounded-full border-2 border-line-strong" style={{ width: rem(size), height: rem(size) }} />}
           <span className="min-w-0 flex-1">
             <RowText look={row} {...m} labels={labels && i === 0 ? [{ id: 0, name: t("mobile:settings.layout.sampleLabel"), color: "var(--accent)" }] : undefined} subject={t(`mobile:settings.layout.sample.${i}.subject`)} snippet={t(`mobile:settings.layout.sample.${i}.snippet`)} />
           </span>
@@ -246,9 +256,9 @@ function MiniReader({ look, fits }: { look: Look; fits: number }) {
       <div className={own.text}>{[92, 100, 84, 0, 96, 70].map((w, i) => <span key={i} style={{ width: `${w}%` }} />)}</div>
       <div className={own.toolbar}>
         {[...items, [t("more"), MoreHorizontal] as const].map(([name, Icon]) => (
-          <span key={name} className={own.tool}><Icon size={22} strokeWidth={1.75} /><span>{name}</span></span>
+          <span key={name} className={own.tool}><Icon size={22} strokeWidth={1.75} />{look.names && <span>{name}</span>}</span>
         ))}
-        <span className={own.reply}><Reply size={20} strokeWidth={1.75} />{t("reply")}</span>
+        <span className={own.reply}><Reply size={20} strokeWidth={1.75} />{look.names && t("reply")}</span>
       </div>
     </div>
   );

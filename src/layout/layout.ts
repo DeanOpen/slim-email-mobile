@@ -135,8 +135,8 @@ export function paneRects(
   height: number,
   open: Open,
   {
-    hinge = null, crease = null, insetBottom = 0, insetLeft = 0, sizes = {}, left = "list",
-  }: { hinge?: Rect | null; crease?: number | null; insetBottom?: number; insetLeft?: number; sizes?: PaneSizes; left?: "list" | "settings" } = {},
+    hinge = null, crease = null, insetBottom = 0, insetLeft = 0, sizes = {}, left = "list", rail = layout.short ? RAIL_SHORT : RAIL,
+  }: { hinge?: Rect | null; crease?: number | null; insetBottom?: number; insetLeft?: number; sizes?: PaneSizes; left?: "list" | "settings"; /** Width of the side bar: narrower without names, wider when everything is larger. */ rail?: number } = {},
 ): PaneRects {
   if (layout.posture === "tabletop") {
     const cut = hinge ?? { x: 0, y: height / 2, width, height: 0 };
@@ -165,7 +165,7 @@ export function paneRects(
     };
   }
 
-  const railW = (layout.short ? RAIL_SHORT : RAIL) + insetLeft;
+  const railW = rail + insetLeft;
   // Half open, the bar stays on its own side of the hinge.
   const nav: Rect = bottom
     ? { x: 0, y: height - barH, width: layout.posture === "book" ? hinge?.x ?? width / 2 : width, height: barH }

@@ -310,6 +310,9 @@
       "sampleBody": "I booked the table by the window for 12:30."
     },
     "layout": {
+      "size": "Size",
+      "names": "Names on buttons",
+      "namesHint": "Show words with the icons in the side bar and toolbars.",
       "preview": "Preview",
       "phone": "Phone",
       "wide": "Big screen",

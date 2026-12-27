@@ -310,6 +310,9 @@
       "sampleBody": "Reservé la mesa junto a la ventana para las 12:30."
     },
     "layout": {
+      "size": "Tamaño",
+      "names": "Nombres en los botones",
+      "namesHint": "Muestra palabras junto a los iconos de la barra lateral y las barras de herramientas.",
       "preview": "Vista previa",
       "phone": "Teléfono",
       "wide": "Pantalla grande",

@@ -310,6 +310,9 @@
       "sampleBody": "J’ai réservé la table près de la fenêtre pour 12:30."
     },
     "layout": {
+      "size": "Taille",
+      "names": "Noms sur les boutons",
+      "namesHint": "Affiche des mots avec les icônes de la barre latérale et des barres d’outils.",
       "preview": "Aperçu",
       "phone": "Téléphone",
       "wide": "Grand écran",

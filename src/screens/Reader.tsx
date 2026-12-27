@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
+import { ArrowRight,
   ArrowLeft, Bell, BellOff, ChevronDown, ChevronUp, Clock, Copy, MailOpen, MoreHorizontal, PenLine, Quote, Reply, Search, Sparkles, Star, X,
 } from "lucide-react";
 import type { MessageDetail, ThreadDetail } from "@core/ipc/types";
@@ -26,7 +26,7 @@ import { useMobile } from "../state/mobile";
 import { useControls } from "../state/controls";
 import { copyAndSay, openLink, print } from "../native";
 import { dayAndTime } from "../lib/when";
-import { Avatar, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
+import { Avatar, cx, DeckButton, Empty, IconButton, MainButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
 import { ToolbarActions } from "../ui/ReaderToolbar";
 import { MailFrame } from "./MailFrame";
@@ -86,6 +86,7 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
   const actions = threadActions([id], "reader");
   const answers = answerActions(id);
   const toolbar = useLook((s) => s.toolbar);
+  const names = useLook((s) => s.names) && !layout.short;
   const all: Record<string, ThreadAction> = { ...actions, ...answers };
   const openSheet = useMobile((s) => s.openSheet);
   const more: ThreadAction = {
@@ -178,11 +179,8 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
           className="flex shrink-0 items-center gap-1 border-t border-line-soft bg-bg1 px-2 py-1"
           style={{ paddingBottom: "calc(var(--safe-bottom) + 4px)", paddingLeft: "max(8px, calc(50% - 24rem))", paddingRight: "max(calc(var(--safe-right) + 8px), calc(50% - 24rem))" }}
         >
-          <ToolbarActions actions={toolbar.map((x) => all[x])} more={more} bare={layout.short} />
-          <TextButton primary className="ml-auto px-5!" disabled={!detail} onClick={answers.reply.run}>
-            <Reply size={20} strokeWidth={1.75} aria-hidden />
-            {t("mobile:reply")}
-          </TextButton>
+          <ToolbarActions actions={toolbar.map((x) => all[x])} more={more} bare={!names} />
+          <MainButton icon={Reply} label={t("mobile:reply")} names={names} className="ml-auto" disabled={!detail} onClick={answers.reply.run} />
         </div>
       )}
       {live && !composing && (
@@ -197,7 +195,7 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
   );
 }
 
-const CHIP = "h-9! rounded-full! px-3! text-sm!";
+const CHIP = "h-8! min-h-8! rounded-full! px-3! text-xs!";
 
 /** What this conversation is and what it offers, in one row under the subject. */
 function About({ detail: { thread, messages }, last }: { detail: ThreadDetail; last: MessageDetail | undefined }) {
@@ -366,7 +364,7 @@ function Draft({ message, replyTo }: { message: MessageDetail; replyTo?: Message
         <p className="truncate text-sm text-muted">{message.snippet}</p>
       </div>
       {state == null
-        ? <TextButton onClick={() => void continueDraft(message.id, replyTo)}>{t("mobile:continueDraft")}</TextButton>
+        ? <IconButton icon={ArrowRight} label={t("mobile:continueDraft")} variant="secondary" onClick={() => void continueDraft(message.id, replyTo)} />
         : <TextButton onClick={() => useMobile.getState().setTab("outbox")}>{t("mobile:nav.outbox")}</TextButton>}
     </section>
   );

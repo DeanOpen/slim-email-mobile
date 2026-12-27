@@ -19,7 +19,7 @@ export function Logo({ size, label, className }: { size: number; label?: boolean
   ));
 }
 
-/** A quiet round button: 40px to look at, 48px to touch. */
+/** A quiet round button, with 44px to touch however small it looks. */
 export function IconButton({
   icon: Icon, label, active, danger, className, variant = "ghost", ...rest
 }: { icon: LucideIcon; label: string; active?: boolean; danger?: boolean } & Omit<ButtonProps, "children">) {
@@ -36,7 +36,7 @@ export function IconButton({
   );
 }
 
-/** Icon over its name, for bars: nobody should have to guess an icon. */
+/** An icon in a bar. Its name is below it for whoever turned names on, and always there for a long press and a screen reader. */
 export function BarButton({ action, bare, className }: { action: ThreadAction; bare?: boolean; className?: string }) {
   const Icon = action.icon;
   return (
@@ -44,8 +44,8 @@ export function BarButton({ action, bare, className }: { action: ThreadAction; b
       variant="ghost"
       onClick={action.run}
       aria-label={action.label}
-      title={bare ? action.label : undefined}
-      className={cx("min-w-12 flex-1 px-0!", !bare && "h-14", action.danger && "text-danger!", className)}
+      title={action.label}
+      className={cx("min-w-12 flex-1 px-0!", !bare && "h-14", className)}
     >
       <span className="flex flex-col items-center gap-1">
         <Icon size={22} strokeWidth={1.75} aria-hidden />
@@ -68,6 +68,19 @@ export function DeckButton({ action, primary }: { action: ThreadAction; primary?
   );
 }
 
+/** Pixels of the normal size, following the size chosen for the app. */
+export const rem = (px: number) => `${px / 16}rem`;
+
+/** The one main action of a bar: an icon in the accent colour, with its name for whoever wants names. */
+export function MainButton({ icon: Icon, label, names, className, ...rest }: { icon: LucideIcon; label: string; names: boolean } & Omit<ButtonProps, "children">) {
+  return (
+    <Button variant="primary" aria-label={label} title={label} className={cx("shrink-0", names ? "px-4!" : "w-12 p-0!", className)} {...rest}>
+      <Icon size={20} strokeWidth={1.75} aria-hidden />
+      {names && label}
+    </Button>
+  );
+}
+
 const TONES = ["violet", "sky", "teal", "green", "amber", "rose", "orchid"];
 
 /** The sender's photo, or initials in a tint that stays the same for that sender. */
@@ -81,7 +94,7 @@ export function Avatar({ person, size = 44, lookup = true }: { person: Address; 
       name={addressName(person)}
       src={src ?? undefined}
       style={{
-        width: size, height: size, fontSize: size * 0.34, borderColor: "transparent",
+        width: rem(size), height: rem(size), fontSize: rem(size * 0.34), borderColor: "transparent",
         background: `color-mix(in oklab, ${tone} 15%, var(--surface))`, color: tone,
       }}
     />

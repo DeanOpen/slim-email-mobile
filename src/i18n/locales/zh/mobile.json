@@ -308,6 +308,9 @@
       "sampleBody": "我订了 12:30 靠窗的位子。"
     },
     "layout": {
+      "size": "大小",
+      "names": "按钮名称",
+      "namesHint": "在侧边栏和工具栏的图标旁显示文字。",
       "preview": "预览",
       "phone": "手机",
       "wide": "大屏幕",

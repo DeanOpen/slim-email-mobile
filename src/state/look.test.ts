@@ -3,12 +3,12 @@ import { DEFAULT_LOOK, readLook, shownNav } from "./look";
 
 describe("saved layout", () => {
   it("starts from the defaults when nothing or nonsense was stored", () => {
-    for (const raw of [null, "", "not json", "null", "[]", '{"nav":5,"panes":"wide","density":"huge"}']) expect(readLook(raw)).toEqual(DEFAULT_LOOK);
+    for (const raw of [null, "", "not json", "null", "[]", '{"nav":5,"panes":"wide","density":"huge","size":400,"names":"yes"}']) expect(readLook(raw)).toEqual(DEFAULT_LOOK);
   });
 
   it("comes back as it was saved", () => {
     const look = {
-      ...DEFAULT_LOOK, density: "compact", lines: 2, pictures: false, labels: false, nav: ["calendar", "mail", "settings", "search"], hidden: ["search"],
+      ...DEFAULT_LOOK, size: 90, names: true, density: "compact", lines: 2, pictures: false, labels: false, nav: ["calendar", "mail", "settings", "search"], hidden: ["search"],
       toolbar: ["archive", "forward"], composeWide: "rail", composePhone: "floating", sideBySide: false, panes: { expanded: { list: 360, agenda: 300 }, "inner-medium": { list: 310 } },
     };
     expect(readLook(JSON.stringify(look))).toEqual(look);
