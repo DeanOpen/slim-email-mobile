@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarCheck, CalendarX2, ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { CalendarCheck, CalendarX2, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
 import type { CalendarEvent } from "@core/ipc/types";
 import { addDays, startOfDayMs, startOfWeekMs } from "@core/lib/calendarGrid";
 import { useSettings, useVisibleCalendarEvents } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
+import { eventEditorState } from "@core/components/calendar/eventUtils";
 import { useNow } from "@core/components/calendar/useNow";
 import type { Rect } from "../../layout/layout";
 import { InDeck, useDeck } from "../../ui/deck";
@@ -12,14 +13,18 @@ import { Button } from "@kit/button/button";
 import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { EmptyState } from "../../kit/empty-state/empty-state";
 import { PaneDivider } from "../../kit/pane-divider/pane-divider";
+import { useControls } from "../../state/controls";
 import { saveLook, setPane, useLook } from "../../state/look";
 import { Agenda } from "./Agenda";
 import { IconAction } from "./bits";
+import { Calendars } from "./Calendars";
 import { DatePicker } from "./DatePicker";
-import { clockStyle, fullDate, monthYear } from "./dates";
-import { EventForm, newEvent, type EventDraft } from "./EventForm";
+import { addMonths, clockStyle, fullDate, monthYear } from "./dates";
+import { eventDraft, newEvent, type EventDraft } from "./draft";
+import { EventForm } from "./EventForm";
 import { EventSheet } from "./EventSheet";
 import { DayButton, Grid } from "./Grid";
+import { Month } from "./Month";
 import { usePane } from "./usePane";
 import c from "./calendar.module.css";
 import s from "./screen.module.css";
@@ -31,12 +36,14 @@ export interface ScreenProps {
   onBack?: () => void;
 }
 
-type Mode = "agenda" | "day" | "week";
-const MODES: Mode[] = ["agenda", "day", "week"];
+type Mode = "agenda" | "day" | "week" | "month";
+const MODES: Mode[] = ["agenda", "day", "week", "month"];
 const MODE_KEY = "slimmail.calendarView";
 const SIDE_BY_SIDE = 800;
 const AGENDA = 340, AGENDA_MIN = 260, GRID_MIN = 420;
 const PAGE = 28;
+
+const nextHour = () => new Date(Date.now() + 3_600_000).setMinutes(0, 0, 0);
 
 function savedMode(): Mode {
   try {
@@ -61,6 +68,7 @@ export function CalendarScreen() {
   const [range, setRange] = useState({ from: today, days: PAGE });
   const [event, setEvent] = useState<{ ev: CalendarEvent; side: "left" | "right" } | null>(null);
   const [picking, setPicking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [writing, setWriting] = useState<EventDraft | null>(null);
   const agendaRef = useRef<HTMLDivElement>(null);
 
@@ -91,18 +99,23 @@ export function CalendarScreen() {
       if (target) agendaRef.current!.scrollTop = target.offsetTop - agendaRef.current!.offsetTop;
     });
   };
-  const step = (delta: 1 | -1) => goTo(addDays(day, grid === "week" ? delta * 7 : delta));
+  const step = (delta: 1 | -1) => goTo(grid === "month" ? addMonths(day, delta) : addDays(day, grid === "week" ? delta * 7 : delta));
 
   const agendaDays = useMemo(() => Array.from({ length: range.days }, (_, i) => startOfDayMs(range.from, i)), [range]);
   const week = useMemo(() => {
     const start = startOfWeekMs(day, weekStart);
     return Array.from({ length: 7 }, (_, i) => startOfDayMs(start, i));
   }, [day, weekStart]);
-  const gridDays = useMemo(() => (grid === "week" ? week : [day]), [grid, week, day]);
+  const gridDays = useMemo(() => {
+    if (grid === "week") return week;
+    if (grid !== "month") return [day];
+    const start = startOfWeekMs(new Date(day).setDate(1), weekStart);
+    return Array.from({ length: 42 }, (_, i) => startOfDayMs(start, i));
+  }, [grid, week, day, weekStart]);
 
   const showAgenda = split || mode === "agenda";
   const agenda = useVisibleCalendarEvents(range.from, addDays(range.from, range.days), showAgenda);
-  const around = useVisibleCalendarEvents(week[0], startOfDayMs(week[6], 1));
+  const around = useVisibleCalendarEvents(...(grid === "month" ? [gridDays[0], startOfDayMs(gridDays[41], 1)] as const : [week[0], startOfDayMs(week[6], 1)] as const));
   const shown = useMemo(() => {
     const end = startOfDayMs(gridDays.at(-1)!, 1);
     return (around.data ?? []).filter((e) => e.startsAt < end && (e.endsAt ?? e.startsAt + 1) > gridDays[0]);
@@ -110,28 +123,34 @@ export function CalendarScreen() {
   const failed = (showAgenda && agenda.isError) || around.isError;
 
   // The next full hour today, nine in the morning on any other day.
-  const add = () => setWriting(newEvent(day === today ? new Date(Date.now() + 3_600_000).setMinutes(0, 0, 0) : new Date(day).setHours(9)));
+  const add = () => setWriting(newEvent(day === today ? nextHour() : new Date(day).setHours(9)));
 
-  // The keyboard layer: arrows, T for today, B for a new event, D and W for the view.
-  const keys = useRef<Record<string, () => void>>({});
-  keys.current = {
-    ArrowLeft: () => step(-1), ArrowRight: () => step(1), t: () => goTo(Date.now()), b: add,
-    a: () => !split && setMode("agenda"), d: () => setMode("day"), w: () => setMode("week"),
+  const edit = (ev: CalendarEvent) => {
+    setEvent(null);
+    setWriting(eventDraft(eventEditorState(ev), ev.startsAt));
   };
-  const busy = !!event || picking || !!writing;
+
+  // Shortcuts and the command menu, while nothing is open on top.
+  useControls("calendar", {
+    step, today: () => goTo(Date.now()), add, calendars: () => setChoosing(true),
+    view: (next) => (split && next === "agenda" ? undefined : setMode(next)),
+  }, !(event || picking || writing || choosing));
+
+  // An event or a day another screen asked for.
+  const asked = useUi((u) => u.eventCreate);
+  const focusDay = useUi((u) => u.calendarFocusDay);
   useEffect(() => {
-    if (busy) return;
-    const press = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-      if ((e.target as Element | null)?.closest?.("input, textarea, select, [contenteditable=true]")) return;
-      const run = keys.current[e.key];
-      if (!run) return;
-      e.preventDefault();
-      run();
-    };
-    window.addEventListener("keydown", press);
-    return () => window.removeEventListener("keydown", press);
-  }, [busy]);
+    if (!asked) return;
+    useUi.getState().set({ eventCreate: null });
+    // Never over something half written.
+    setWriting((now) => now ?? eventDraft(asked, nextHour()));
+  }, [asked]);
+  useEffect(() => {
+    if (focusDay == null) return;
+    useUi.getState().set({ calendarFocusDay: null });
+    goTo(focusDay);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusDay]);
 
   // Never over a fold: a sheet stays on the side it was opened from.
   const sideRegion = (side: "left" | "right"): Rect => {
@@ -145,7 +164,7 @@ export function CalendarScreen() {
   const dock = !deck && !split && (layout.size === "compact" || !layout.short);
   // Beside the rail it sits at the right of the header, like Compose over the inbox; without one, under the thumb.
   const rail = layout.nav !== "bottom" && layout.posture !== "tabletop";
-  const roomy = box.width >= (dock ? 520 : 740);
+  const roomy = box.width >= (dock ? 560 : 820);
   const create = rail && roomy ? (
     <Button type="button" aria-haspopup="dialog" onClick={add}>
       <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -164,13 +183,14 @@ export function CalendarScreen() {
     />
   );
   const unit = grid === "week" ? "week" : "day";
+  const stepName = (way: "previous" | "next") => (grid === "month" ? t(`calendarScreen.${way}Month`) : t(`calendar:board.${way}_${unit}`));
   const steps = (
     <>
-      <IconAction icon={ChevronLeft} label={t(`calendar:board.previous_${unit}`)} onClick={() => step(-1)} />
-      <IconAction icon={ChevronRight} label={t(`calendar:board.next_${unit}`)} onClick={() => step(1)} />
+      <IconAction icon={ChevronLeft} label={stepName("previous")} onClick={() => step(-1)} />
+      <IconAction icon={ChevronRight} label={stepName("next")} onClick={() => step(1)} />
     </>
   );
-  const month = monthYear(grid === "week" ? week[3] : day);
+  const month = monthYear(grid === "week" ? week[3] : day, box.width < 460);
 
   const agendaPane = (
     <div ref={agendaRef} className={s.scroll} style={{ position: "relative" }}>
@@ -186,7 +206,19 @@ export function CalendarScreen() {
       />
     </div>
   );
-  const gridPane = (
+  const gridPane = grid === "month" ? (
+    <Month
+      days={gridDays}
+      day={day}
+      today={today}
+      now={now}
+      events={shown}
+      wide={gridWidth >= 700 && !layout.short}
+      list={!split}
+      onDay={goTo}
+      onOpen={(ev) => setEvent({ ev, side: "right" })}
+    />
+  ) : (
     <>
       {grid === "day" && (
         <div className={c.days} style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}>
@@ -201,6 +233,7 @@ export function CalendarScreen() {
         narrow={grid === "week" && gridWidth < 560}
         onOpen={(ev) => setEvent({ ev, side: "right" })}
         onDay={(d) => { goTo(d); setMode("day"); }}
+        onSlot={(at) => setWriting(newEvent(at))}
         onStep={step}
       />
     </>
@@ -215,6 +248,7 @@ export function CalendarScreen() {
         </Button>
         <span className={s.space} />
         {!deck && !dock && switcher(false)}
+        <IconAction icon={ListChecks} label={t("calendar:calendars")} aria-haspopup="dialog" onClick={() => setChoosing(true)} />
         <IconAction icon={CalendarCheck} label={t("calendar:today")} onClick={() => goTo(Date.now())} />
         {!deck && grid !== "agenda" && steps}
         {!deck && (rail || !dock) && create}
@@ -266,20 +300,21 @@ export function CalendarScreen() {
         </InDeck>
       )}
 
+      {choosing && <Calendars region={sideRegion("left")} onClose={() => setChoosing(false)} />}
       {picking && <DatePicker day={day} region={sideRegion("left")} onClose={() => setPicking(false)} onPick={goTo} />}
       {writing && (
         <EventForm
           start={writing}
           region={sideRegion("right")}
           onClose={() => setWriting(null)}
-          onCreated={goTo}
+          onSaved={goTo}
           onDropped={(draft) => useUi.getState().pushToast({
             kind: "info", message: t("calendarScreen.dropped"), actionLabel: t("undo"), durationMs: 6000,
             onAction: () => setWriting(draft),
           })}
         />
       )}
-      {event && <EventSheet event={event.ev} region={sideRegion(event.side)} onClose={() => setEvent(null)} />}
+      {event && <EventSheet event={event.ev} region={sideRegion(event.side)} onClose={() => setEvent(null)} onEdit={edit} />}
     </section>
   );
 }

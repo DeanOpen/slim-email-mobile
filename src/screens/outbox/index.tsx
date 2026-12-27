@@ -15,7 +15,7 @@ import { Badge } from "@kit/badge/badge";
 import { Button } from "@kit/button/button";
 import { Skeleton } from "@kit/skeleton/skeleton";
 import { EmptyState } from "../../kit/empty-state/empty-state";
-import { useMobile } from "../../state/mobile";
+import { openSettings } from "../../state/mobile";
 import type { ScreenProps } from "../calendar";
 import { IconAction } from "../calendar/bits";
 import { clock } from "../calendar/dates";
@@ -113,7 +113,7 @@ function Waits({ item, onOpenThread, onCompose }: { item: Waiting } & Pick<Scree
           ) : (
             <>
               {signedOut && (byPassword ? (
-                <Button type="button" onClick={() => useMobile.getState().setTab("settings")}>{t("common:reauthBanner.openSettings")}</Button>
+                <Button type="button" onClick={() => openSettings("accounts")}>{t("common:reauthBanner.openSettings")}</Button>
               ) : (
                 <Button type="button" loading={busy} onClick={run((x) => signInAgain(x, email))}>{t("outboxScreen.signInAgain")}</Button>
               ))}

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlignLeft, CalendarDays, Clock, MapPin, Repeat, Trash2, User, Users, Video, type LucideIcon } from "lucide-react";
+import { AlignLeft, CalendarDays, Clock, MapPin, Pencil, Repeat, Trash2, User, Users, Video, type LucideIcon } from "lucide-react";
 import type { CalendarEvent, RsvpResponse } from "@core/ipc/types";
 import { errorMessage } from "@core/ipc/errors";
 import { scheduleCalendarDelete } from "@core/queries/calendarDelete";
@@ -22,7 +22,7 @@ import s from "./screen.module.css";
 const ANSWERS: [RsvpResponse, string][] = [["accepted", "yes"], ["tentative", "maybe"], ["declined", "no"]];
 const PEOPLE = 5;
 
-export function EventSheet({ event, region, onClose }: { event: CalendarEvent; region: Rect; onClose: () => void }) {
+export function EventSheet({ event, region, onEdit, onClose }: { event: CalendarEvent; region: Rect; onEdit: (ev: CalendarEvent) => void; onClose: () => void }) {
   const { t } = useTranslation("mobile");
   const [ev, setEv] = useState(event);
   const [everyone, setEveryone] = useState(false);
@@ -136,6 +136,12 @@ export function EventSheet({ event, region, onClose }: { event: CalendarEvent; r
             <p>{calendar ? (calendar.displayName ?? calendar.url) : t("calendar:localCalendar")}</p>
             {account && <p className={c.sub}>{account.email}</p>}
           </Line>
+          {ev.isLocal && !cancelled && !calendar?.readOnly && !asking && (
+            <Button type="button" variant="secondary" className={s.wide} onClick={() => onEdit(ev)}>
+              <Pencil size={18} strokeWidth={1.75} aria-hidden="true" />
+              {t(series ? "calendar:detail.editSeries" : "calendar:detail.edit")}
+            </Button>
+          )}
           {!calendar?.readOnly && (
             asking ? (
               <div className={c.answer}>

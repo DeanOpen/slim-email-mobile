@@ -52,7 +52,7 @@ export function Agenda({ events, days, today, now, loading, onOpen, onEarlier, o
   );
 }
 
-function Item({ ev, day, now, onOpen }: { ev: CalendarEvent; day: number; now: number; onOpen: (ev: CalendarEvent) => void }) {
+export function Item({ ev, day, now, onOpen }: { ev: CalendarEvent; day: number; now: number; onOpen: (ev: CalendarEvent) => void }) {
   const { t } = useTranslation("mobile");
   const hex = useEventHex()(ev);
   const cancelled = isCancelled(ev);

@@ -22,11 +22,13 @@ interface Props {
   narrow: boolean;
   onOpen: (ev: CalendarEvent) => void;
   onDay: (day: number) => void;
+  /** An empty spot, to the half hour. */
+  onSlot: (at: number) => void;
   onStep: (delta: 1 | -1) => void;
 }
 
 /** One day or a week by the hour. */
-export function Grid({ days, events, today, now, narrow, onOpen, onDay, onStep }: Props) {
+export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, onStep }: Props) {
   const { t } = useTranslation("mobile");
   const one = days.length === 1;
   // Tall enough that a half-hour (day) or 45-minute (week) meeting is a full target.
@@ -118,7 +120,17 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onStep }
           ))}
           <span />
           {columns.map(({ day, blocks }) => (
-            <div key={day} className={c.columnDay} data-divided={!one || undefined} data-weekend={(!one && [0, 6].includes(new Date(day).getDay())) || undefined}>
+            // The New event button does the same without aiming.
+            <div
+              key={day}
+              className={c.columnDay}
+              onClick={(e) => {
+                if (e.target !== e.currentTarget) return;
+                const half = Math.floor(((e.clientY - e.currentTarget.getBoundingClientRect().top) / hourPx) * 2);
+                onSlot(new Date(day).setHours(0, Math.min(47, Math.max(0, half)) * 30, 0, 0));
+              }}
+              data-divided={!one || undefined} data-weekend={(!one && [0, 6].includes(new Date(day).getDay())) || undefined}
+            >
               {blocks.map((b) => (
                 <Piece
                   key={`${b.ev.id}-${b.ev.startsAt}`}

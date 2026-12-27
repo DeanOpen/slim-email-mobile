@@ -15,7 +15,7 @@ export const clock = (ms: number) =>
     : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 export const clockRange = (ev: CalendarEvent) => `${clock(ev.startsAt)} – ${clock(eventEnd(ev))}`;
 export const weekday = (ms: number) => format(ms, { weekday: "short" });
-export const monthYear = (ms: number) => format(ms, { month: "long", year: "numeric" });
+export const monthYear = (ms: number, short = false) => format(ms, { month: short ? "short" : "long", year: "numeric" });
 export const shortDate = (ms: number) => format(ms, { weekday: "short", month: "short", day: "numeric" });
 export const fullDate = (ms: number) => format(ms, { weekday: "long", month: "long", day: "numeric" });
 
@@ -38,4 +38,11 @@ export function whenLines(ev: CalendarEvent): [string, string] {
   return oneDay
     ? [fullDate(ev.startsAt), clockRange(ev)]
     : [`${shortDate(ev.startsAt)}, ${clock(ev.startsAt)}`, `${shortDate(last)}, ${clock(eventEnd(ev))}`];
+}
+
+/** The same date `delta` months on, or that month's last day. */
+export function addMonths(day: number, delta: number): number {
+  const d = new Date(day);
+  const last = new Date(d.getFullYear(), d.getMonth() + delta + 1, 0).getDate();
+  return new Date(d.getFullYear(), d.getMonth() + delta, Math.min(d.getDate(), last)).getTime();
 }
