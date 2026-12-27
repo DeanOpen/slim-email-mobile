@@ -32,6 +32,7 @@ const settings = {
     preview_phone: "Preview of these choices on a phone", preview_wide: "Preview of these choices on a big screen",
     list: "Mail list", density: "Spacing", comfortable: "Comfortable", compact: "Compact",
     lines: "Lines of message text", noLines: "None", pictures: "Sender pictures", labels: "Labels", sampleLabel: "Work",
+    unfolded: "When unfolded", sideBySide: "List and email side by side", sideBySideHint: "They meet at the fold. Drag the line between them to move it.",
     nav: "Navigation", navHint: "Hidden items move to the account menu. Mail and Settings always stay.",
     handle: "Move {{name}}, {{position}} of {{count}}", up: "Move {{name}} up", down: "Move {{name}} down", show: "Show {{name}}",
     compose: "Compose button", onPhone: "On a phone", onWide: "On a big screen",

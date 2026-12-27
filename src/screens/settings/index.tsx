@@ -12,6 +12,7 @@ import { useAiStatus, useSettings, useSplits } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
 import { openLink } from "../../native";
 import { useBackButton } from "../../input/useBackButton";
+import { Logo } from "../../ui/basics";
 import { InDeck } from "../../ui/deck";
 import { AddAccount } from "../onboarding/AddAccount";
 import { ConnectServer } from "../onboarding/ConnectServer";
@@ -80,7 +81,7 @@ export function SettingsScreen() {
   if (!s) return null;
 
   const { divider } = screen;
-  const { size } = screen.layout;
+  const { spot } = screen.layout;
   const menu = <Menu s={s} current={menuStays ? shown!.page : null} onOpen={(page, find) => setPath({ page, find })} />;
   const detail = shown && (
     <Page
@@ -119,10 +120,10 @@ export function SettingsScreen() {
                 min={divider.min - screen.navW}
                 max={divider.max - screen.navW}
                 total={screen.width}
-                onMove={(x) => setPane(size, "settings", widthAt(divider, x + screen.navW))}
+                onMove={(x) => setPane(spot, "settings", widthAt(divider, x + screen.navW))}
                 onEnd={saveLook}
                 onReset={() => {
-                  setPane(size, "settings", null);
+                  setPane(spot, "settings", null);
                   saveLook();
                 }}
               />
@@ -286,7 +287,7 @@ function About() {
         {LINKS.map(([key, url]) => <LinkRow key={key} label={t(`about.${key}`)} onClick={() => void openLink(url)} />)}
       </Group>
       <p className={css.about}>
-        <img src="/logo.svg" alt="" width={28} height={28} />
+        <Logo size={28} />
         <span>Slim Email {version}</span>
       </p>
     </>

@@ -128,10 +128,10 @@ export default function App() {
           min={d.min}
           max={d.max}
           total={win.width}
-          onMove={(x) => setPane(layout.size, d.id, widthAt(d, x))}
+          onMove={(x) => setPane(layout.spot, d.id, widthAt(d, x))}
           onEnd={saveLook}
           onReset={() => {
-            setPane(layout.size, d.id, null);
+            setPane(layout.spot, d.id, null);
             saveLook();
           }}
         />
@@ -153,7 +153,7 @@ export default function App() {
         />
       )}
       <Nav rect={rects.nav} layout={layout} hidden={navHidden} />
-      {hinge && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
+      {hinge && layout.posture !== "flat" && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
       <Snackbar left={toastPane.x} width={toastPane.width} bottom={toastBottom} />
       <Sheets regionFor={region} />
       <Viewer />
@@ -252,6 +252,7 @@ function useAppearance(): string {
     const apply = () => {
       const next = chosen === "system" ? (dark.matches ? "carbon" : "snow") : chosen;
       document.documentElement.dataset.theme = next;
+      document.getElementById("favicon")?.setAttribute("href", `/logo-${next === "carbon" ? "dark" : "light"}.png`);
       if (settings) applyAppearance({ ...settings, theme: next });
       setShown(next);
       try {

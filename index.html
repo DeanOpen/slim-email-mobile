@@ -4,15 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link id="favicon" rel="icon" type="image/png" href="/logo-dark.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="Slim Email" />
+    <meta name="apple-mobile-web-app-title" content="Slim Email" />
     <title>Slim Email</title>
     <script>
       // Right colours on the first paint, before any module loads.
       (function () {
         var saved = null;
         try { saved = localStorage.getItem("comail:theme"); } catch (e) {}
-        document.documentElement.dataset.theme =
-          saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "carbon" : "snow");
+        var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "carbon" : "snow");
+        document.documentElement.dataset.theme = theme;
+        document.getElementById("favicon").href = theme === "carbon" ? "/logo-dark.png" : "/logo-light.png";
         // The shared code has two looks and reads this to know which one is on.
         try { localStorage.setItem("comail:betaUi", "1"); } catch (e) {}
       })();

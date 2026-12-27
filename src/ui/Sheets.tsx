@@ -21,8 +21,8 @@ import { PointerMenu } from "../kit/pointer-menu/pointer-menu";
 import { act, copyLatestCode, menuFor } from "../state/actions";
 import { useLook } from "../state/look";
 import { SWIPE_ACTIONS, useMobile, type PaneId, type SheetState, type SwipeAction, type Tab } from "../state/mobile";
-import type { Posture, Rect } from "../layout/layout";
-import { simulateFold, useFold } from "../layout/posture";
+import type { Rect } from "../layout/layout";
+import { simulateFold, SIMULATIONS, simulationOf, useFold, type Simulation } from "../layout/posture";
 import { clock12, dayAndTime, soonLabel } from "../lib/when";
 import { Avatar } from "./basics";
 import { NAV_ICONS } from "./Nav";
@@ -224,7 +224,7 @@ function Account({ onLeave }: { onLeave: () => void }) {
   const theme = useUi((s) => s.theme);
   const swipe = useMobile((s) => s.swipe);
   const hidden = useLook((s) => s.hidden);
-  const { posture } = useFold();
+  const fold = simulationOf(useFold());
   const pick = (id: number | null) => useUi.getState().setAccountFilter(id);
   const go = (tab: Tab) => {
     onLeave();
@@ -295,11 +295,11 @@ function Account({ onLeave }: { onLeave: () => void }) {
           ))}
         </div>
         {import.meta.env.DEV && (
-          <Choice<Posture>
+          <Select
             label={t("mobile:fold")}
-            value={posture}
-            options={[["flat", t("mobile:foldFlat")], ["book", t("mobile:foldBook")], ["tabletop", t("mobile:foldTabletop")]]}
-            onChange={simulateFold}
+            value={fold}
+            onValueChange={(next) => simulateFold(next as Simulation)}
+            options={SIMULATIONS.map((kind) => ({ value: kind, label: t(`mobile:foldState.${kind}`) }))}
           />
         )}
       </div>

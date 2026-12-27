@@ -12,6 +12,13 @@ import type { ThreadAction } from "../state/actions";
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
+/** The app's icon, light or dark with the theme chosen in the app. */
+export function Logo({ size, label, className }: { size: number; label?: boolean; className?: string }) {
+  return (["light", "dark"] as const).map((theme) => (
+    <img key={theme} src={`/logo-${theme}.png`} alt={label ? "Slim Email" : ""} width={size} height={size} draggable={false} data-logo={theme} className={cx("shrink-0", className)} />
+  ));
+}
+
 /** A quiet round button: 40px to look at, 48px to touch. */
 export function IconButton({
   icon: Icon, label, active, danger, className, variant = "ghost", ...rest

@@ -11,7 +11,7 @@ import type { Layout, Rect } from "../layout/layout";
 import { newMessage } from "../state/actions";
 import { shownNav, useLook, type NavItem } from "../state/look";
 import { useMobile, type Tab } from "../state/mobile";
-import { cx, IconButton } from "./basics";
+import { cx, IconButton, Logo } from "./basics";
 
 export const NAV_ICONS: Record<NavItem, LucideIcon> = { mail: Mail, search: Search, calendar: CalendarDays, settings: Settings };
 
@@ -47,7 +47,7 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
   if (bottom) {
     return (
       <nav aria-label={t("nav.label")} inert={hidden} className={cx("absolute flex items-center justify-center gap-3 bg-bg1", hidden && "invisible")} style={{ ...place, paddingBottom: "var(--safe-bottom)" }}>
-        <LiquidTabBar label={t("nav.label")} tabs={tabs} value={tab} slot={rect.width < 380 ? 48 : rect.width < 430 ? 52 : 60} onValueChange={(next) => setTab(next as Tab)} />
+        <LiquidTabBar label={t("nav.label")} tabs={tabs} value={tab} slot={rect.width < 380 ? 48 : rect.width < 430 ? 52 : 60} bare={rect.width < 360} onValueChange={(next) => setTab(next as Tab)} />
         {/* In the bar, not over the list: it never hides a line of mail.
             Calendar has its own main button, New event. */}
         {look.composePhone === "bar" && layout.posture !== "tabletop" && tab !== "calendar" && <IconButton icon={PenLine} label={t("compose")} variant="primary" className="h-12 w-12!" style={{ borderRadius: "1rem" }} onClick={compose} />}
@@ -61,7 +61,7 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
       className="scroll absolute flex flex-col items-center gap-1 border-r border-line-soft bg-bg0"
       style={{ ...place, paddingLeft: "var(--safe-left)", paddingTop: `calc(var(--safe-top) + ${layout.short ? 6 : 12}px)`, paddingBottom: "var(--safe-bottom)" }}
     >
-      <img src="/logo.svg" alt="Slim Email" width={32} height={32} draggable={false} className={cx("shrink-0", layout.short ? "my-1.5" : look.composeWide === "rail" ? "mt-1 mb-3" : "mt-1 mb-5")} />
+      <Logo size={32} label className={cx(layout.short ? "my-1.5" : look.composeWide === "rail" ? "mt-1 mb-3" : "mt-1 mb-5")} />
       {look.composeWide === "rail" && (
         <IconButton icon={PenLine} label={t("compose")} variant="primary" style={{ borderRadius: "var(--radius-control)" }} className={layout.short ? "my-1" : "mb-3"} onClick={compose} />
       )}

@@ -8,7 +8,7 @@ import { RadioCards } from "../../kit/radio-cards/radio-cards";
 import type { Rect } from "../../layout/layout";
 import { useFold } from "../../layout/posture";
 import { useLayout } from "../../layout/useLayout";
-import { IconButton } from "../../ui/basics";
+import { IconButton, Logo } from "../../ui/basics";
 import { css as shared, RegionContext } from "../settings/parts";
 import { AddAccount } from "./AddAccount";
 import { ConnectServer } from "./ConnectServer";
@@ -40,7 +40,7 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   };
   const intro = (title: string, body?: string, first?: boolean) => (
     <div className={css.intro}>
-      {first && <p className={css.brand}><img src="/logo.svg" alt="" width={40} height={40} />Slim Email</p>}
+      {first && <p className={css.brand}><Logo size={40} />Slim Email</p>}
       <h1>{title}</h1>
       {body && <p>{body}</p>}
     </div>
@@ -130,7 +130,7 @@ function Stage({ top, lead, children, foot }: { top: ReactNode; lead: ReactNode;
   const whole: Rect = { x: 0, y: 0, width: win.width, height: win.height };
   const footer = foot && <div className={css.foot}>{foot}</div>;
   const across = layout.posture === "tabletop";
-  const beside = !across && (layout.posture === "book" || layout.size === "expanded" || (layout.short && layout.size === "medium"));
+  const beside = !across && layout.screen !== "outer" && (layout.posture === "book" || layout.size === "expanded" || (layout.short && layout.size === "medium"));
   const room = win.keyboard ? { height: win.height - win.keyboard } : undefined;
 
   if (!across && !beside) {

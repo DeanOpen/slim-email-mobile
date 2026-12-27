@@ -4,12 +4,13 @@ import { ArrowLeft, ArrowRight, MoreHorizontal, PenLine, Reply, type LucideIcon 
 import { Button } from "@kit/button/button";
 import { Switch } from "@kit/switch/switch";
 import { useUi } from "@core/stores/ui";
+import { useFold } from "../../layout/posture";
 import { ChipGroup } from "../../kit/chip-group/chip-group";
 import { ReorderableList } from "../../kit/reorderable-list/reorderable-list";
 import { TOOLBAR_ICONS } from "../../state/actions";
 import { ALWAYS_SHOWN, resetLook, setLook, shownNav, TOOLBAR_ITEMS, useLook, type Look, type NavItem, type ToolbarItem } from "../../state/look";
 import { SWIPE_ACTIONS, useMobile, type SwipeAction } from "../../state/mobile";
-import { Avatar, cx } from "../../ui/basics";
+import { Avatar, cx, Logo } from "../../ui/basics";
 import { NAV_ICONS } from "../../ui/Nav";
 import { pictureSize, RowText, useRowLook, type RowLook } from "../RowText";
 import { css, Group, PickRow, Segmented, ToggleRow } from "./parts";
@@ -24,6 +25,8 @@ export function LayoutPage({ short, wide }: { short: boolean; wide: boolean }) {
   const { t } = useTranslation("mobile");
   const look = useLook();
   const row = useRowLook();
+  // Nothing to choose on a device without a second screen.
+  const folds = useFold().screen !== "single";
   const swipe = useMobile((m) => m.swipe);
   const setSwipe = useMobile((m) => m.setSwipe);
   const swipeName = (a: SwipeAction) => t(`settings.inbox.${a}`);
@@ -55,6 +58,16 @@ export function LayoutPage({ short, wide }: { short: boolean; wide: boolean }) {
         <ToggleRow label={t("settings.layout.pictures")} on={look.pictures} onChange={(pictures) => setLook({ pictures })} />
         <ToggleRow label={t("settings.layout.labels")} on={look.labels} onChange={(labels) => setLook({ labels })} />
       </Group>
+      {folds && (
+        <Group title={t("settings.layout.unfolded")} scope="device">
+          <ToggleRow
+            label={t("settings.layout.sideBySide")}
+            hint={t("settings.layout.sideBySideHint")}
+            on={look.sideBySide}
+            onChange={(sideBySide) => setLook({ sideBySide })}
+          />
+        </Group>
+      )}
       <Group title={t("settings.layout.nav")} scope="device" note={t("settings.layout.navHint")}>
         <ReorderableList
           label={t("settings.layout.nav")}
@@ -167,7 +180,7 @@ function Preview({ look, row, start, stays }: { look: Look; row: RowLook; start:
           ) : (
             <div className={cx(own.device, own.row)} style={{ width: WIDE_W }}>
               <div className={own.rail}>
-                <img src="/logo.svg" alt="" width={32} height={32} />
+                <Logo size={32} />
                 {look.composeWide === "rail" && <Pen />}
                 <MiniTabs look={look} />
               </div>
