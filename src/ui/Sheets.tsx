@@ -54,7 +54,7 @@ export function Sheets({ regionFor }: { regionFor: (from: PaneId) => Rect }) {
         />
       )}
       {shown && (
-        <BottomSheet title={shown.kind === "panel" ? shown.title : titles[shown.kind]!} region={regionFor(shown.from)} open={!!sheet && !menu} onOpenChange={(open) => !open && close()}>
+        <BottomSheet title={(shown.kind === "panel" || shown.kind === "sendLater" ? shown.title : null) ?? titles[shown.kind]!} region={regionFor(shown.from)} open={!!sheet && !menu} onOpenChange={(open) => !open && close()}>
           <Body key={shown.kind === "panel" ? shown.id : shown.kind} sheet={shown} />
         </BottomSheet>
       )}
@@ -77,13 +77,16 @@ function Body({ sheet }: { sheet: Shown }) {
       );
     case "sendLater":
       return (
-        <PickTime
-          presets={sendPresets()}
-          onPick={(at) => {
-            close();
-            sheet.onPick(at);
-          }}
-        />
+        <>
+          <PickTime
+            presets={sheet.remind ? snoozePresets() : sendPresets()}
+            onPick={(at) => {
+              close();
+              sheet.onPick(at);
+            }}
+          />
+          {sheet.extra}
+        </>
       );
     case "thread":
       return <ActionRows groups={menuFor(sheet.ids, sheet.from)} />;

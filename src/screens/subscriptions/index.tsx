@@ -20,6 +20,7 @@ export function SubscriptionsScreen({ onBack }: ScreenProps) {
   const all = query.data ?? [];
   const active = all.filter((x) => !x.unsubscribed);
   const gone = all.filter((x) => x.unsubscribed);
+  const month = active.reduce<number>((n, x) => n + x.monthCount, 0);
   const stop = async (id: number) => {
     setBusy((b) => new Set(b).add(id));
     await unsubscribeMessageId(id);
@@ -43,7 +44,7 @@ export function SubscriptionsScreen({ onBack }: ScreenProps) {
             {active.length > 0 && (
               <section>
                 <p className="pb-1 text-sm text-muted">
-                  {t("inbox:subscriptions.senders", { count: active.length })}, {t("inbox:subscriptions.emailsThisMonth", { count: active.reduce((n, x) => n + x.monthCount, 0) })}
+                  {t("inbox:subscriptions.senders", { count: active.length })}, {t("inbox:subscriptions.emailsThisMonth", { count: month })}
                 </p>
                 <ul>
                   {active.map((x) => (

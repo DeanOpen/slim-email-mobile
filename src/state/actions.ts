@@ -17,7 +17,6 @@ import { displaySubject } from "@core/lib/subject";
 import { messagePlainText } from "@core/lib/translate";
 import { latestUnsubscribeMessage, unsubscribeThread } from "@core/lib/unsubscribe";
 import { savedComposer, useUi } from "@core/stores/ui";
-import { screenLayout } from "../layout/useLayout";
 import { copyAndSay, haptic, print, shareText } from "../native";
 import { askToConfirm, openFolders, openLabels, openTabs } from "../ui/filing";
 import type { ToolbarItem } from "./look";
@@ -71,9 +70,7 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number;
   const mine = ++sequence;
   const open = ui.openThreadId;
   const leaving = LEAVES.includes(kind) && open != null && ids.includes(open);
-  // "After archiving": on to the next email, or back to the list.
-  const goOn = queryClient.getQueryData<Settings>(["settings"])?.autoAdvance !== false;
-  if (leaving) ui.openThread(goOn ? neighbour(open, ids) : null);
+  if (leaving) leave(ids);
   if (LEAVES.includes(kind) || kind === "mark_read" || kind === "mark_unread") ui.clearSelection();
   // Marking the open email unread only makes sense once it is closed.
   if (kind === "mark_unread" && open != null && ids.includes(open)) ui.openThread(null);
@@ -103,6 +100,15 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number;
   void done.then((accepted) => {
     if (!accepted) useUi.getState().dismissToast(toast);
   });
+}
+
+/** Close the open conversation if it is one of these, and go where the settings say. */
+export function leave(ids: number[]) {
+  const ui = useUi.getState();
+  const open = ui.openThreadId;
+  if (open == null || !ids.includes(open)) return;
+  const goOn = queryClient.getQueryData<Settings>(["settings"])?.autoAdvance !== false;
+  ui.openThread(goOn ? neighbour(open, ids) : null);
 }
 
 /** The conversation to show once `ids` leave the list: the next, else the one before. */

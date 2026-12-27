@@ -10,7 +10,8 @@ export const SWIPE_ACTIONS: SwipeAction[] = ["archive", "snooze", "trash", "togg
 
 export type SheetState =
   | { kind: "snooze"; ids: number[] }
-  | { kind: "sendLater"; onPick: (at: number) => void }
+  /** Also when to be reminded: `title` and `remind` say so. `extra` sits below the times. */
+  | { kind: "sendLater"; onPick: (at: number) => void; title?: string; remind?: boolean; extra?: ReactNode }
   /** `at` opens it as a menu beside the pointer (right-click). */
   | { kind: "thread"; ids: number[]; at?: { x: number; y: number } }
   | { kind: "mailboxes" }

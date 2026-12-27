@@ -6,7 +6,6 @@ import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import type { FolderInfo, View } from "@core/ipc/types";
-import { describeCondition } from "@core/components/settings/ConditionBuilder";
 import { commandScore } from "@core/keyboard/commandScore";
 import { nextLabelColor } from "@core/lib/labelColors";
 import { sharedMoveFolders } from "@core/lib/moveFolders";
@@ -19,6 +18,7 @@ import { useAccounts, useFolders, useLabels, useSplits } from "@core/queries/hoo
 import { SPLIT_IMPORTANT, SPLIT_OTHER, useUi } from "@core/stores/ui";
 import { Button } from "@kit/button/button";
 import { SearchField } from "@kit/search-field/search-field";
+import { describeCondition } from "../screens/settings/describe";
 import { act } from "../state/actions";
 import { closeSheet, openPanel, type PaneId } from "../state/mobile";
 import { useInboxTabs } from "../state/tabs";

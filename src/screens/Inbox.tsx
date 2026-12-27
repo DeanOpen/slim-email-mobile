@@ -11,7 +11,7 @@ import { useBundles, useLeaveEmptiedTab } from "@core/lib/useBundles";
 import { displaySubject } from "@core/lib/subject";
 import { syncNowAndRefresh } from "@core/lib/syncNow";
 import {
-  flattenThreads, prefetchThread, useAccounts, useFolders, useLabels, useSettings, useThreads, useUnreadCounts,
+  flattenThreads, prefetchThread, useAccounts, useFolders, useLabels, useSettings, useThreads,
 } from "@core/queries/hooks";
 import { SPLIT_IMPORTANT, useUi } from "@core/stores/ui";
 import { Button } from "@kit/button/button";

@@ -1,26 +1,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Bold, ChevronDown, Clock, FileText, Italic, List, Paperclip, SendHorizontal, Trash2, X } from "lucide-react";
+import {
+  Archive, Bell, BookmarkPlus, CalendarClock, ChevronDown, Clock, Ellipsis, Paperclip, PenLine, Send, SendHorizontal, Sparkles, TextQuote, Trash2, Type, Video, X,
+} from "lucide-react";
 import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
-import type { Address, DraftAttachment, SaveDraftArgs } from "@core/ipc/types";
+import type { Address, AttachmentMeta, DraftAttachment, SaveDraftArgs, Snippet } from "@core/ipc/types";
+import { onComposerAction } from "@core/keyboard/commands";
+import { calendarPrefill } from "@core/lib/calendarSuggestion";
 import { forwardHtml, replyRecipients } from "@core/lib/composeSource";
 import { DraftSaves } from "@core/lib/draftSaves";
 import { accountLabel, addressName, longTime } from "@core/lib/format";
-import { htmlToText, isHtmlEmpty, textToHtml } from "@core/lib/richtext";
-import { pickSignature, sanitizeSignatureHtml, wrapSignature } from "@core/lib/signatures";
+import { escapeHtml, htmlToText, textToHtml } from "@core/lib/richtext";
+import { describeSendFailure } from "@core/lib/sendError";
+import { fillSnippet } from "@core/lib/snippetFill";
+import { playSound } from "@core/lib/sound";
+import { pickSignature, replaceSignature, sanitizeSignatureHtml, signaturesForAccount, stripSignature } from "@core/lib/signatures";
 import { forwardSubject, replySubject } from "@core/lib/subject";
-import { deleteDrafts } from "@core/queries/actions";
+import { deleteDrafts, performThreadAction } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
-import { useAccounts, useSettings } from "@core/queries/hooks";
+import { useAccounts, useAiStatus, useSettings, useSnippets } from "@core/queries/hooks";
 import { savedComposer, useUi, type ComposerState } from "@core/stores/ui";
 import { Button } from "@kit/button/button";
 import { Select } from "@kit/select/select";
 import type { Layout } from "../layout/layout";
 import { dayAndTime } from "../lib/when";
-import type { ThreadAction } from "../state/actions";
-import { useMobile } from "../state/mobile";
+import { leave, newEvent, type ThreadAction } from "../state/actions";
+import { openPanel, useMobile } from "../state/mobile";
+import { fromFiles, pickFiles } from "../native";
+import { ActionRows } from "../ui/Sheet";
+import { Switch } from "@kit/switch/switch";
+import { cleanBody, quoteBlock, useBody } from "./compose/body";
+import { FormatBar, Mentions, QuickReplies, ResultBar, WriteBar } from "./compose/bars";
+import { Availability, Signatures, Snippets } from "./compose/panels";
+import { useWriter } from "./compose/writer";
+import { FileIcon } from "./reader/Files";
 import { cx, DeckButton, IconButton, TextButton } from "../ui/basics";
 import { InDeck, useDeck } from "../ui/deck";
 import { PeopleInput } from "../kit/people-input/people-input";
@@ -72,16 +87,29 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [sending, setSending] = useState(false);
+  const [tool, setTool] = useState<"format" | "write" | null>(null);
+  const [plan, setPlan] = useState(state.plannedSend ?? null);
+  const [remindAt, setRemindAt] = useState<number | null>(null);
+  const [copying, setCopying] = useState<{ left: number; failed: AttachmentMeta[] }>({ left: 0, failed: [] });
+  const [quick, setQuick] = useState<{ list: string[]; written: boolean } | null>(null);
+  const { data: snippets } = useSnippets();
+  const ai = useAiStatus().data?.configured === true;
+  const reply = state.mode === "reply" || state.mode === "reply_all";
   const editor = useRef<HTMLDivElement>(null);
-  const filePicker = useRef<HTMLInputElement>(null);
+  /** Which signature, until another account is chosen: undefined follows the settings. */
+  const [chosenSignature, setChosenSignature] = useState<string | null | undefined>(undefined);
+  const signatures = fields.accountId != null ? signaturesForAccount(settings, fields.accountId) : [];
+  const signature = chosenSignature === undefined
+    ? (fields.accountId != null ? pickSignature(settings, fields.accountId, state.mode) : null)
+    : signatures.find((x) => x.id === chosenSignature) ?? null;
+  const signatureHtml = (signature?.html ?? "").trim();
 
   // The first body is set once; from then on the page owns the text, so no
   // render or resize can touch what is being written.
   const firstBody = useMemo(() => {
-    if (state.initial) return sanitizeSignatureHtml(state.initial.bodyHtml ?? textToHtml(state.initial.body ?? ""));
-    const signature = fields.accountId != null ? pickSignature(settings, fields.accountId, state.mode) : null;
-    const start = state.prefillBody ? textToHtml(state.prefillBody) : "";
-    return signature ? `${start}<div><br></div>${wrapSignature(sanitizeSignatureHtml(signature.html))}` : start;
+    if (state.initial) return cleanBody(state.initial.bodyHtml ?? textToHtml(state.initial.body ?? ""));
+    const start = state.prefillBody ? textToHtml(state.prefillBody) : state.prefillQuote ? quoteBlock(state.prefillQuote) : "";
+    return signatureHtml ? replaceSignature(start, signatureHtml) : start;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [showQuote, setShowQuote] = useState(false);
@@ -97,13 +125,15 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const saves = useRef<DraftSaves>(undefined);
   saves.current ??= new DraftSaves(state.draftId ?? null);
   const finished = useRef(false);
-  const body = useRef(firstBody);
   const latest = useRef(fields);
   latest.current = fields;
+  const planned = useRef(plan);
+  planned.current = plan;
+  const text = useRef<() => string>(() => firstBody);
 
   const args = useCallback((draftId: number | null): SaveDraftArgs => {
     const f = latest.current;
-    const html = body.current + (quote ? `<br>${quote}` : "");
+    const html = text.current() + (quote ? `<br>${quote}` : "");
     return {
       draftId,
       accountId: f.accountId!,
@@ -116,6 +146,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       mode: state.mode,
       inReplyToMessageId: source?.id ?? null,
       attachments: f.attachments,
+      plannedSendAt: planned.current?.at ?? null,
+      plannedDone: planned.current?.done ?? false,
     };
   }, [quote, state.mode, source]);
   const write = useCallback(
@@ -141,17 +173,123 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
     touched();
   };
 
+  const account = accounts.find((a) => a.id === fields.accountId);
+  const people = () => ({ to: latest.current.to[0] ?? null, from: account ? { name: account.displayName, email: account.email } : null });
+  const fromSnippet = (x: Snippet) => {
+    void call("use_snippet", { snippetId: x.id });
+    return fillSnippet(x.bodyText, people());
+  };
+  const body = useBody(editor, firstBody, {
+    changed: touched,
+    accountId: settings.contactSuggestAllAccounts ? undefined : fields.accountId,
+    expand: (name) => {
+      const found = snippets?.find((x) => x.shortcut?.toLowerCase() === name.toLowerCase());
+      return found ? fromSnippet(found) : null;
+    },
+    // Whoever is named in the text should also get it.
+    mentioned: (person) => {
+      const f = latest.current;
+      if ([...f.to, ...f.cc, ...f.bcc].some((p) => p.email.toLowerCase() === person.email.toLowerCase())) return;
+      if (f.to.length === 0) return change({ to: [person] });
+      setCopies(true);
+      change({ cc: [...f.cc, person] });
+    },
+  });
+  text.current = body.html;
+  const writer = useWriter({ body, replyTo: source, signature: signatureHtml, sender: account ? (account.displayName ?? account.email) : null });
+  const voiced = writer.voice ?? settings.voiceDrafting;
+
+  // Another account or another pick: the block is swapped, what is written stays.
+  const shownSignature = useRef(signatureHtml);
+  useEffect(() => {
+    if (shownSignature.current === signatureHtml) return;
+    shownSignature.current = signatureHtml;
+    body.set(replaceSignature(body.html(), signatureHtml));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signatureHtml]);
+
+  // New mail starts from the account that last wrote to this person, until one is picked by hand.
+  const picked = useRef(state.accountId != null || state.mode !== "new" || state.draftId != null || accounts.length < 2);
+  const firstTo = fields.to[0]?.email.toLowerCase();
+  useEffect(() => {
+    if (picked.current || !firstTo) return;
+    let live = true;
+    void call("last_sending_account", { email: firstTo }).then((id) => {
+      if (live && !picked.current && id != null && accounts.some((a) => a.id === id)) setFields((f) => ({ ...f, accountId: id }));
+    }, () => {});
+    return () => {
+      live = false;
+    };
+  }, [firstTo, accounts]);
+
+  // A forward takes the original's files along.
+  const mounted = useRef(true);
+  const copyFiles = (files: AttachmentMeta[]) => {
+    if (files.length === 0) return;
+    setCopying({ left: files.length, failed: [] });
+    for (const file of files) {
+      const name = file.filename ?? t("thread:attachment.fallbackName");
+      call("get_attachment", { attachmentId: file.id }).then(
+        (filePath) => {
+          if (!mounted.current) return;
+          setFields((f) => (f.attachments.some((x) => x.filePath === filePath) ? f : { ...f, attachments: [...f.attachments, { filePath, filename: name }] }));
+          setCopying((c) => ({ ...c, left: c.left - 1 }));
+          if (saves.current!.id != null || saves.current!.dirty) touched();
+        },
+        (err) => {
+          if (!mounted.current) return;
+          setCopying((c) => ({ left: c.left - 1, failed: [...c.failed, file] }));
+          useUi.getState().pushToast({ kind: "error", message: t("compose:forwardAttachFailed", { name, detail: errorMessage(err) }) });
+        },
+      );
+    }
+  };
+  useEffect(() => {
+    mounted.current = true;
+    writer.enter();
+    if (state.mode === "forward" && !state.initial && !state.draftId) copyFiles((source?.attachments ?? []).filter((a) => !a.isInline));
+    return () => {
+      mounted.current = false;
+      writer.leave();
+    };
+    // Once per message being written.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Short answers to pick from: the model's own for this email, or the usual three.
+  const threadId = source?.threadId;
+  const { aiQuickReplies } = settings;
+  const aiKnown = useAiStatus().isSuccess;
+  useEffect(() => {
+    if (!reply || state.initial || threadId == null || !aiKnown) return;
+    const usual = { list: [1, 2, 3].map((n) => i18n.t(`compose:quickReply${n}`)), written: false };
+    if (!ai || !aiQuickReplies) return setQuick(usual);
+    let live = true;
+    call("ai_quick_replies", { threadId }).then(
+      (list) => live && setQuick(list.length ? { list, written: true } : usual),
+      () => live && setQuick(usual),
+    );
+    return () => {
+      live = false;
+    };
+  }, [reply, state.initial, threadId, ai, aiKnown, aiQuickReplies]);
+
   useEffect(() => {
     const el = editor.current!;
     el.innerHTML = firstBody;
     // Replies go straight to writing; a new message starts with who it is for.
-    if (source && state.mode !== "forward") el.focus({ preventScroll: true });
+    if (source && state.mode !== "forward") {
+      el.focus({ preventScroll: true });
+      // After a quote or a suggested text, before the signature.
+      const start = el.querySelector("blockquote + div");
+      if (state.prefillQuote && start) document.getSelection()?.setPosition(start, 0);
+    }
     try {
       document.execCommand("styleWithCSS", false, "false");
     } catch {
       /* older engines always write tags */
     }
-  }, [firstBody, source, state.mode]);
+  }, [firstBody, source, state.mode, state.prefillQuote]);
 
   // Closing by any route (button, back gesture, opening other mail) keeps the draft.
   useEffect(() => {
@@ -181,25 +319,42 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
     await dropDraft(s.id, kept, state, dirty);
   };
 
-  const send = async (sendAt?: number) => {
+  const send = async (how: { at?: number; done?: boolean; instant?: boolean } = {}) => {
     if (sending) return;
     if (typing.to.trim() || typing.cc.trim() || typing.bcc.trim()) return setError(t("compose:invalidRecipient"));
     if (fields.to.length + fields.cc.length + fields.bcc.length === 0) return setError(t("compose:addRecipient"));
+    if (copying.left > 0) return setError(t("compose:forwardAttaching"));
+    // A time kept with the draft counts once Send is tapped; one that has passed means now.
+    const kept = how.at == null && !how.instant ? plan : null;
+    const done = how.done || kept?.done === true;
+    const sendAt = how.instant ? Date.now() : how.at ?? (kept && kept.at > Date.now() + 60_000 ? kept.at : undefined);
+    const scheduled = sendAt != null && !how.instant;
+    // Kept on the draft, so opening it again from the outbox brings the time back.
+    if (scheduled) planned.current = { at: sendAt, done };
     setSending(true);
     clearTimeout(timer.current);
+    // Browsers only allow sound straight from a tap.
+    playSound("send");
     try {
       const draftId = await write();
-      const { actionId, dispatchAt } = await call("queue_send", { args: { draftId, sendAt } });
+      const { actionId, dispatchAt } = await call("queue_send", { args: { draftId, sendAt, followUpAt: remindAt ?? undefined } });
       finished.current = true;
       close();
       refreshLists();
       const ui = useUi.getState();
+      const archived = done && threadId != null;
+      if (threadId != null && (done || settings.leaveAfterReply)) leave([threadId]);
+      if (archived) void performThreadAction("archive", [threadId]);
       const undo = () => void call("cancel_send", { actionId }).then(async ({ cancelled }) => {
         if (!cancelled) return;
+        if (archived) void performThreadAction("unarchive", [threadId]);
         ui.openComposer(savedComposer(await call("reopen_draft", { draftId }), source));
         refreshLists();
       }).catch((err) => ui.pushToast({ kind: "error", message: errorMessage(err) }));
-      if (sendAt) {
+      if (how.instant) {
+        ui.pushToast({ kind: "info", message: t("compose:queued") });
+        setTimeout(refreshLists, 500);
+      } else if (scheduled) {
         ui.pushToast({
           kind: "info",
           message: t("mobile:scheduled", { when: dayAndTime(sendAt) }),
@@ -215,19 +370,104 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
         setTimeout(refreshLists, wait + 500);
       }
     } catch (err) {
+      const raw = errorMessage(err);
+      const why = describeSendFailure(raw);
       setSending(false);
-      setError(t("compose:couldntSend", { error: errorMessage(err) }));
+      setError(why.kind === "adminDisabledSmtp" ? t("thread:sendError.smtpDisabled") : t("compose:couldntSend", { error: why.reason || raw }));
     }
   };
-  const later = () => useMobile.getState().openSheet({ kind: "sendLater", onPick: (at) => void send(at) }, "composer");
-  const attach = (files: Iterable<File>) => {
-    // A browser never tells the real path; the native file picker will.
-    const added = [...files].map((f) => ({ filePath: f.name, filename: f.name }));
-    if (added.length > 0) change({ attachments: [...latest.current.attachments, ...added] });
+  const later = () => {
+    const choice = { done: plan?.done ?? false, hold: false };
+    useMobile.getState().openSheet({
+      kind: "sendLater",
+      extra: <LaterOptions reply={reply} choice={choice} />,
+      onPick: (at) => {
+        if (!choice.hold) return void send({ at, done: choice.done });
+        setPlan({ at, done: choice.done });
+        touched();
+      },
+    }, "composer");
   };
-  const format = (command: string) => {
-    editor.current?.focus();
-    document.execCommand(command);
+  const remind = () => useMobile.getState().openSheet({ kind: "sendLater", title: t("compose:followUp.title"), remind: true, onPick: setRemindAt }, "composer");
+  const add = (added: DraftAttachment[]) => {
+    const fresh = added.filter((f) => !latest.current.attachments.some((x) => x.filePath === f.filePath));
+    if (fresh.length > 0) change({ attachments: [...latest.current.attachments, ...fresh] });
+  };
+  const attach = () => void pickFiles().then(add, (err) => setError(t("compose:couldntPickFiles", { error: errorMessage(err) })));
+  const insertSnippet = (x: Snippet) => {
+    if (x.subject && !latest.current.subject) change({ subject: x.subject });
+    body.insertText(fromSnippet(x));
+  };
+  const saveSnippet = async () => {
+    const words = htmlToText(stripSignature(body.html())).trim();
+    const subject = fields.subject.trim();
+    const { pushToast } = useUi.getState();
+    try {
+      await call("save_snippet", { snippet: { id: null, name: subject || words.split("\n")[0].slice(0, 40), shortcut: null, subject: subject || null, bodyText: words } });
+      void queryClient.invalidateQueries({ queryKey: ["snippets"] });
+      pushToast({ kind: "info", message: t("compose:snippetSaved") });
+    } catch (err) {
+      pushToast({ kind: "error", message: errorMessage(err) });
+    }
+  };
+  const teams = async () => {
+    const { pushToast } = useUi.getState();
+    const title = t("compose:teamsMeetingTitle");
+    try {
+      const startMs = Date.now();
+      const { joinUrl } = await call("create_teams_meeting", { accountId: fields.accountId!, subject: fields.subject || title, startMs, endMs: startMs + 1_800_000 });
+      body.insertHtml(`<p><b>${escapeHtml(title)}</b></p><p><a href="${escapeHtml(joinUrl)}">${escapeHtml(t("compose:teamsMeetingJoin"))}</a></p>`);
+      pushToast({ kind: "info", message: t("compose:teamsMeetingAdded") });
+    } catch (err) {
+      pushToast({ kind: "error", message: t("compose:teamsMeetingError", { error: errorMessage(err) }) });
+    }
+  };
+  const showSnippets = () => openPanel("snippets", t("commands:title.insertSnippet").replace("…", ""), <Snippets onPick={insertSnippet} />, "composer");
+  const showTimes = () => openPanel("availability", t("calendar:availability.title"), <Availability onInsert={body.insertHtml} />, "composer");
+  const groups: ThreadAction[][] = [
+    [
+      { id: "later", icon: Clock, label: t("mobile:sendLaterTitle"), run: later },
+      ...(reply ? [{ id: "done", icon: Archive, label: t("mobile:sendArchive"), run: () => void send({ done: true }) }] : []),
+      { id: "instant", icon: Send, label: t("mobile:sendInstant"), run: () => void send({ instant: true }) },
+      { id: "remind", icon: Bell, label: t("compose:followUp.title"), run: remind },
+    ],
+    [
+      { id: "snippet", icon: TextQuote, label: t("commands:title.insertSnippet").replace("…", ""), run: showSnippets },
+      { id: "times", icon: CalendarClock, label: t("calendar:availability.title"), run: showTimes },
+      ...(signatures.length > 0 ? [{
+        id: "signature", icon: PenLine, label: t("compose:signature.label"),
+        run: () => openPanel("signature", t("compose:signature.label"), <Signatures list={signatures} active={signature?.id ?? null} onPick={setChosenSignature} />, "composer"),
+      }] : []),
+      ...(account?.provider === "microsoft" ? [{ id: "teams", icon: Video, label: t("compose:teamsMeeting"), run: () => void teams() }] : []),
+      ...(body.empty ? [] : [{ id: "save", icon: BookmarkPlus, label: t("compose:saveAsSnippet"), run: () => void saveSnippet() }]),
+    ],
+    [{ id: "discard", icon: Trash2, label: t("mobile:discard"), danger: true, run: () => void discard() }],
+  ];
+  const more = () => openPanel("write", t("mobile:moreTools"), <ActionRows groups={groups} />, "composer");
+
+  // Shortcuts and the command menu reach the message being written through here.
+  const doIt = useRef<Parameters<typeof onComposerAction>[0]>(() => {});
+  doIt.current = (action, words) => {
+    if (sending) return;
+    if (action === "send") void send();
+    else if (action === "send_done") void send({ done: true });
+    else if (action === "instant_send") void send({ instant: true });
+    else if (action === "send_later") later();
+    else if (action === "attach") attach();
+    else if (action === "snippet") showSnippets();
+    else if (action === "share_availability") showTimes();
+    else if (action === "discard") void discard();
+    else if (action === "quote_selection") body.insertHtml(quoteBlock(words ?? ""));
+    else if (!ai) useUi.getState().pushToast({ kind: "info", message: t("mobile:aiOff") });
+    else if (action === "proofread") void writer.proofread();
+    else setTool("write");
+  };
+  useEffect(() => onComposerAction((action, words) => doIt.current(action, words)), []);
+
+  const answerWith = (words: string) => {
+    if (!quick?.written) return body.insertText(words);
+    // The model's options are the gist; the whole email is written from one.
+    void writer.run({ instruction: `Write the reply. The gist the user picked: "${words}". Turn it into a complete email.` }, voiced);
   };
 
   const recipients = (key: Field, label: string, trailing?: React.ReactNode) => (
@@ -235,7 +475,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       label={label}
       people={fields[key]}
       text={typing[key]}
-      accountId={fields.accountId}
+      accountId={settings.contactSuggestAllAccounts ? undefined : fields.accountId}
       autoFocus={key === "to" && (!source || state.mode === "forward") && fields.to.length === 0}
       trailing={trailing}
       onPeople={(next) => change({ [key]: next })}
@@ -248,18 +488,17 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const actions: ThreadAction[] = [
     { id: "send", icon: SendHorizontal, label: t("mobile:send"), run: () => void send() },
     { id: "later", icon: Clock, label: t("mobile:sendLaterTitle"), run: later },
-    { id: "attach", icon: Paperclip, label: t("mobile:attach"), run: () => filePicker.current?.click() },
+    { id: "attach", icon: Paperclip, label: t("mobile:attach"), run: attach },
+    ...(ai ? [{ id: "write", icon: Sparkles, label: t(body.empty ? "compose:ai.write" : "compose:ai.edit"), run: () => setTool("write") }] : []),
     { id: "discard", icon: Trash2, label: t("mobile:discard"), danger: true, run: () => void discard() },
+    { id: "more", icon: Ellipsis, label: t("mobile:more"), run: more },
   ];
 
   return (
     <div
       className="flex min-h-0 flex-1 flex-col"
       onKeyDown={(e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-          e.preventDefault();
-          void send();
-        } else if (e.key === "Escape") {
+        if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
           close();
@@ -269,7 +508,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       onDrop={(e) => {
         if (e.dataTransfer.files.length === 0) return;
         e.preventDefault();
-        attach(e.dataTransfer.files);
+        add(fromFiles(e.dataTransfer.files));
       }}
     >
       <header
@@ -293,7 +532,11 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
               className="w-full"
               label={t("mobile:from")}
               value={String(fields.accountId)}
-              onValueChange={(next) => change({ accountId: Number(next) })}
+              onValueChange={(next) => {
+                picked.current = true;
+                setChosenSignature(undefined);
+                change({ accountId: Number(next) });
+              }}
               options={accounts.map((a) => ({ value: String(a.id), label: accountLabel(a) === a.email.split("@")[0] ? a.email : `${accountLabel(a)} (${a.email})` }))}
             />
           </div>
@@ -325,12 +568,20 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           <ul className="shrink-0 border-b border-line-soft py-1">
             {fields.attachments.map((f, i) => (
               <li key={`${f.filePath}-${i}`} className="flex items-center gap-3 pl-4">
-                <FileText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden />
+                <FileIcon file={{ filename: f.filename, mimeType: null }} size={20} />
                 <span className="min-w-0 flex-1 truncate">{f.filename}</span>
                 <IconButton icon={X} label={t("mobile:removeFile", { name: f.filename })} onClick={() => change({ attachments: fields.attachments.filter((_, n) => n !== i) })} />
               </li>
             ))}
           </ul>
+        )}
+        {copying.left > 0 && <p role="status" className="shrink-0 border-b border-line-soft px-4 py-3 text-sm text-muted">{t("compose:forwardAttachingCount", { count: copying.left })}</p>}
+        {copying.failed.length > 0 && (
+          <div className="flex shrink-0 items-center gap-2 border-b border-line-soft py-1 pl-4 text-sm">
+            <span className="min-w-0 flex-1 truncate text-danger">{copying.failed.map((f) => f.filename).join(", ")}</span>
+            <TextButton onClick={() => copyFiles(copying.failed)}>{t("mobile:retry")}</TextButton>
+            <IconButton icon={X} label={t("mobile:close")} onClick={() => setCopying({ left: 0, failed: [] })} />
+          </div>
         )}
         <div
           ref={editor}
@@ -341,14 +592,13 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           aria-label={t("mobile:message")}
           data-placeholder={t("mobile:message")}
           className="editor flex-1 px-4 py-4 text-lg leading-relaxed"
-          onInput={(e) => {
-            const el = e.currentTarget;
-            // Browsers leave a stray <br> behind; clear it so the hint returns.
-            if (isHtmlEmpty(el.innerHTML) && !el.querySelector("img, li")) el.innerHTML = "";
-            body.current = el.innerHTML;
-            touched();
-          }}
+          onInput={body.onInput}
           onPaste={(e) => {
+            const files = fromFiles(e.clipboardData.files);
+            if (files.length > 0) {
+              e.preventDefault();
+              return add(files);
+            }
             const text = e.clipboardData.getData("text/plain");
             if (!text) return;
             e.preventDefault();
@@ -366,6 +616,25 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
         )}
       </div>
 
+      {body.mention ? <Mentions mention={body.mention} />
+        : tool === "write" && !writer.busy ? <WriteBar writer={writer} empty={body.empty} reply={reply} voiced={voiced} onClose={() => { setTool(null); body.focus(); }} />
+          : writer.busy || writer.result || writer.offers.length > 0 ? (
+            <ResultBar
+              writer={writer}
+              voiced={voiced}
+              onEvent={(offer) => {
+                const prefill = calendarPrefill(offer);
+                if (prefill) newEvent({ ...prefill, accountId: fields.accountId, attendees: [...fields.to, ...fields.cc] });
+              }}
+            />
+          ) : quick && reply && body.empty && <QuickReplies list={quick.list} onPick={answerWith} />}
+      {tool === "format" && <FormatBar body={body} />}
+      {(plan || remindAt) && (
+        <div className="flex shrink-0 flex-wrap gap-2 border-t border-line-soft px-3 py-2">
+          {plan && <Button variant="secondary" className="h-9! rounded-full! px-3! text-sm!" title={t("compose:plannedClear")} onClick={() => { setPlan(null); touched(); }}><Clock size={16} strokeWidth={1.75} aria-hidden />{t("mobile:plannedFor", { when: dayAndTime(plan.at) })}<X size={14} strokeWidth={1.75} aria-hidden /></Button>}
+          {remindAt && <Button variant="secondary" className="h-9! rounded-full! px-3! text-sm!" title={t("compose:followUp.clear")} onClick={() => setRemindAt(null)}><Bell size={16} strokeWidth={1.75} aria-hidden />{t("compose:followUp.set", { when: dayAndTime(remindAt) })}<X size={14} strokeWidth={1.75} aria-hidden /></Button>}
+        </div>
+      )}
       {!deck && (
         <div
           role="toolbar"
@@ -375,12 +644,12 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           // Tapping a tool must not close the on-screen keyboard.
           onPointerDown={(e) => e.preventDefault()}
         >
-          <IconButton icon={Paperclip} label={t("mobile:attach")} onClick={() => filePicker.current?.click()} />
-          <IconButton icon={Bold} label={t("mobile:bold")} onClick={() => format("bold")} />
-          <IconButton icon={Italic} label={t("mobile:italic")} onClick={() => format("italic")} />
-          <IconButton icon={List} label={t("mobile:bullets")} onClick={() => format("insertUnorderedList")} className={cx(layout.size === "compact" && "max-[359px]:hidden")} />
+          <IconButton icon={Paperclip} label={t("mobile:attach")} onClick={attach} />
+          <IconButton icon={Type} label={t("mobile:formatting")} aria-expanded={tool === "format"} active={tool === "format"} onClick={() => setTool(tool === "format" ? null : "format")} />
+          {ai && <IconButton icon={Sparkles} label={t(body.empty ? "compose:ai.write" : "compose:ai.edit")} aria-expanded={tool === "write"} active={tool === "write"} onClick={() => setTool(tool === "write" ? null : "write")} />}
+          <IconButton icon={Ellipsis} label={t("mobile:moreTools")} aria-haspopup="dialog" onClick={more} />
           <span className="flex-1" />
-          <IconButton icon={Clock} label={t("mobile:sendLaterTitle")} onClick={later} />
+          <IconButton icon={Clock} label={t("mobile:sendLaterTitle")} onClick={later} className="max-[399px]:hidden" />
           <TextButton primary disabled={sending} onClick={() => void send()}>
             {t("mobile:send")}
             <SendHorizontal size={20} strokeWidth={1.75} aria-hidden />
@@ -388,20 +657,35 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
         </div>
       )}
       <InDeck>
-        <div className="grid h-full max-h-60 grid-cols-2 gap-2 p-3">
+        <div className="grid h-full max-h-60 grid-cols-3 gap-2 p-3">
           {actions.map((a, i) => <DeckButton key={a.id} action={a} primary={i === 0} />)}
         </div>
       </InDeck>
-      <input
-        ref={filePicker}
-        type="file"
-        multiple
-        hidden
-        onChange={(e) => {
-          attach(e.target.files ?? []);
-          e.target.value = "";
+    </div>
+  );
+}
+
+/** Two choices below the times; they only matter once a time is tapped. */
+function LaterOptions({ reply, choice }: { reply: boolean; choice: { done: boolean; hold: boolean } }) {
+  const { t } = useTranslation();
+  const [, draw] = useState(0);
+  const row = (key: "done" | "hold", label: string) => (
+    <label className="flex min-h-13 items-center gap-4">
+      <span className="flex-1">{label}</span>
+      <Switch
+        aria-label={label}
+        checked={choice[key]}
+        onCheckedChange={(on) => {
+          choice[key] = on;
+          draw((n) => n + 1);
         }}
       />
+    </label>
+  );
+  return (
+    <div className="mt-2 border-t border-line-soft pt-2">
+      {reply && row("done", t("compose:laterDone"))}
+      {row("hold", t("mobile:holdLater"))}
     </div>
   );
 }
