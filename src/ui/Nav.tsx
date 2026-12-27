@@ -76,9 +76,9 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
             aria-label={item.badge ? `${item.label}, ${item.badgeLabel}` : item.label}
             title={item.label}
             onClick={() => setTab(item.value as Tab)}
-            className={cx("flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium", named ? "h-16 w-18" : "h-12 w-14", on ? "text-ink" : "text-soft over:text-ink")}
+            className={cx("flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium", named ? "min-h-16 w-18" : layout.short ? "h-12 w-[60px]" : "h-14 w-[60px]", on ? "text-ink" : "text-soft over:text-ink")}
           >
-            <span className="relative isolate grid h-8 w-14 place-items-center [&_svg]:size-[22px] [&_svg]:stroke-[1.75]">
+            <span className={cx("relative isolate grid place-items-center [&_svg]:size-[24px] [&_svg]:stroke-[1.75] [&_svg]:[zoom:1]", named ? "h-8 w-14" : "h-11 w-[60px]")}>
               {on && (
                 <motion.span
                   layoutId="rail-lens"
@@ -88,7 +88,7 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
               )}
               {item.icon}
               {!!item.badge && (
-                <span className="absolute -top-1 left-8 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[0.75rem] leading-none text-on-accent tabular-nums">
+                <span className="absolute -top-0.5 left-[34px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[0.75rem] leading-none text-on-accent tabular-nums">
                   {item.badge > 99 ? "99+" : item.badge}
                 </span>
               )}

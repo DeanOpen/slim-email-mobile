@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mw_inbox">Hộp thư đến</string>
+    <string name="mw_agenda">Lịch</string>
+    <string name="mw_unread">Thư chưa đọc</string>
+    <string name="mw_actions">Thao tác nhanh</string>
+    <string name="mw_compose">Thư mới</string>
+    <string name="mw_search">Tìm thư</string>
+    <string name="mw_calendar">Lịch</string>
+    <string name="mw_new_event">Sự kiện mới</string>
+    <string name="mw_no_mail">Không có thư nào</string>
+    <string name="mw_no_events">Không có sự kiện sắp tới</string>
+    <string name="mw_all_day">Cả ngày</string>
+    <string name="mw_hidden">Nội dung đang ẩn theo cài đặt của Slim Email</string>
+    <string name="mw_inbox_about">Thư mới nhất, kèm nút soạn thư.</string>
+    <string name="mw_agenda_about">Sự kiện sắp tới trong lịch của bạn.</string>
+    <string name="mw_unread_about">Số thư đang chờ bạn đọc.</string>
+    <string name="mw_actions_about">Tìm kiếm, lịch và thư mới chỉ với một lần chạm.</string>
+</resources>

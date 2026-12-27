@@ -835,5 +835,12 @@
       "another": "Añadir otra cuenta",
       "open": "Abrir bandeja de entrada"
     }
+  },
+  "languages": {
+    "find": "Buscar un idioma",
+    "recent": "Recientes",
+    "all": "Todos los idiomas",
+    "none": "Ningún idioma con ese nombre",
+    "settings": "Ajustes de traducción"
   }
 }

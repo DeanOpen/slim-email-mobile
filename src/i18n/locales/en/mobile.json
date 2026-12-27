@@ -835,5 +835,12 @@
       "another": "Add another account",
       "open": "Open inbox"
     }
+  },
+  "languages": {
+    "find": "Find a language",
+    "recent": "Recent",
+    "all": "All languages",
+    "none": "No language with that name",
+    "settings": "Translation settings"
   }
 }

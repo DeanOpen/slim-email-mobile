@@ -1,0 +1,56 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/mw_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:id="@+id/mw_search"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1"
+        android:background="@drawable/mw_field"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="12dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/mw_find"
+            android:tint="@color/mw_muted" />
+
+        <TextView
+            android:id="@+id/mw_search_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/mw_search"
+            android:textColor="@color/mw_muted"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/mw_calendar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="13dp"
+        android:src="@drawable/mw_days"
+        android:tint="@color/mw_muted" />
+
+    <ImageView
+        android:id="@+id/mw_compose"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/mw_main"
+        android:padding="13dp"
+        android:src="@drawable/mw_pen"
+        android:tint="@color/mw_on_accent" />
+</LinearLayout>

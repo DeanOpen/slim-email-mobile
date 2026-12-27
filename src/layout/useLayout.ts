@@ -55,8 +55,8 @@ export function useLayout(open: Open, left: "list" | "settings" = "list"): { lay
   const w = useSyncExternalStore(subscribe, () => (win ??= read()));
   const { screen, posture, hinge, crease } = useFold();
   const sideBySide = useLook((s) => s.sideBySide);
-  // The buttons in the side bar are 56px, 72px with their names, before the size chosen for the app.
-  const rail = useLook((s) => Math.round(((s.names && w.height >= SHORT_MAX ? 80 : 64) * s.size) / 100));
+  // Wide enough for a thumb at every size; names need more, and grow with the text.
+  const rail = useLook((s) => (s.names && w.height >= SHORT_MAX ? Math.max(76, Math.round((80 * s.size) / 100)) : 72));
   const { thread, composer } = open;
   // Its own memo: dragging a divider moves panes, it doesn't change the kind of layout.
   const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, hinge, sideBySide }), [w.width, w.height, posture, screen, crease, hinge, sideBySide]);

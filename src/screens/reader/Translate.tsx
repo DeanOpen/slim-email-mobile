@@ -3,28 +3,18 @@ import { useTranslation } from "react-i18next";
 import { ChevronDown, Languages, X } from "lucide-react";
 import type { MessageDetail } from "@core/ipc/types";
 import {
-  clearTranslation, detectMessageLanguage, dismissOffer, languageName, neverOfferFor, neverTranslates, sameLanguage, setShowOriginal, TRANSLATE_LANGUAGES,
+  clearTranslation, detectMessageLanguage, dismissOffer, languageName, neverTranslates, sameLanguage, setShowOriginal,
   translateMessage, translateTarget, useTranslations,
 } from "@core/lib/translate";
 import { useSettings } from "@core/queries/hooks";
+import { Button } from "@kit/button/button";
+import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { TextShimmer } from "@kit/text-shimmer/text-shimmer";
-import { closeSheet, openPanel } from "../../state/mobile";
-import { IconButton, TextButton } from "../../ui/basics";
-import { SheetRow } from "../../ui/Sheet";
+import { cx, IconButton } from "../../ui/basics";
+import { pickLanguage } from "./Languages";
 
-const icon = <Languages size={22} strokeWidth={1.75} />;
-
-/** Every language, named in the app's language with its own name below. */
-export function pickLanguage(m: MessageDetail, source: string | null, title: string, offered?: { never: string }) {
-  openPanel("language", title, (
-    <>
-      {offered && source && <SheetRow icon={<X size={22} strokeWidth={1.75} />} label={offered.never} onClick={() => { closeSheet(); void neverOfferFor(source); }} />}
-      {TRANSLATE_LANGUAGES.filter((code) => !source || !sameLanguage(code, source)).map((code) => (
-        <SheetRow key={code} icon={icon} label={languageName(code)} note={languageName(code, code)} onClick={() => { closeSheet(); void translateMessage(m, code, source); }} />
-      ))}
-    </>
-  ), "reader");
-}
+const BAR = "mb-3 flex items-center gap-1 rounded-2xl bg-bg2 py-1 pr-1 pl-3 text-sm";
+const mark = <Languages size={18} strokeWidth={1.75} className="mr-1 shrink-0 text-accent" aria-hidden />;
 
 /** Mail in another language offers a translation; one that is asked for takes the text's place, with the original a tap away. */
 export function Translate({ message: m, children }: { message: MessageDetail; children: ReactNode }) {
@@ -52,10 +42,11 @@ export function Translate({ message: m, children }: { message: MessageDetail; ch
     if (!offer) return children;
     return (
       <>
-        <div role="region" aria-label={t("translate.offerLabel")} data-find-skip className="mb-3 flex flex-wrap items-center gap-1 rounded-2xl bg-bg2 p-1 pl-4 text-sm">
-          <span className="min-w-44 flex-1 py-1">{t("translate.writtenIn", { language: languageName(found) })}</span>
-          <TextButton onClick={() => void translateMessage(m, target, found)}>{t("translate.translateTo", { language: languageName(target) })}</TextButton>
-          <IconButton icon={ChevronDown} label={t("translate.more")} onClick={() => pickLanguage(m, found, t("translate.more"), { never: t("translate.neverFor", { language: languageName(found) }) })} />
+        <div role="region" aria-label={t("translate.offerLabel")} data-find-skip className={BAR}>
+          {mark}
+          <span className="min-w-0 flex-1 truncate text-soft">{t("translate.writtenIn", { language: languageName(found) })}</span>
+          <Button variant="ghost" size="sm" className="shrink-0 text-accent!" onClick={() => void translateMessage(m, target, found)}>{t("translate.translateTo", { language: languageName(target) })}</Button>
+          <IconButton icon={ChevronDown} label={t("translate.more")} onClick={() => pickLanguage(t("translate.more"), { message: m, source: found, current: null, never: t("translate.neverFor", { language: languageName(found) }) })} />
           <IconButton icon={X} label={t("translate.dismiss")} onClick={() => dismissOffer(m.id)} />
         </div>
         {children}
@@ -68,19 +59,32 @@ export function Translate({ message: m, children }: { message: MessageDetail; ch
   const language = source ? languageName(source) : "";
   return (
     <>
-      <div role="region" aria-label={t("translate.barLabel")} data-find-skip className="mb-3 flex flex-wrap items-center gap-1 rounded-2xl bg-bg2 p-1 pl-4 text-sm">
-        <span className="min-w-32 flex-1 py-1" role="status">
+      <div role="region" aria-label={t("translate.barLabel")} data-find-skip className={BAR}>
+        {mark}
+        <span role="status" className={cx("min-w-0 flex-1", !busy && !failed && "sr-only")}>
           {busy ? <TextShimmer>{t("translate.translating", { language: languageName(entry.target) })}</TextShimmer>
-            : failed ? `${t("translate.failed")}. ${entry.error ?? ""}`
+            : failed ? <span className="line-clamp-2">{t("translate.failed")}. {entry.error}</span>
               : original ? t("translate.showingOriginal", { language }) : source ? t("translate.translatedFrom", { language }) : t("translate.translated")}
-          {entry.phase === "done" && entry.engine && <span className="block text-muted">{entry.engine === "on_device" ? t("translate.onDevice") : entry.engine}</span>}
         </span>
-        {failed && <TextButton onClick={() => void translateMessage(m, entry.target, entry.source)}>{t("translate.retry")}</TextButton>}
-        {!failed && <TextButton onClick={() => setShowOriginal(m.id, !original)}>{t(original ? "translate.translation" : "translate.original")}</TextButton>}
-        <IconButton icon={ChevronDown} label={t("translate.more")} onClick={() => pickLanguage(m, source, t("translate.more"))} />
+        {failed && <Button variant="ghost" size="sm" className="shrink-0 text-accent!" onClick={() => void translateMessage(m, entry.target, entry.source)}>{t("translate.retry")}</Button>}
+        {!busy && !failed && (
+          <div className="min-w-0 flex-1">
+            <SegmentedControl
+              label={t("translate.barLabel")}
+              value={original ? "original" : "translation"}
+              options={[{ value: "original", label: source ? languageName(source) : t("translate.original") }, { value: "translation", label: languageName(entry.target) }]}
+              onValueChange={(next) => setShowOriginal(m.id, next === "original")}
+            />
+          </div>
+        )}
+        <IconButton icon={ChevronDown} label={t("translate.more")} onClick={() => pickLanguage(t("translate.more"), { message: m, source, current: entry.target })} />
         <IconButton icon={X} label={t("translate.close")} onClick={() => clearTranslation(m.id)} />
       </div>
-      {!original && entry.text && <div lang={entry.target} dir="auto" className="pb-4 leading-relaxed break-words whitespace-pre-wrap select-text">{entry.text}</div>}
+      {!original && entry.text && <div lang={entry.target} dir="auto" className="pb-4 leading-relaxed break-words whitespace-pre-wrap select-text">
+        {entry.text}
+        {/* Who translated it, since that is also who got to read it. */}
+        {entry.phase === "done" && entry.engine && <p data-find-skip className="pt-4 text-xs text-muted select-none">{entry.engine === "on_device" ? t("translate.onDevice") : entry.engine}</p>}
+      </div>}
       {/* Dimmed below while the first words are on their way, gone once there is something to read. */}
       <div hidden={!original && !!entry.text} className={busy && !original ? "opacity-50" : undefined}>{children}</div>
     </>

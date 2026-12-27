@@ -1,0 +1,9 @@
+<resources>
+    <color name="mw_surface">#FFFFFFFF</color>
+    <color name="mw_soft">#FFF1F1F5</color>
+    <color name="mw_text">#FF17171A</color>
+    <color name="mw_muted">#FF66666E</color>
+    <color name="mw_accent">#FF6E4BD8</color>
+    <color name="mw_on_accent">#FFFFFFFF</color>
+    <color name="mw_accent_soft">#FFE6E0FA</color>
+</resources>

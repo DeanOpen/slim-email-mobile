@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mw_inbox">Inbox</string>
+    <string name="mw_agenda">Calendar</string>
+    <string name="mw_unread">Unread emails</string>
+    <string name="mw_actions">Quick actions</string>
+    <string name="mw_compose">New email</string>
+    <string name="mw_search">Search mail</string>
+    <string name="mw_calendar">Calendar</string>
+    <string name="mw_new_event">New event</string>
+    <string name="mw_no_mail">No email here</string>
+    <string name="mw_no_events">No upcoming events</string>
+    <string name="mw_all_day">All day</string>
+    <string name="mw_hidden">Content is hidden in Slim Email settings</string>
+    <string name="mw_inbox_about">Your latest emails, and a button to write one.</string>
+    <string name="mw_agenda_about">What is next on your calendar.</string>
+    <string name="mw_unread_about">How many emails are waiting.</string>
+    <string name="mw_actions_about">Search, calendar and new email in one tap.</string>
+</resources>

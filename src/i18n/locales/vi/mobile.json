@@ -829,5 +829,12 @@
       "another": "Thêm tài khoản khác",
       "open": "Mở hộp thư đến"
     }
+  },
+  "languages": {
+    "find": "Tìm ngôn ngữ",
+    "recent": "Gần đây",
+    "all": "Tất cả ngôn ngữ",
+    "none": "Không có ngôn ngữ nào tên như vậy",
+    "settings": "Cài đặt dịch"
   }
 }

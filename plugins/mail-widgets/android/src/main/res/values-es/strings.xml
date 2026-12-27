@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mw_inbox">Bandeja de entrada</string>
+    <string name="mw_agenda">Calendario</string>
+    <string name="mw_unread">Correos sin leer</string>
+    <string name="mw_actions">Acciones rápidas</string>
+    <string name="mw_compose">Nuevo correo</string>
+    <string name="mw_search">Buscar correos</string>
+    <string name="mw_calendar">Calendario</string>
+    <string name="mw_new_event">Nuevo evento</string>
+    <string name="mw_no_mail">No hay correos</string>
+    <string name="mw_no_events">No hay próximos eventos</string>
+    <string name="mw_all_day">Todo el día</string>
+    <string name="mw_hidden">El contenido está oculto en los ajustes de Slim Email</string>
+    <string name="mw_inbox_about">Tus últimos correos y un botón para escribir.</string>
+    <string name="mw_agenda_about">Lo próximo en tu calendario.</string>
+    <string name="mw_unread_about">Cuántos correos te esperan.</string>
+    <string name="mw_actions_about">Buscar, calendario y nuevo correo con un toque.</string>
+</resources>

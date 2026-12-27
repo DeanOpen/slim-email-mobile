@@ -835,5 +835,12 @@
       "another": "Ajouter un autre compte",
       "open": "Ouvrir la boîte de réception"
     }
+  },
+  "languages": {
+    "find": "Rechercher une langue",
+    "recent": "Récentes",
+    "all": "Toutes les langues",
+    "none": "Aucune langue de ce nom",
+    "settings": "Réglages de traduction"
   }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mw_inbox">收件箱</string>
+    <string name="mw_agenda">日历</string>
+    <string name="mw_unread">未读邮件</string>
+    <string name="mw_actions">快捷操作</string>
+    <string name="mw_compose">写邮件</string>
+    <string name="mw_search">搜索邮件</string>
+    <string name="mw_calendar">日历</string>
+    <string name="mw_new_event">新建日程</string>
+    <string name="mw_no_mail">没有邮件</string>
+    <string name="mw_no_events">没有即将到来的日程</string>
+    <string name="mw_all_day">全天</string>
+    <string name="mw_hidden">内容已在 Slim Email 设置中隐藏</string>
+    <string name="mw_inbox_about">最新邮件，并可直接写邮件。</string>
+    <string name="mw_agenda_about">日历中接下来的安排。</string>
+    <string name="mw_unread_about">等待阅读的邮件数量。</string>
+    <string name="mw_actions_about">一键搜索、查看日历和写邮件。</string>
+</resources>

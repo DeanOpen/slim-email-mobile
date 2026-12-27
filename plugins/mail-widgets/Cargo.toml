@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-mail-widgets"
+version = "0.1.0"
+description = "Home screen widgets, app shortcuts and what a tap on them opens."
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+links = "tauri-plugin-mail-widgets"
+
+[dependencies]
+tauri = "2"
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

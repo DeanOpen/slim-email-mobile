@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Fill the home screen widgets, and hear what was tapped on them."
+permissions = ["allow-update", "allow-take"]
