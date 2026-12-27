@@ -15,7 +15,6 @@ import { Switch } from "@kit/switch/switch";
 import type { Rect } from "../../layout/layout";
 import { useLayout } from "../../layout/useLayout";
 import { useDeck } from "../../ui/deck";
-import { useBackButton } from "../../input/useBackButton";
 import { IconButton } from "../../ui/basics";
 import { Sheet } from "../../ui/Sheet";
 import { SERVER_READY, useConnection } from "../onboarding/connection";
@@ -66,7 +65,7 @@ export function Page({
         <h1 className={css.title} data-sub={onBack ? "" : undefined}>{title}</h1>
         {trailing}
       </header>
-      <div className={css.scroll} style={keyboard ? { paddingBottom: keyboard + 24 } : undefined}>
+      <div className={css.scroll} style={keyboard ? { paddingBottom: `calc(${keyboard + 24}px + var(--bar, 0px))` } : undefined}>
         <div className={css.column}>{children}</div>
       </div>
     </section>
@@ -178,7 +177,6 @@ export function PickRow<T extends string | number>({
 
 /** A sheet over the pane this control sits in, never across a fold. */
 export function PaneSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  useBackButton(1, onClose);
   return (
     <Sheet title={title} region={useContext(RegionContext)} onClose={onClose}>
       <div className={css.sheet}>{children}</div>

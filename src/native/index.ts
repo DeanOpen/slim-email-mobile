@@ -16,7 +16,7 @@ export { haptic } from "./haptic";
  * sharing, vibration, other apps, paper. Each has a version that works in a
  * plain browser, so nothing on screen is ever a dead end.
  */
-const inApp = "__TAURI_INTERNALS__" in window;
+const inApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 /** Not in the demo: its files and accounts don't exist, so it behaves like the browser version. */
 export const isNative = inApp && !DEMO;
 

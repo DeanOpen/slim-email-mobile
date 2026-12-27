@@ -1,3 +1,4 @@
+import { useBackButton } from "../../input/useBackButton";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, WheelEvent } from "react";
@@ -80,6 +81,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
     onOpenChange?.(next);
   }, [openProp, onOpenChange]);
   const dismiss = useCallback(() => setOpen(false), [setOpen]);
+  useBackButton(open ? 1 : 0, dismiss);
   return <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
     {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
     {/* The sheet stays mounted while it leaves, so a close can be caught and reversed mid-flight. */}

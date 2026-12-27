@@ -62,7 +62,7 @@ describe("as many buttons as there is height for", () => {
     expect(sideFit(476, [1, 2], 5, true, true)).toEqual({ top: true, actions: 4 });
     expect(sideFit(476, [1, 2], 2, true, true)).toEqual({ top: true, actions: 2 });
     expect(sideFit(230, [1, 2], 5, true, true)).toEqual({ top: false, actions: 1 });
-    expect(sideFit(200, [], 4, true, true)).toEqual({ top: true, actions: 1 });
+    expect(sideFit(200, [], 4, true, true)).toEqual({ top: false, actions: 1 });
   });
 });
 

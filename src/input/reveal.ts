@@ -46,7 +46,7 @@ function reveal() {
   if (!area) return;
   const { top } = area.getBoundingClientRect();
   const line = lineIn(field);
-  const by = scrollFor({ top: line.top - top, bottom: line.bottom - top }, field.getBoundingClientRect().top - top, area.clientHeight);
+  const by = scrollFor({ top: line.top - top, bottom: line.bottom - top }, field.getBoundingClientRect().top - top, area.clientHeight - (parseFloat(getComputedStyle(area).scrollPaddingBottom) || 0));
   if (by) area.scrollTop += by;
 }
 

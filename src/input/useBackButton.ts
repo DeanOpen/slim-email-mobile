@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useRef } from "react";
 
 /**
@@ -5,12 +6,25 @@ import { useEffect, useRef } from "react";
  * inside a tab) before it leaves the app. Any component may call this: they
  * share one history entry, which stands guard while anything is open, and back
  * goes to whichever opened last.
+ *
+ * In the apps the system asks `slimBack` instead: Back on Android (MainActivity.kt),
+ * a swipe from the left edge on iPhone (BackSwipe.swift). A web view skips history
+ * entries that no tap made, and would leave with things open.
  */
 type Layer = { current: { depth: number; closeTop: () => void } };
 const layers: Layer[] = [];
 let up = false;
 let leaving = false;
 let listening = false;
+const asked = typeof window !== "undefined" && isTauri();
+
+/** Closes what is on top. False when nothing is open. */
+export function closeTopLayer(): boolean {
+  const top = layers[layers.length - 1];
+  top?.current.closeTop();
+  return !!top;
+}
+if (asked || import.meta.env.DEV) (globalThis as unknown as { slimBack: () => boolean }).slimBack = closeTopLayer;
 
 function raise() {
   history.pushState({ guard: true }, "");
@@ -18,7 +32,7 @@ function raise() {
 }
 
 function settle() {
-  if (leaving) return;
+  if (asked || leaving) return;
   if (layers.length > 0 && !up) raise();
   else if (layers.length === 0 && up) {
     leaving = true;

@@ -27,6 +27,7 @@ import { useControls } from "../state/controls";
 import { copyAndSay, openLink, print } from "../native";
 import { dayAndTime } from "../lib/when";
 import { Avatar, cx, DeckButton, Empty, IconButton, MainButton, TextButton } from "../ui/basics";
+import { useBackButton } from "../input/useBackButton";
 import { InDeck } from "../ui/deck";
 import { ToolbarActions } from "../ui/ReaderToolbar";
 import { InSide, SideBar, useSide } from "../ui/side";
@@ -97,6 +98,7 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
   const last = messages.filter((m) => !m.isDraft).at(-1);
   const { data: settings } = useSettings();
   const [find, setFind] = useState(0);
+  useBackButton(live && find > 0 ? 1 : 0, () => setFind(0));
   const [allOpen, setAllOpen] = useState<boolean | null>(null);
   const quote = (text: string) => {
     if (useUi.getState().composer) fireComposerAction("quote_selection", text);

@@ -154,7 +154,7 @@ export function Inbox({ layout }: { layout: Layout }) {
           label={t("mobile:compose")}
           variant="primary"
           className="absolute! right-4 h-12 w-12! shadow-float"
-          style={{ borderRadius: "1rem", bottom: layout.nav === "bottom" ? "1rem" : "calc(1rem + var(--safe-bottom))" }}
+          style={{ borderRadius: "1rem", bottom: layout.nav === "bottom" ? "calc(1rem + var(--bar))" : "calc(1rem + var(--safe-bottom))" }}
           onClick={() => newMessage()}
         />
       )}

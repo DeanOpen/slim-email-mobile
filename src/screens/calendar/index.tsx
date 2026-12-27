@@ -178,6 +178,8 @@ export function CalendarScreen() {
     return () => void root.removeProperty("--own-bar");
   }, [dock]);
   // Beside the rail it sits at the right of the header, like Compose over the inbox; without one, under the thumb.
+  // Where the tabs float over the screen, the row above them does too.
+  const over = dock && layout.nav === "bottom" && !layout.side && layout.panes === 1 && layout.posture !== "tabletop";
   const rail = layout.nav !== "bottom" && layout.posture !== "tabletop";
   const create = <MainButton icon={Plus} label={t("calendarScreen.newEvent")} names={names && rail && box.width >= 820} className={c.create} aria-haspopup="dialog" onClick={add} />;
   const book = split && !!fold;
@@ -307,10 +309,10 @@ export function CalendarScreen() {
           )}
         </div>
       ) : (
-        <div className={c.main}>{mode === "agenda" ? agendaPane : gridPane}</div>
+        <div className={c.main} data-over={over || undefined}>{mode === "agenda" ? agendaPane : gridPane}</div>
       )}
 
-      {dock && <div ref={dockRef} className={c.dock}>{switcher(true)}{!rail && !layout.side && create}</div>}
+      {dock && <div ref={dockRef} className={c.dock} data-over={over || undefined}>{switcher(true)}{!rail && !layout.side && create}</div>}
       {deck && (
         <InDeck>
           <div className={c.deck}>

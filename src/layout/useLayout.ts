@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { layoutFor, paneEdges, paneRects, SHORT_MAX, type Edges, type Layout, type Open, type PaneRects, type Rect } from "./layout";
-import { useFold } from "./posture";
+import { onFold, useFold } from "./posture";
 import { useLook } from "../state/look";
 
 interface Win {
@@ -33,17 +33,45 @@ function read(): Win {
 let win: Win | null = null;
 let layout: Layout = layoutFor(0, 0);
 
+const listeners = new Set<() => void>();
+let stop: (() => void) | null = null;
+
+/** One reading for everyone: the first to notice a new size must not keep it from the rest. */
 function subscribe(notify: () => void) {
+  listeners.add(notify);
+  stop ??= watch();
+  return () => {
+    listeners.delete(notify);
+    if (listeners.size > 0) return;
+    stop?.();
+    stop = null;
+  };
+}
+
+function watch() {
   const update = () => {
     const next = read();
     if (win && (Object.keys(next) as (keyof Win)[]).every((k) => next[k] === win![k])) return;
     win = next;
-    notify();
+    for (const notify of [...listeners]) notify();
   };
+  // The safe area moves with the fold without an event of its own, and a page can still
+  // measure what it did before when the news of the fold comes: look again until it settles.
+  let timers: number[] = [];
+  const settle = () => {
+    timers.forEach(clearTimeout);
+    timers = [0, 60, 200, 500, 1000].map((ms) => window.setTimeout(update, ms));
+  };
+  const off = onFold(settle);
+  const page = new ResizeObserver(update);
+  page.observe(document.documentElement);
   window.addEventListener("resize", update);
   window.visualViewport?.addEventListener("resize", update);
   window.visualViewport?.addEventListener("scroll", update);
   return () => {
+    off();
+    timers.forEach(clearTimeout);
+    page.disconnect();
     window.removeEventListener("resize", update);
     window.visualViewport?.removeEventListener("resize", update);
     window.visualViewport?.removeEventListener("scroll", update);

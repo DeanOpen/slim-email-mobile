@@ -24,7 +24,7 @@
 .head[data-short] { height: 3rem; }
 .title { min-width: 0; flex: 1; margin: 0; overflow: hidden; padding-inline: var(--space-2); font-size: var(--text-xl); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .title[data-sub] { padding-inline: 0; font-size: var(--text-lg); }
-.scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--space-1) var(--space-4) var(--space-10); scrollbar-width: none; }
+.scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--space-1) var(--space-4) calc(var(--space-10) + var(--bar, 0px)); scroll-padding-bottom: var(--bar, 0px); scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }
 :global([data-pointer="mouse"]) .scroll { scrollbar-width: thin; }
 .column { display: flex; width: 100%; max-width: var(--column, 40rem); flex-direction: column; gap: var(--space-8); margin-inline: auto; }

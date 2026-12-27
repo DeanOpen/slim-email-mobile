@@ -10,7 +10,7 @@
 .stage:is([data-state="armed"], [data-state="refreshing"], [data-state="done"]) .status { color: var(--foreground); }
 .mark { display: grid; place-items: center; color: var(--warning); }
 .mark[data-ok="true"] { color: var(--success); }
-.viewport { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: calc(var(--peel, 0) * var(--radius-panel)) calc(var(--peel, 0) * var(--radius-panel)) 0 0; background: var(--background); box-shadow: 0 -1px 0 var(--border-subtle); outline: none; scrollbar-width: none; }
+.viewport { position: absolute; inset: 0; padding-bottom: var(--bar, 0px); scroll-padding-bottom: var(--bar, 0px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: calc(var(--peel, 0) * var(--radius-panel)) calc(var(--peel, 0) * var(--radius-panel)) 0 0; background: var(--background); box-shadow: 0 -1px 0 var(--border-subtle); outline: none; scrollbar-width: none; }
 .viewport::-webkit-scrollbar { display: none; }
 :global([data-pointer="mouse"]) .viewport { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 @media (prefers-reduced-motion: reduce) { .meterFill { transition: none; } .meterRun { width: 100%; } }

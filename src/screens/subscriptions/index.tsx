@@ -32,7 +32,7 @@ export function SubscriptionsScreen({ onBack }: ScreenProps) {
         <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={onBack} />
         <h1 className="min-w-0 truncate font-display text-xl font-medium tracking-tight">{t("inbox:subscriptions.title")}</h1>
       </header>
-      <div className="scroll min-h-0 flex-1 pb-8">
+      <div className="scroll min-h-0 flex-1 scroll-pb-(--bar) pb-[calc(2rem+var(--bar))]">
         {query.isError ? (
           <Empty title={t("mobile:loadFailed")} icon={<CloudOff size={26} strokeWidth={1.75} />}><TextButton onClick={() => void query.refetch()}>{t("mobile:retry")}</TextButton></Empty>
         ) : query.isPending ? (

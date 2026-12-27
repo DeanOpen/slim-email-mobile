@@ -48,6 +48,8 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   /* The clock beside the first row of a pane: how much of its right end it takes, and how far it reaches below. */
+  /* What the floating bar covers at the end of a screen: every list keeps that much free below its last row. */
+  --bar: 0px;
   --beside: 0px;
   --under: 0px;
 }

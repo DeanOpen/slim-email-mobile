@@ -13,19 +13,17 @@ const listeners = new Set<() => void>();
 function setFold(next: Fold) {
   if (JSON.stringify(next) === JSON.stringify(fold)) return;
   fold = next;
-  // The safe area moves with the fold, and says so to nobody.
-  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   for (const notify of listeners) notify();
 }
 
+/** Runs whenever the fold, or what the system covers, has changed. */
+export function onFold(notify: () => void): () => void {
+  listeners.add(notify);
+  return () => void listeners.delete(notify);
+}
+
 export function useFold(): Fold {
-  return useSyncExternalStore(
-    (notify) => {
-      listeners.add(notify);
-      return () => listeners.delete(notify);
-    },
-    () => fold,
-  );
+  return useSyncExternalStore(onFold, () => fold);
 }
 
 if (typeof window !== "undefined" && isTauri()) {

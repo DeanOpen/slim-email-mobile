@@ -45,7 +45,7 @@ function Languages({ message, source, current, never }: Choice) {
   const [recent] = useState(() => recentLanguages(stored()));
   const all = TRANSLATE_LANGUAGES.filter((code) => !source || !sameLanguage(code, source));
   const found = all.filter((code) => matches(code, query));
-  const first = query.trim() ? [] : recent.filter((code) => all.includes(code));
+  const first = query.trim() ? [] : recent.filter((code) => (all as readonly string[]).includes(code));
 
   const choose = (code: string) => {
     try {
@@ -86,7 +86,7 @@ function Languages({ message, source, current, never }: Choice) {
       {!query.trim() && (
         <div className="mt-3 border-t border-line-soft pt-2">
           {never && source && <SheetRow icon={<X size={20} strokeWidth={1.75} />} label={never} onClick={() => { closeSheet(); void neverOfferFor(source); }} />}
-          <SheetRow icon={<Settings2 size={20} strokeWidth={1.75} />} label={t("languages.settings")} onClick={() => { closeSheet(); openSettings("translation"); }} />
+          <SheetRow icon={<Settings2 size={20} strokeWidth={1.75} />} label={t("languages.settings")} onClick={() => { closeSheet(); openSettings("ai"); }} />
         </div>
       )}
     </>

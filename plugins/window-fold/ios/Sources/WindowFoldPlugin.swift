@@ -108,6 +108,7 @@ final class FoldWatcher: UIView {
 
 class WindowFoldPlugin: Plugin {
   private let watcher = FoldWatcher()
+  private var backSwipe: BackSwipe?
   private var last = Facts()
   private var hinge = false
   private var closed: Bool?
@@ -120,6 +121,7 @@ class WindowFoldPlugin: Plugin {
     watcher.backgroundColor = .clear
     watcher.onChange = { [weak self] in self?.report() }
     webview.addSubview(watcher)
+    backSwipe = BackSwipe(webview)
 
     if #available(iOS 27.1, *) {
       // Which screen is on, nothing else. Where the panes go comes from the regions.

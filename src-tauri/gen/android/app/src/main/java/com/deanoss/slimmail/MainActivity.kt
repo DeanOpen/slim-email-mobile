@@ -10,13 +10,25 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
+  private var web: WebView? = null
+
+  /** Not the web view's history: it skips every step that no tap led to, so a second back would leave the app. */
+  override val handleBackNavigation: Boolean = false
+
+  private fun leave() {
+    moveTaskToBack(true)
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
-    // Added before the app's own, so it is asked last: with nothing left to close, back
-    // leaves the app running behind the home screen, with everything where it was.
+    // The page closes what is on top. With nothing left to close, back leaves the app
+    // running behind the home screen, with everything where it was.
     onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
-        moveTaskToBack(true)
+        val page = web ?: return leave()
+        page.evaluateJavascript("!!window.slimBack && window.slimBack()") { closed ->
+          if (closed != "true") leave()
+        }
       }
     })
     super.onCreate(savedInstanceState)
@@ -25,6 +37,7 @@ class MainActivity : TauriActivity() {
 
   /** The page lays itself out for its window. Zooming it, even by accident, only hides parts of it. */
   override fun onWebViewCreate(webView: WebView) {
+    web = webView
     webView.settings.setSupportZoom(false)
   }
 

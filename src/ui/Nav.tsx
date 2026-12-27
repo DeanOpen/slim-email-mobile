@@ -23,7 +23,7 @@ const SIDE_TAB = 48;
 /** The tabs with the space around them: `.side-nav` in app.css. */
 export const sideNavHeight = (tabs: number, pen: boolean) => tabs * SIDE_TAB + 4 + 8 + 20 + (pen ? 60 : 0);
 
-export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidden: boolean }) {
+export function Nav({ rect, layout, hidden, floats }: { rect: Rect; layout: Layout; hidden: boolean; /** Over the screen, which shows and answers around it. */ floats?: boolean }) {
   const { t } = useTranslation("mobile");
   const tab = useMobile((s) => s.tab);
   const setTab = useMobile((s) => s.setTab);
@@ -94,9 +94,9 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
   }
   if (bottom) {
     return (
-      <nav aria-label={t("nav.label")} inert={hidden} className={cx("absolute flex items-center justify-center gap-3 bg-bg1", hidden && "invisible")} style={{ ...place, paddingBottom: "var(--safe-bottom)" }}>
+      <nav aria-label={t("nav.label")} inert={hidden} className={cx("absolute flex items-center justify-center gap-3", floats ? "pointer-events-none *:pointer-events-auto *:shadow-float" : "bg-bg1", hidden && "invisible")} style={{ ...place, paddingBottom: "var(--safe-bottom)" }}>
         <LiquidTabBar label={t("nav.label")} tabs={tabs} value={tab} slot={rect.width < 380 ? 48 : rect.width < 430 ? 52 : 60} bare={rect.width < 360} onValueChange={(next) => setTab(next as Tab)} />
-        {/* In the bar, not over the list: it never hides a line of mail.
+        {/* Beside the tabs, so it takes no more of the list than they do.
             Calendar has its own main button, New event. */}
         {look.composePhone === "bar" && layout.posture !== "tabletop" && tab !== "calendar" && <IconButton icon={PenLine} label={t("compose")} variant="primary" className="h-12 w-12!" style={{ borderRadius: "1rem" }} onClick={compose} />}
       </nav>

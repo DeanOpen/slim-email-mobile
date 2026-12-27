@@ -80,14 +80,22 @@ export default function App() {
   // A selection swaps the bottom bar for its own.
   const list = rects.list && single && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
 
-  useBackButton([viewing, menu || null, sheet, composer, threadId, selecting || null, mail || noAccount ? null : tab].filter((x) => x != null).length, () => {
+  // On one pane the bar floats: the screen runs on behind it, down to the edge of the window.
+  const behind = single && layout.nav === "bottom" && !side && layout.posture !== "tabletop" ? rects.nav.height : 0;
+
+  // What lies over everything comes after the screen it was opened from, whichever that is.
+  useBackButton([viewing, menu || null, sheet].filter((x) => x != null).length, () => {
     const ui = useUi.getState();
     const m = useMobile.getState();
     if (m.viewing) m.closeView();
     else if (ui.paletteOpen || ui.helpOpen) ui.set({ paletteOpen: false, helpOpen: false });
-    else if (m.sheet) m.closeSheet();
-    else if (m.tab !== "mail") m.setTab("mail");
-    else if (ui.composer) ui.closeComposer();
+    else m.closeSheet();
+  });
+  const away = !mail && !noAccount;
+  useBackButton(away ? 1 : 0, () => useMobile.getState().setTab("mail"));
+  useBackButton(mail ? [composer, threadId, selecting || null].filter((x) => x != null).length : 0, () => {
+    const ui = useUi.getState();
+    if (ui.composer) ui.closeComposer();
     else if (ui.openThreadId != null) ui.openThread(null);
     else ui.clearSelection();
   });
@@ -121,7 +129,7 @@ export default function App() {
   return (
     <SideContext.Provider value={side && mail ? sideEl : null}>
     <DeckContext.Provider value={mail && layout.posture === "tabletop" ? deck : null}>
-      <Pane rect={mail ? list : null} covered={single && top !== "list"} divided={!single}>
+      <Pane rect={mail ? list : null} behind={selecting ? 0 : behind} covered={single && top !== "list"} divided={!single}>
         <Inbox layout={layout} />
       </Pane>
       <Pane rect={mail ? rects.reader : null} covered={single && top === "composer"} stacked={single} divided={!single && composer != null}>
@@ -149,7 +157,7 @@ export default function App() {
         />
       ))}
       {!mail && (
-        <Pane rect={area}>
+        <Pane rect={area} behind={setup ? 0 : behind}>
           <SheetRegion.Provider value={region("list", area)}>
             <DeckContext.Provider value={layout.posture === "tabletop" ? deck : null}>
               <Plugged tab={tab} />
@@ -164,7 +172,7 @@ export default function App() {
           style={{ left: rects.deck.x, top: rects.deck.y, width: rects.deck.width, height: rects.deck.height }}
         />
       )}
-      <Nav rect={rects.nav} layout={layout} hidden={navHidden || (side && !tabsBelow)} />
+      <Nav rect={rects.nav} layout={layout} floats={behind > 0} hidden={navHidden || (side && !tabsBelow)} />
       {column && <div ref={setSideEl} className="side" data-edge={rects.nav.x > 0 ? "right" : "left"} data-bottom={!tabsBelow || undefined} style={column} />}
       {hinge && layout.posture !== "flat" && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
       <Snackbar left={toastPane.x} width={toastPane.width} bottom={toastBottom} />
@@ -226,13 +234,13 @@ function useShared() {
  * folding, rotating and dragging the window edge.
  */
 function Pane({
-  rect, covered, stacked, divided, rise, children,
-}: { rect: Rect | null; covered?: boolean; stacked?: boolean; divided?: boolean; rise?: boolean; children: ReactNode }) {
+  rect, behind = 0, covered, stacked, divided, rise, children,
+}: { rect: Rect | null; /** How far it goes on under the floating bar. */ behind?: number; covered?: boolean; stacked?: boolean; divided?: boolean; rise?: boolean; children: ReactNode }) {
   const last = useRef<Rect>({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
   if (rect) last.current = rect;
-  const r = last.current;
+  const r = behind ? { ...last.current, height: last.current.height + behind } : last.current;
   const edges = useEdges(r);
-  const above = r.y + r.height < window.innerHeight - 1;
+  const above = behind > 0 || r.y + r.height < window.innerHeight - 1;
   const [rises] = useState(rise);
   return (
     <section
@@ -242,7 +250,7 @@ function Pane({
       data-rise={rises ? "" : undefined}
       inert={!rect || covered}
       // The bar below a pane already keeps clear of the home indicator.
-      style={{ left: r.x, top: r.y, width: r.width, height: r.height, ...(above ? { "--safe-bottom": "0px" } : undefined),
+      style={{ left: r.x, top: r.y, width: r.width, height: r.height, "--bar": `${behind}px`, "--nav-bar": `${behind}px`, ...(above ? { "--safe-bottom": "0px" } : undefined),
         "--safe-right": `${edges.right}px`, "--beside": `${edges.beside}px`, "--under": `${edges.under}px`, ...(edges.top != null && { "--safe-top": `${edges.top}px` }) } as CSSProperties}
     >
       {children}

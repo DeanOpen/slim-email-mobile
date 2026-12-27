@@ -1,4 +1,6 @@
-.pane { display: flex; height: 100%; min-width: 0; flex-direction: column; padding-right: var(--safe-right); }
+.pane { display: flex; height: 100%; min-width: 0; flex-direction: column; padding-right: var(--safe-right); padding-bottom: var(--bar, 0px); }
+/* The question field stays above the floating bar, so nothing in here goes behind it. */
+.pane > * { --bar: 0px; }
 .head { padding-top: 0; }
 .safe { padding-top: var(--safe-top); }
 .scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--space-3) var(--space-4) var(--space-8); scrollbar-width: none; }
