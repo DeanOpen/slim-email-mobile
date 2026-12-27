@@ -46,6 +46,8 @@ class MainActivity : TauriActivity() {
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
       view.setPadding(0, 0, 0, keyboard)
+      // Also when only the system's bar changed: the plugin that measures it looks after each layout.
+      view.requestLayout()
       if (keyboard == 0) return@setOnApplyWindowInsetsListener insets
       // Already made room for: the page must not count it, or the bar behind it, again.
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

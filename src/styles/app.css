@@ -42,9 +42,11 @@
   --ease-out: var(--ease-enter);
 }
 
+/* As a length, or the layout code would read "max(...)" and take it for 0. */
+@property --safe-bottom { syntax: "<length>"; inherits: true; initial-value: 0px; }
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--system-bottom, 0px));
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   /* The clock beside the first row of a pane: how much of its right end it takes, and how far it reaches below. */
