@@ -9,11 +9,13 @@ import { parseError } from "@core/ipc/errors";
 import type { ServerStatus } from "@core/ipc/types";
 import { formatFingerprint, readServerTarget } from "@core/lib/server";
 import { queryClient } from "@core/queries/client";
-import { receiveServerStatus, serverErrorText, suggestOldCopies } from "@core/queries/server";
+import { receiveServerStatus, serverErrorText, suggestOldCopies, useServerStatus } from "@core/queries/server";
 import { useAccounts } from "@core/queries/hooks";
 import { useBackButton } from "../../input/useBackButton";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { openAppSettings } from "../../native/scan";
+import { serverClient } from "../../state/server";
+import { unsubscribe } from "../../state/subscription";
 import { css as shared } from "../settings/parts";
 import { askToReach, find, hostOf, lookAt, mayReach, useConnection, useOpenedLink, type Found } from "./connection";
 import { LinkHelp } from "./LinkHelp";
@@ -46,7 +48,11 @@ export function ConnectServer({ onConnected, again, onStep }: { onConnected: (st
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  /** Refused because this device still belongs to another server: what to do once it has left that one. */
+  const [instead, setInstead] = useState<(() => Promise<ServerStatus>) | null>(null);
+  const { data: status } = useServerStatus();
   const start = () => {
+    setInstead(null);
     setProblem("");
     setStep({ at: "start" });
   };
@@ -99,6 +105,7 @@ export function ConnectServer({ onConnected, again, onStep }: { onConnected: (st
 
   const enter = async (work: () => Promise<ServerStatus>) => {
     setProblem("");
+    setInstead(null);
     setConnecting(true);
     try {
       const status = await work();
@@ -109,12 +116,26 @@ export function ConnectServer({ onConnected, again, onStep }: { onConnected: (st
       onConnected(status);
     } catch (err) {
       setProblem(serverErrorText(err));
+      if (parseError(err).code === "other_server" && !again) setInstead(() => work);
     } finally {
       setConnecting(false);
     }
   };
+  const leaveAnd = (work: () => Promise<ServerStatus>) => enter(async () => {
+    // The old server may be gone for good, so it isn't waited for.
+    await Promise.race([unsubscribe(serverClient()).catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
+    await call("server_disconnect", { keepCopy: false });
+    return work();
+  });
 
-  const failed = problem && <p role="alert" className={shared.error}>{problem}</p>;
+  const old = status?.url ? hostOf(status.url) : null;
+  const failed = problem && (instead && old ? (
+    <div role="alert" className={css.tight}>
+      <p className={css.plain}>{t("mobile:onboarding.server.stillAt", { name: old })}</p>
+      {!!status?.waitingChanges && <p className={shared.error}>{t("server:disconnect.waiting", { count: status.waitingChanges })}</p>}
+      <Button type="button" size="lg" onClick={() => void leaveAnd(instead)}>{t("mobile:onboarding.server.switch")}</Button>
+    </div>
+  ) : <p role="alert" className={shared.error}>{problem}</p>);
   if (connecting) {
     return (
       <p role="status" className={css.reason}>
@@ -238,7 +259,7 @@ function Enter({ found, user, setUser, failed, onBack, onEnter }: { found: Found
         {proof}
         {failed}
         <div className={css.tight}>
-          <Button type="button" size="lg" onClick={() => onEnter(() => call("server_connect_link", { link: found.link! }))}>{t("mobile:onboarding.server.connect")}</Button>
+          <Button type="button" size="lg" variant={failed ? "secondary" : "primary"} onClick={() => onEnter(() => call("server_connect_link", { link: found.link! }))}>{t("mobile:onboarding.server.connect")}</Button>
           {other}
         </div>
       </Ask>

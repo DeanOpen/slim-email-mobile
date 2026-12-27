@@ -780,7 +780,9 @@
       "short_one": "Encore {{count}} caractère",
       "short_other": "Encore {{count}} caractères",
       "longEnough": "Assez long",
-      "atLeast": "Au moins 10 caractères."
+      "atLeast": "Au moins 10 caractères.",
+      "stillAt": "Cet appareil est encore connecté à {{name}}. En changeant, les e-mails de ce serveur sont supprimés de cet appareil, mais restent sur le serveur.",
+      "switch": "Passer à ce serveur"
     },
     "link": {
       "title": "Réinstallé, ou impossible de scanner ?",

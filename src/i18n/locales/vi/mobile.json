@@ -771,7 +771,9 @@
       "setupBody": "Mật khẩu mới, không phải mật khẩu email của bạn.",
       "short_other": "Còn thiếu {{count}} ký tự",
       "longEnough": "Đủ 10 ký tự rồi.",
-      "atLeast": "Ít nhất 10 ký tự."
+      "atLeast": "Ít nhất 10 ký tự.",
+      "stillAt": "Thiết bị này vẫn đang kết nối với {{name}}. Nếu chuyển, thư của máy chủ đó sẽ bị xóa khỏi thiết bị này nhưng vẫn còn trên máy chủ.",
+      "switch": "Chuyển sang máy chủ này"
     },
     "link": {
       "title": "Không quét được mã?",

@@ -780,7 +780,9 @@
       "short_one": "Falta {{count}} carácter",
       "short_other": "Faltan {{count}} caracteres",
       "longEnough": "Suficientemente larga",
-      "atLeast": "Al menos 10 caracteres."
+      "atLeast": "Al menos 10 caracteres.",
+      "stillAt": "Este dispositivo sigue conectado a {{name}}. Al cambiar, el correo de ese servidor se borra de este dispositivo, pero sigue en el servidor.",
+      "switch": "Cambiar a este servidor"
     },
     "link": {
       "title": "¿Reinstalaste o no puedes escanear?",

@@ -780,7 +780,9 @@
       "short_one": "{{count}} more character",
       "short_other": "{{count}} more characters",
       "longEnough": "Long enough",
-      "atLeast": "At least 10 characters."
+      "atLeast": "At least 10 characters.",
+      "stillAt": "This device is still connected to {{name}}. Switching removes that server's mail from this device. It stays on the server.",
+      "switch": "Switch to this server"
     },
     "link": {
       "title": "Reinstalled, or can't scan?",
