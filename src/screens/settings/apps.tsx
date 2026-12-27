@@ -36,7 +36,7 @@ export function AppsPage({ s }: { s: Settings }) {
       <p className={css.note} style={{ padding: "0 16px" }}>{t("settings:oauth.shortDescription")}</p>
       <Cols><Col><OwnApp s={s} app="google" /></Col><Col><OwnApp s={s} app="ms" /></Col><Col><Zoom s={s} /></Col></Cols>
       <Group title={t("mobile:set.apps.more")}>
-        <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t("mobile:set.apps.guide")} onClick={() => openLink("https://github.com/NextOSP/comail/blob/master/docs/oauth-setup.md")} />
+        <LinkRow icon={<ExternalLink size={22} strokeWidth={1.75} />} label={t("mobile:set.apps.guide")} onClick={() => openLink("https://github.com/DeanOpen/slim-email/blob/master/docs/oauth-setup.md")} />
       </Group>
     </>
   );

@@ -8,8 +8,8 @@ export const LINKS = {
   whatsNew: "https://slim.email/changelog/",
   privacy: "https://slim.email/privacy/",
   terms: "https://slim.email/terms/",
-  sourceCode: "https://github.com/NextOSP/comail",
-  reportProblem: "https://github.com/NextOSP/comail/issues/new",
+  sourceCode: "https://github.com/DeanOpen/slim-email",
+  reportProblem: "https://github.com/DeanOpen/slim-email/issues/new",
 } as const satisfies Record<string, string>;
 
 /** Where questions and reported AI answers go. Nothing is ever sent there by itself. */
