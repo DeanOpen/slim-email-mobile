@@ -23,7 +23,7 @@ has a control) and `test/settings-read.test.ts` (each one is read by something).
 
 | | Total | Works | Missing | Not on a phone |
 |---|---|---|---|---|
-| Backend commands | 178 | 145 | 1 | 32 |
+| Backend commands | 178 | 146 | 0 | 32 |
 | Command menu entries | 107 | 103 | 0 | 4 |
 
 Beyond commands: list rows show up to two labels, as on the desktop, by name where there is room and as a coloured
