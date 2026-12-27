@@ -22,6 +22,7 @@ const en = {
   failed: "Search didn't work",
   failedHint: "Try again in a moment.",
   noResultsHint: "Try fewer or different words.",
+  aiHint: "Turn these words into a filter with AI",
   startTitle: "Find any email",
 };
 

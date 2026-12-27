@@ -55,3 +55,10 @@
 .snippet > span { margin-right: 6px; }
 .mark { border-radius: 3px; background: var(--accent-subtle); color: inherit; }
 @container (min-width: 40rem) { .snippet { -webkit-line-clamp: 1; } }
+
+/* Words turned into a filter: the wait, or a question back. */
+.ask { display: grid; justify-items: start; gap: 8px; padding: 8px 16px; }
+.ask p { margin: 0; }
+.wrong { color: var(--danger); font-size: var(--text-sm); }
+.question { display: grid; width: 100%; gap: 12px; }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; }

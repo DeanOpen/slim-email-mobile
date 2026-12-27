@@ -1,19 +1,21 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronDown, Clock, Paperclip, Search, SearchX, Star, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Paperclip, Search, SearchX, Sparkles, Star, X } from "lucide-react";
 import type { SearchChip, SearchHit, ThreadSummary } from "@core/ipc/types";
 import { call } from "@core/ipc/commands";
 import { dateLocale } from "@core/lib/dateLocale";
 import { addressName, participantSummary, primaryCorrespondent, relativeTime } from "@core/lib/format";
 import { clearRecentSearches, forgetSearch, loadRecentSearches, rememberSearch } from "@core/lib/recentSearches";
-import { useAccounts, useContactSuggestions, useSearch, useSearchExplain } from "@core/queries/hooks";
+import { useAccounts, useAiStatus, useContactSuggestions, useSearch, useSearchExplain } from "@core/queries/hooks";
 import { useUi } from "@core/stores/ui";
 import { chipLabel, describe, OPERATOR_VALUES, replaceSpan, tierHeaders } from "@core/components/search/searchSyntax";
 import { Avatar } from "@kit/avatar/avatar";
 import { Badge } from "@kit/badge/badge";
 import { Button } from "@kit/button/button";
+import { Input } from "@kit/input/input";
 import { SearchField } from "@kit/search-field/search-field";
 import { Skeleton } from "@kit/skeleton/skeleton";
+import { TextShimmer } from "@kit/text-shimmer/text-shimmer";
 import { ChipGroup } from "../../kit/chip-group/chip-group";
 import { EmptyState } from "../../kit/empty-state/empty-state";
 import type { ScreenProps } from "../calendar";
@@ -21,6 +23,7 @@ import { IconAction } from "../calendar/bits";
 import { PaneSheet } from "../calendar/PaneSheet";
 import { usePane } from "../calendar/usePane";
 import { Highlight } from "./Highlight";
+import { useAiFilter } from "./useAiFilter";
 import s from "../calendar/screen.module.css";
 import css from "./search.module.css";
 import "./strings";
@@ -39,7 +42,11 @@ export function SearchScreen({ onOpenThread }: ScreenProps) {
   const { ref, layout, region, fold } = usePane();
   const account = useUi((s) => s.accountFilter);
   const openId = useUi((s) => s.openThreadId);
-  const [input, setInput] = useState("");
+  // Kept in the shared store: other screens fill it in, and it is still there on the way back.
+  const input = useUi((s) => s.searchQuery);
+  const setInput = (searchQuery: string) => useUi.getState().set({ searchQuery, generatedSearchFilter: null });
+  const filter = useAiFilter();
+  const ai = useAiStatus().data?.configured === true;
   const query = useSettled(input.trim());
   const [recent, setRecent] = useState(() => loadRecentSearches());
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -57,6 +64,12 @@ export function SearchScreen({ onOpenThread }: ScreenProps) {
     // Braces matter: newer engines return a promise from scrollTo.
     list.current?.scrollTo({ top: 0 });
   }, [query]);
+  // The search by meaning is slow to start; get it ready while typing goes on.
+  useEffect(() => {
+    if (input.trim().length < 3) return;
+    const timer = setTimeout(() => void call("warm_search_embedding", { query: input }).catch(() => {}), 250);
+    return () => clearTimeout(timer);
+  }, [input]);
   // Remember what was searched once it has been on screen for a moment.
   useEffect(() => {
     if (!query) return;
@@ -150,6 +163,12 @@ export function SearchScreen({ onOpenThread }: ScreenProps) {
         </form>
 
         <div className={css.filters}>
+          {ai && input.trim() && (
+            <Button type="button" variant="secondary" className={css.pick} title={t("searchScreen.aiHint")} disabled={filter.busy} onClick={() => void filter.run(input.trim())}>
+              <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
+              {t("common:search.aiFilter")}
+            </Button>
+          )}
           <Button
             type="button"
             variant="secondary"
@@ -184,6 +203,14 @@ export function SearchScreen({ onOpenThread }: ScreenProps) {
           />
         </div>
 
+        {filter.state && (
+          <div className={css.ask}>
+            {filter.busy && <TextShimmer>{t("common:search.aiFilterWorking")}</TextShimmer>}
+            {filter.state.error && <p role="alert" className={css.wrong}>{t("common:search.aiFilterFailed", { error: filter.state.error })}</p>}
+            {filter.state.ask && <Question key={filter.state.history.length} ask={filter.state.ask} onAnswer={filter.answer} />}
+            <Button type="button" variant="ghost" onClick={filter.cancel}>{t("common:search.aiFilterCancel")}</Button>
+          </div>
+        )}
         {explain?.warnings.map((w) => (
           <p key={w.start} className={css.warning}>
             <span>{t(`common:search.warn.${w.kind}`, { token: w.token })}</span>
@@ -326,6 +353,20 @@ export function SearchScreen({ onOpenThread }: ScreenProps) {
       </>
     );
   }
+}
+
+function Question({ ask, onAnswer }: { ask: { question: string; options: { label: string; value: string }[] }; onAnswer: (text: string) => void }) {
+  const { t } = useTranslation("mobile");
+  const [text, setText] = useState("");
+  return (
+    <form className={css.question} onSubmit={(e) => { e.preventDefault(); onAnswer(text); }}>
+      <p role="status">{ask.question}</p>
+      <div className={css.answers}>
+        {ask.options.map((o) => <Button key={o.value} type="button" variant="secondary" onClick={() => onAnswer(o.value)}>{o.label}</Button>)}
+      </div>
+      <Input label={t("common:search.aiFilterAnswer")} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="send" autoComplete="off" />
+    </form>
+  );
 }
 
 function Result({
