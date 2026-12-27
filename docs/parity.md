@@ -3,6 +3,9 @@
 What the desktop can do, and whether this app does it. `test/parity.test.ts` reads this file: it fails when a
 backend command has no row, when a row says "works" but nothing in the app reaches the command, or when one
 marked "missing" has been built. A command counts as reached only if a function on the way from `src/` calls it.
+"Works" here means built and wired up; whether it behaves is for the checks in a browser and on real devices.
+Settings have a list of their own, `src/screens/settings/catalog.ts`, checked by `test/settings.test.ts` (each one
+has a control) and `test/settings-read.test.ts` (each one is read by something).
 
 - **works**: reachable by touch
 - **missing**: still to build
@@ -15,6 +18,13 @@ marked "missing" has been built. A command counts as reached only if a function 
 |---|---|---|---|---|---|
 | Backend commands | 152 | 50 | 35 | 43 | 24 |
 | Command menu entries | 107 | 59 | 40 | 4 | 4 |
+
+## Counts now
+
+| | Total | Works | Missing | Not on a phone |
+|---|---|---|---|---|
+| Backend commands | 152 | 128 | 0 | 24 |
+| Command menu entries | 107 | 103 | 0 | 4 |
 
 ## Backend commands
 
@@ -32,15 +42,15 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `get_thread` | works |  |
 | `prepare_compose_source` | works |  |
 | `get_body` | not on a phone | The desktop doesn't use it either; get_thread brings the text |
-| `thread_unsubscribe_message` | missing | Reader: unsubscribe |
-| `unsubscribe_message` | missing | Reader and Subscriptions |
-| `sender_inbox_threads` | missing | After unsubscribing: archive the rest |
-| `list_subscriptions` | missing | Subscriptions page |
-| `get_attachment` | missing | Composer: forwarded files |
-| `open_attachment` | works | Opens with the system; preview is still missing |
-| `save_attachment` | missing | Reader: save or share a file |
+| `thread_unsubscribe_message` | works |  |
+| `unsubscribe_message` | works |  |
+| `sender_inbox_threads` | works |  |
+| `list_subscriptions` | works |  |
+| `get_attachment` | works |  |
+| `open_attachment` | works | The viewer shows most files; this hands one to another app |
+| `save_attachment` | works |  |
 | `open_logs_dir` | not on a phone | No file manager to show a folder in |
-| `fetch_notice` | missing | App: project notice |
+| `fetch_notice` | works |  |
 | `data_location_status` | not on a phone | The system decides where an app keeps its data |
 | `data_location_usage` | works |  |
 | `data_location_check` | not on a phone | The system decides where an app keeps its data |
@@ -53,40 +63,40 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `autostart_enabled` | not on a phone | Phones don't start apps at sign-in |
 | `set_autostart` | not on a phone | Phones don't start apps at sign-in |
 | `set_tray_unread` | not on a phone | No tray |
-| `preview_attachment` | missing | Reader: file preview |
+| `preview_attachment` | works |  |
 | `list_folders` | works |  |
-| `create_archive_folder` | missing | Inbox: account without an Archive folder |
+| `create_archive_folder` | works |  |
 | `perform_action` | works |  |
 | `undo_last` | works |  |
 | `cancel_send` | works |  |
 | `send_now` | works |  |
 | `save_draft` | works | Attachments keep only a file name until the native file picker exists |
-| `get_draft` | missing | Composer and drafts in a conversation |
+| `get_draft` | not on a phone | The desktop only uses it to move a draft into a window of its own; drafts here reopen with reopen_draft |
 | `reopen_draft` | works |  |
 | `delete_draft` | works |  |
 | `queue_send` | works |  |
 | `list_contacts` | works |  |
 | `suggest_contacts` | works |  |
-| `cancel_follow_up` | missing | Reader: reminder if nobody replies |
+| `cancel_follow_up` | works |  |
 | `org_photos_status` | works |  |
 | `allow_org_photos` | works |  |
-| `last_sending_account` | missing | Composer: pick the right From |
+| `last_sending_account` | works |  |
 | `search` | works |  |
 | `explain_search` | works |  |
 | `record_search_open` | works |  |
 | `clear_search_history` | works |  |
-| `warm_search_embedding` | missing | Search |
+| `warm_search_embedding` | works |  |
 | `list_snippets` | works |  |
 | `save_snippet` | works |  |
 | `delete_snippet` | works |  |
-| `use_snippet` | missing | Composer |
+| `use_snippet` | works |  |
 | `set_split_color` | works |  |
 | `list_splits` | works |  |
 | `save_split` | works |  |
 | `delete_split` | works |  |
-| `find_matching_split` | missing | Inbox: tab for this sender |
-| `move_to_tab` | missing | Inbox: move to a tab |
-| `explain_route` | missing | Inbox: why it is in this tab |
+| `find_matching_split` | works |  |
+| `move_to_tab` | works |  |
+| `explain_route` | works |  |
 | `preview_split_condition` | works |  |
 | `reorder_tabs` | works |  |
 | `list_labels` | works |  |
@@ -105,7 +115,7 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `export_settings` | works |  |
 | `inspect_settings_file` | works |  |
 | `import_settings` | works |  |
-| `print_page` | missing | Reader: print |
+| `print_page` | works |  |
 | `mcp_status` | not on a phone | AI clients run on a computer and connect to the desktop app there |
 | `mcp_get_token` | not on a phone | AI clients run on a computer and connect to the desktop app there |
 | `mcp_regenerate_token` | not on a phone | AI clients run on a computer and connect to the desktop app there |
@@ -114,14 +124,14 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `mcp_client_snippet` | not on a phone | AI clients run on a computer and connect to the desktop app there |
 | `mcp_install_client` | not on a phone | AI clients run on a computer and connect to the desktop app there |
 | `list_events` | works |  |
-| `events_for_message` | missing | Reader: invite card |
+| `events_for_message` | works |  |
 | `create_event` | works |  |
 | `rsvp_event` | works |  |
-| `update_event` | missing | Calendar: edit an event |
+| `update_event` | works |  |
 | `delete_event` | works |  |
 | `connect_calendar` | works |  |
 | `disconnect_calendar` | works |  |
-| `create_teams_meeting` | missing | Calendar: event form |
+| `create_teams_meeting` | works |  |
 | `list_calendars` | works |  |
 | `set_calendar_enabled` | works |  |
 | `set_calendar_color` | works |  |
@@ -132,15 +142,15 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `list_contact_servers` | works |  |
 | `set_address_book_enabled` | works |  |
 | `contacts_sync_now` | works |  |
-| `get_contact_card` | missing | Reader: contact |
+| `get_contact_card` | works |  |
 | `list_calendar_logins` | works |  |
 | `take_pending_mailtos` | works |  |
-| `ui_ready` | missing | App start: without it the first sync waits 60 seconds |
+| `ui_ready` | works |  |
 | `open_compose_window` | not on a phone | One window; the composer is a pane beside the email |
 | `take_compose_payload` | not on a phone | Belongs to the separate compose window |
 | `cinema_close` | not on a phone | Desktop intro window |
 | `ai_status` | works |  |
-| `latest_verification_code` | missing | Command menu and new mail |
+| `latest_verification_code` | works |  |
 | `ai_list_models` | works |  |
 | `ai_usage_stats` | works |  |
 | `email_stats` | works |  |
@@ -152,15 +162,15 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `set_decision_key` | works |  |
 | `test_decision_provider` | works |  |
 | `create_category` | works |  |
-| `ai_command` | missing | Command menu |
-| `ai_search_filter` | missing | Search: describe what you want |
-| `ai_summarize` | missing | Reader |
-| `ai_quick_replies` | missing | Reader |
-| `ai_draft` | missing | Composer |
-| `ai_translate` | missing | Reader and composer |
-| `detect_language` | missing | Reader: offer to translate |
-| `ai_draft_actions` | missing | Composer |
-| `ai_proofread` | missing | Composer |
+| `ai_command` | works |  |
+| `ai_search_filter` | works |  |
+| `ai_summarize` | works |  |
+| `ai_quick_replies` | works |  |
+| `ai_draft` | works |  |
+| `ai_translate` | works |  |
+| `detect_language` | works |  |
+| `ai_draft_actions` | works |  |
+| `ai_proofread` | works |  |
 | `ai_signature` | works |  |
 | `ai_learn_voice` | works |  |
 | `assistant_send` | works |  |
@@ -178,42 +188,42 @@ marked "missing" has been built. A command counts as reached only if a function 
 | Name | Status | Note |
 |---|---|---|
 | `split-tab-${n}` | works |  |
-| `move-to-tab-${i}` | missing |  |
+| `move-to-tab-${i}` | works |  |
 | `account-filter-${n}` | works |  |
-| `go-label-${i}` | missing |  |
+| `go-label-${i}` | works |  |
 | `mark-done` | works |  |
 | `unarchive` | works |  |
 | `snooze` | works |  |
-| `set-aside` | missing |  |
+| `set-aside` | works |  |
 | `star` | works |  |
 | `read` | works |  |
 | `trash` | works |  |
 | `spam` | works |  |
 | `select` | works |  |
 | `select-all` | works |  |
-| `extend-selection-down` | missing | Keyboard |
-| `extend-selection-up` | missing | Keyboard |
-| `move-to-folder` | missing |  |
-| `label` | missing |  |
-| `unsubscribe` | missing |  |
-| `unsubscribe-key` | missing | Keyboard |
+| `extend-selection-down` | works |  |
+| `extend-selection-up` | works |  |
+| `move-to-folder` | works |  |
+| `label` | works |  |
+| `unsubscribe` | works |  |
+| `unsubscribe-key` | works |  |
 | `undo` | works |  |
 | `next-thread` | works |  |
 | `prev-thread` | works |  |
-| `list-down` | missing | Keyboard: arrow keys |
-| `list-up` | missing | Keyboard: arrow keys |
+| `list-down` | works |  |
+| `list-up` | works |  |
 | `prev-thread-arrow` | works |  |
 | `next-thread-arrow` | works |  |
 | `open-thread` | works |  |
 | `back` | works |  |
 | `next-split` | works |  |
 | `prev-split` | works |  |
-| `find-in-conversation` | missing |  |
-| `toggle-expand-all` | missing |  |
-| `scroll-down` | missing | Keyboard |
-| `scroll-up` | missing | Keyboard |
-| `next-message` | missing | Keyboard |
-| `prev-message` | missing | Keyboard |
+| `find-in-conversation` | works |  |
+| `toggle-expand-all` | works |  |
+| `scroll-down` | works |  |
+| `scroll-up` | works |  |
+| `next-message` | works |  |
+| `prev-message` | works |  |
 | `go-inbox` | works |  |
 | `go-starred` | works |  |
 | `go-drafts` | works |  |
@@ -224,44 +234,44 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `go-trash` | works |  |
 | `go-spam` | works |  |
 | `go-all` | works |  |
-| `go-subscriptions` | missing |  |
+| `go-subscriptions` | works |  |
 | `compose` | works |  |
 | `reply` | works |  |
-| `quote-selection` | missing |  |
+| `quote-selection` | works |  |
 | `reply-all` | works |  |
 | `forward` | works |  |
 | `send` | works |  |
-| `send-done` | missing |  |
+| `send-done` | works |  |
 | `send-later` | works |  |
-| `insert-snippet` | missing |  |
+| `insert-snippet` | works |  |
 | `instant-send` | works |  |
-| `attach-files` | missing | Adds the name, not the file |
+| `attach-files` | works |  |
 | `discard-draft` | works |  |
-| `ai-write` | missing |  |
-| `ai-proofread` | missing |  |
-| `ai-summarize` | missing |  |
-| `translate-message` | missing |  |
+| `ai-write` | works |  |
+| `ai-proofread` | works |  |
+| `ai-summarize` | works |  |
+| `translate-message` | works |  |
 | `ask-ai` | works |  |
-| `copy-verification-code` | missing |  |
+| `copy-verification-code` | works |  |
 | `relabel-auto` | works |  |
 | `calendar-today` | works |  |
 | `calendar-week` | works |  |
 | `calendar-day-view` | works |  |
 | `calendar-week-view` | works |  |
-| `calendar-month-toggle` | missing |  |
-| `calendar-sidebar` | missing | Choosing which calendars show |
+| `calendar-month-toggle` | works |  |
+| `calendar-sidebar` | works |  |
 | `calendar-back-inbox` | works |  |
 | `create-event` | works |  |
 | `calendar-prev` | works |  |
 | `calendar-next` | works |  |
 | `calendar-jump-today` | works |  |
-| `join-next-meeting` | missing |  |
-| `share-availability` | missing |  |
-| `palette` | missing |  |
+| `join-next-meeting` | works |  |
+| `share-availability` | works |  |
+| `palette` | works |  |
 | `search` | works |  |
-| `search-find-key` | missing | Keyboard |
-| `view-from-sender` | missing |  |
-| `help` | missing |  |
+| `search-find-key` | works |  |
+| `view-from-sender` | works |  |
+| `help` | works |  |
 | `sync-now` | works |  |
 | `open-settings` | works |  |
 | `zoom-in` | works |  |
@@ -269,7 +279,7 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `zoom-reset` | works |  |
 | `open-ai-settings` | works |  |
 | `open-account-settings` | works |  |
-| `open-shortcut-settings` | missing |  |
+| `open-shortcut-settings` | works |  |
 | `toggle-beta-ui` | not on a phone | The app has one look |
 | `toggle-reading-pane` | not on a phone | The window's width decides, and the divider sets the size |
 | `toggle-beta-full-width` | not on a phone | The divider does this |
@@ -277,10 +287,10 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `manage-snippets` | works |  |
 | `manage-labels` | works |  |
 | `edit-splits` | works |  |
-| `split-by-sender` | missing |  |
-| `print-thread` | missing |  |
-| `print-message` | missing |  |
-| `create-rule-from-thread` | missing |  |
+| `split-by-sender` | works |  |
+| `print-thread` | works |  |
+| `print-message` | works |  |
+| `create-rule-from-thread` | works |  |
 | `theme-snow` | works |  |
 | `theme-carbon` | works |  |
 | `theme-system` | works |  |

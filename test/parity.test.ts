@@ -31,4 +31,22 @@ describe("parity with the desktop", () => {
   it("gives a reason for everything a phone can't do", () => {
     expect([...commands, ...entries].filter(([, r]) => r.status === "not on a phone" && !r.note).map(([c]) => c)).toEqual([]);
   });
+
+  it("gives every menu entry it says works something to do, and only those", () => {
+    const wired = readFileSync(resolve(import.meta.dirname, "../src/input/commands.ts"), "utf8");
+    // Labels, tabs, accounts and zoom run the shared version: SHARED in commands.ts.
+    const shared = /^(go-label|move-to-tab|split-tab|account-filter)-|^zoom-/;
+    const has = (id: string) => shared.test(id) || new RegExp(`^  "?${id.replace(/[$.{}]/g, "\\$&")}"?: `, "m").test(wired);
+    expect([...entries].filter(([id, r]) => (r.status === "works") !== has(id)).map(([id]) => id)).toEqual([]);
+  });
+
+  it("counts what the tables say", () => {
+    const count = (rows: typeof commands) => {
+      const of = (...s: Status[]) => [...rows.values()].filter((r) => s.includes(r.status)).length;
+      return `${rows.size} | ${of("works")} | ${of("missing", "in Settings")} | ${of("not on a phone")} |`;
+    };
+    const now = doc.split("## Counts now")[1].split("\n## ")[0];
+    expect(now).toContain(`| Backend commands | ${count(commands)}`);
+    expect(now).toContain(`| Command menu entries | ${count(entries)}`);
+  });
 });
