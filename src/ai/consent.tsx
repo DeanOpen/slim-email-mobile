@@ -15,7 +15,7 @@ import { outsideHost, providerName } from "./providers";
  * the moment they agreed. Kept here and not in the shared settings, so a
  * settings file from another device never agrees for them.
  */
-const KEY = "slimmail.aiConsent";
+const KEY = "slimemail.aiConsent";
 type Agreed = Record<string, number>;
 
 function saved(): Agreed {

@@ -1,3 +1,4 @@
+/* Contains Arc Pro source, https://uiarc.dev/license. Not covered by the open source licence of this project. */
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { CircleAlert, Info } from "lucide-react";

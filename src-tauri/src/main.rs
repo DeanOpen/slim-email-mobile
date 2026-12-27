@@ -1,3 +1,3 @@
 fn main() {
-    slimmail_mobile_lib::run()
+    slim_email_mobile_lib::run()
 }

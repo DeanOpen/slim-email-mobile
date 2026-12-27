@@ -1,4 +1,4 @@
-package com.deanoss.slimmail
+package email.slim.app
 
 import android.os.Bundle
 import android.view.View

@@ -32,7 +32,7 @@ interface ConnectionState {
   set: (patch: Partial<Omit<ConnectionState, "set">>) => void;
 }
 
-const KEY = "slimmail.connection";
+const KEY = "slimemail.connection";
 const DEVICES: Device[] = [{ id: "mac", kind: "desktop" }, { id: "tab", kind: "tablet" }];
 
 function saved(): Partial<ConnectionState> {

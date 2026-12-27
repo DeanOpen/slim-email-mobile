@@ -21,12 +21,12 @@ describe("what widgets show", () => {
 describe("a tap on a widget", () => {
   beforeEach(() => useMobile.setState({ tab: "settings" }));
   it("opens the calendar on that day", () => {
-    openPlace("slimmail://calendar/1700000000000");
+    openPlace("slimemail://calendar/1700000000000");
     expect(useMobile.getState().tab).toBe("calendar");
     expect(useUi.getState().calendarFocusDay).toBeLessThanOrEqual(1700000000000);
   });
   it("ignores other addresses", () => {
-    for (const x of ["https://example.com/thread/1", "slimmail://thread/x", "slimmail://delete/7", ""]) openPlace(x);
+    for (const x of ["https://example.com/thread/1", "slimemail://thread/x", "slimemail://delete/7", ""]) openPlace(x);
     expect(useMobile.getState().tab).toBe("settings");
   });
 });

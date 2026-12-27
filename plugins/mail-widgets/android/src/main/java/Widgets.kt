@@ -15,7 +15,7 @@ import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
 import java.util.Date
 
-const val SCHEME = "slimmail"
+const val SCHEME = "slimemail"
 
 object Widgets {
     private val all = listOf(InboxWidget::class.java, AgendaWidget::class.java, UnreadWidget::class.java, ActionsWidget::class.java)

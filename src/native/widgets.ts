@@ -12,7 +12,7 @@ import { useMobile } from "../state/mobile";
 import { isNative } from ".";
 
 /** The native half is `plugins/mail-widgets`. */
-const SCHEME = "slimmail://";
+const SCHEME = "slimemail://";
 const MAILS = 20, EVENTS = 20, DAYS = 7;
 
 export interface WidgetSnapshot {

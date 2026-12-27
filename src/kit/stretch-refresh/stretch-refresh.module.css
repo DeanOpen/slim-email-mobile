@@ -1,3 +1,4 @@
+/* Contains Arc Pro source, https://uiarc.dev/license. Not covered by the open source licence of this project. */
 /* The list is a sheet over a recessed tray; pulling slides the sheet down and reveals the indicator in the tray. */
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--surface-muted); }
 .tray { position: absolute; inset: 0 0 auto; display: grid; height: 40px; justify-items: center; align-content: center; gap: 9px; color: var(--text-muted); pointer-events: none; }

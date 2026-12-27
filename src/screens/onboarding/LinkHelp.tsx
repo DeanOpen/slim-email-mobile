@@ -8,9 +8,9 @@ import css from "./onboarding.module.css";
 
 /** The same command for each way of running the server. */
 const COMMANDS = [
-  ["compose", "docker compose exec slimmail slimmail-server link"],
-  ["docker", "docker exec slimmail slimmail-server link"],
-  ["plain", "slimmail-server link"],
+  ["compose", "docker compose exec slim-email slim-email-server link"],
+  ["docker", "docker exec slim-email slim-email-server link"],
+  ["plain", "slim-email-server link"],
 ] as const;
 
 /** Every way in when the code can't be scanned. A row in Settings, a quiet button during setup. */

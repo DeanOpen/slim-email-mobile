@@ -12,7 +12,7 @@ struct SlimEmailWidgets: WidgetBundle {
   }
 }
 
-private func place(_ path: String) -> URL { URL(string: "slimmail://\(path)")! }
+private func place(_ path: String) -> URL { URL(string: "slimemail://\(path)")! }
 private func date(_ ms: Double) -> Date { Date(timeIntervalSince1970: ms / 1000) }
 private func shortTime(_ ms: Double) -> String {
   let day = date(ms)

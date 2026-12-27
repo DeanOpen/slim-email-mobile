@@ -58,7 +58,7 @@
 		0079186076E33A9051615541 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		00B8018B8108EAEC114D720D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		01215400F0442F147162A206 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
-		0949E2561F569A62036E1664 /* slimmail-mobile_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "slimmail-mobile_iOS.entitlements"; sourceTree = "<group>"; };
+		0949E2561F569A62036E1664 /* slim-email-mobile_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "slim-email-mobile_iOS.entitlements"; sourceTree = "<group>"; };
 		2593CBDA4B42EB8318DDBB5A /* SlimEmailWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlimEmailWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3332BDE9F1DB4BF0B11F6688 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
 		363D7B8F28D3756C273B9F77 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -80,7 +80,7 @@
 		AC0821FDE28FBFB7FFA700BA /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		B95FA6BD927CA59767CAB3B7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BE5B0781F39C78FEF1D7B4C0 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
-		C00CCD2D0F11097AD55CCC5B /* slimmail-mobile_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "slimmail-mobile_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C00CCD2D0F11097AD55CCC5B /* slim-email-mobile_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "slim-email-mobile_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C3FB5565CC3BA4E72CA37FA5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CD88AF204D25AC3C3CD55313 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		CEC556F9F35C802ECA2A8C0A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -136,7 +136,7 @@
 			isa = PBXGroup;
 			children = (
 				2593CBDA4B42EB8318DDBB5A /* SlimEmailWidgets.appex */,
-				C00CCD2D0F11097AD55CCC5B /* slimmail-mobile_iOS.app */,
+				C00CCD2D0F11097AD55CCC5B /* slim-email-mobile_iOS.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -176,19 +176,19 @@
 			path = ../../src;
 			sourceTree = "<group>";
 		};
-		8198EA230C274661C1109C9E /* slimmail-mobile */ = {
+		8198EA230C274661C1109C9E /* slim-email-mobile */ = {
 			isa = PBXGroup;
 			children = (
 				BE5B0781F39C78FEF1D7B4C0 /* main.mm */,
 				7ED240F2067B29337B34938B /* bindings */,
 			);
-			path = "slimmail-mobile";
+			path = "slim-email-mobile";
 			sourceTree = "<group>";
 		};
 		953A58884CB7F4E2BE0F2AA0 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				8198EA230C274661C1109C9E /* slimmail-mobile */,
+				8198EA230C274661C1109C9E /* slim-email-mobile */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -203,7 +203,7 @@
 				C05647BD3E320C92B89133EC /* Externals */,
 				4146251E429A0D6CA6A0F094 /* ios-widgets */,
 				EB3C0A82410453EFCEF53717 /* Localized */,
-				ED68080137B61686D99B37A6 /* slimmail-mobile_iOS */,
+				ED68080137B61686D99B37A6 /* slim-email-mobile_iOS */,
 				953A58884CB7F4E2BE0F2AA0 /* Sources */,
 				810C2DC16F16DD79B437D7D7 /* src */,
 				4EAB6B5F86A8DFEBF3BE1164 /* Frameworks */,
@@ -226,13 +226,13 @@
 			path = Localized;
 			sourceTree = "<group>";
 		};
-		ED68080137B61686D99B37A6 /* slimmail-mobile_iOS */ = {
+		ED68080137B61686D99B37A6 /* slim-email-mobile_iOS */ = {
 			isa = PBXGroup;
 			children = (
 				D988979B9283B89A0089C92C /* Info.plist */,
-				0949E2561F569A62036E1664 /* slimmail-mobile_iOS.entitlements */,
+				0949E2561F569A62036E1664 /* slim-email-mobile_iOS.entitlements */,
 			);
-			path = "slimmail-mobile_iOS";
+			path = "slim-email-mobile_iOS";
 			sourceTree = "<group>";
 		};
 		"TEMP_BA9D01A3-C45F-4012-A92B-081CB1E9939C" /* x86_64 */ = {
@@ -252,9 +252,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		DA7ED1C6F32B6F2F17CB7585 /* slimmail-mobile_iOS */ = {
+		DA7ED1C6F32B6F2F17CB7585 /* slim-email-mobile_iOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 07B7B6BA2D5FCD22F12F9572 /* Build configuration list for PBXNativeTarget "slimmail-mobile_iOS" */;
+			buildConfigurationList = 07B7B6BA2D5FCD22F12F9572 /* Build configuration list for PBXNativeTarget "slim-email-mobile_iOS" */;
 			buildPhases = (
 				13212EA10876DA23DC6F9467 /* Build Rust Code */,
 				39023C0F7C0AF62507FDE4C8 /* Sources */,
@@ -267,11 +267,11 @@
 			dependencies = (
 				D846D6CFCA3D9DB8B99DDFCD /* PBXTargetDependency */,
 			);
-			name = "slimmail-mobile_iOS";
+			name = "slim-email-mobile_iOS";
 			packageProductDependencies = (
 			);
-			productName = "slimmail-mobile_iOS";
-			productReference = C00CCD2D0F11097AD55CCC5B /* slimmail-mobile_iOS.app */;
+			productName = "slim-email-mobile_iOS";
+			productReference = C00CCD2D0F11097AD55CCC5B /* slim-email-mobile_iOS.app */;
 			productType = "com.apple.product-type.application";
 		};
 		F1C55DB371CAF58633755F90 /* SlimEmailWidgets */ = {
@@ -304,7 +304,7 @@
 				TargetAttributes = {
 				};
 			};
-			buildConfigurationList = BFA1AEF428314BEE87F9AD80 /* Build configuration list for PBXProject "slimmail-mobile" */;
+			buildConfigurationList = BFA1AEF428314BEE87F9AD80 /* Build configuration list for PBXProject "slim-email-mobile" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -322,7 +322,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				DA7ED1C6F32B6F2F17CB7585 /* slimmail-mobile_iOS */,
+				DA7ED1C6F32B6F2F17CB7585 /* slim-email-mobile_iOS */,
 				F1C55DB371CAF58633755F90 /* SlimEmailWidgets */,
 			);
 		};
@@ -447,7 +447,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.deanoss.slimmail.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = email.slim.app.widgets;
 				PRODUCT_NAME = SlimEmailWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -471,7 +471,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.deanoss.slimmail.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = email.slim.app.widgets;
 				PRODUCT_NAME = SlimEmailWidgets;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -551,7 +551,7 @@
 					arm64,
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "slimmail-mobile_iOS/slimmail-mobile_iOS.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "slim-email-mobile_iOS/slim-email-mobile_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
@@ -559,14 +559,14 @@
 					"$(inherited)",
 					"\".\"",
 				);
-				INFOPLIST_FILE = "slimmail-mobile_iOS/Info.plist";
+				INFOPLIST_FILE = "slim-email-mobile_iOS/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.deanoss.slimmail;
+				PRODUCT_BUNDLE_IDENTIFIER = email.slim.app;
 				PRODUCT_NAME = "Slim Email";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -638,7 +638,7 @@
 					arm64,
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "slimmail-mobile_iOS/slimmail-mobile_iOS.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "slim-email-mobile_iOS/slim-email-mobile_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
@@ -646,14 +646,14 @@
 					"$(inherited)",
 					"\".\"",
 				);
-				INFOPLIST_FILE = "slimmail-mobile_iOS/Info.plist";
+				INFOPLIST_FILE = "slim-email-mobile_iOS/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.deanoss.slimmail;
+				PRODUCT_BUNDLE_IDENTIFIER = email.slim.app;
 				PRODUCT_NAME = "Slim Email";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -664,7 +664,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		07B7B6BA2D5FCD22F12F9572 /* Build configuration list for PBXNativeTarget "slimmail-mobile_iOS" */ = {
+		07B7B6BA2D5FCD22F12F9572 /* Build configuration list for PBXNativeTarget "slim-email-mobile_iOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A63375D593979D33AEC881E8 /* debug */,
@@ -673,7 +673,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = debug;
 		};
-		BFA1AEF428314BEE87F9AD80 /* Build configuration list for PBXProject "slimmail-mobile" */ = {
+		BFA1AEF428314BEE87F9AD80 /* Build configuration list for PBXProject "slim-email-mobile" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				2826AAC227CDACF537217F6B /* debug */,

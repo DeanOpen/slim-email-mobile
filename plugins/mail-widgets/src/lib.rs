@@ -1,6 +1,6 @@
 //! The widgets draw from a small snapshot the app writes (`update`). They never
 //! open the mail database and never touch the network. A tap starts the app with
-//! a `slimmail://` address, which the app collects with `take`.
+//! a `slimemail://` address, which the app collects with `take`.
 
 use tauri::{
     plugin::{Builder, TauriPlugin},
@@ -38,7 +38,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .on_event(|app, event| {
             use tauri::Manager;
             if let tauri::RunEvent::Opened { urls } = event {
-                let ours = urls.iter().rev().find(|url| url.scheme() == "slimmail");
+                let ours = urls.iter().rev().find(|url| url.scheme() == "slimemail");
                 if let (Some(url), Ok(mut waiting)) = (ours, app.state::<opened::Opened>().0.lock()) {
                     *waiting = Some(url.to_string());
                 }

@@ -6,7 +6,7 @@
  * index.html reads it before any module runs: it gives the demo storage of its
  * own and tells the web view to refuse everything from outside the app.
  */
-const FLAG = "slimmail.demo";
+const FLAG = "slimemail.demo";
 
 export const DEMO = typeof document !== "undefined" && document.documentElement.dataset.demo != null;
 

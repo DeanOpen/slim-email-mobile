@@ -57,7 +57,7 @@ export const DEFAULT_LOOK: Look = {
   panes: {},
 };
 
-const KEY = "slimmail.layout";
+const KEY = "slimemail.layout";
 
 /** Whatever was stored, turned into something usable: unknown values fall back, missing items come back. */
 export function readLook(raw: string | null): Look {

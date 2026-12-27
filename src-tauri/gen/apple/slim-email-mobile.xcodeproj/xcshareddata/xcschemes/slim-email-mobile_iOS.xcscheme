@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "DA7ED1C6F32B6F2F17CB7585"
-               BuildableName = "slimmail-mobile_iOS.app"
-               BlueprintName = "slimmail-mobile_iOS"
-               ReferencedContainer = "container:slimmail-mobile.xcodeproj">
+               BuildableName = "slim-email-mobile_iOS.app"
+               BlueprintName = "slim-email-mobile_iOS"
+               ReferencedContainer = "container:slim-email-mobile.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DA7ED1C6F32B6F2F17CB7585"
-            BuildableName = "slimmail-mobile_iOS.app"
-            BlueprintName = "slimmail-mobile_iOS"
-            ReferencedContainer = "container:slimmail-mobile.xcodeproj">
+            BuildableName = "slim-email-mobile_iOS.app"
+            BlueprintName = "slim-email-mobile_iOS"
+            ReferencedContainer = "container:slim-email-mobile.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -70,9 +70,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DA7ED1C6F32B6F2F17CB7585"
-            BuildableName = "slimmail-mobile_iOS.app"
-            BlueprintName = "slimmail-mobile_iOS"
-            ReferencedContainer = "container:slimmail-mobile.xcodeproj">
+            BuildableName = "slim-email-mobile_iOS.app"
+            BlueprintName = "slim-email-mobile_iOS"
+            ReferencedContainer = "container:slim-email-mobile.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -101,9 +101,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DA7ED1C6F32B6F2F17CB7585"
-            BuildableName = "slimmail-mobile_iOS.app"
-            BlueprintName = "slimmail-mobile_iOS"
-            ReferencedContainer = "container:slimmail-mobile.xcodeproj">
+            BuildableName = "slim-email-mobile_iOS.app"
+            BlueprintName = "slim-email-mobile_iOS"
+            ReferencedContainer = "container:slim-email-mobile.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>

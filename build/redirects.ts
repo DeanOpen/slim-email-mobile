@@ -20,7 +20,7 @@ const NOTIFICATIONS = "@tauri-apps/plugin-notification";
 
 export function redirects(): Plugin {
   return {
-    name: "slimmail-redirects",
+    name: "slim-email-redirects",
     enforce: "pre",
     async resolveId(source, importer, options) {
       if (!importer) return null;

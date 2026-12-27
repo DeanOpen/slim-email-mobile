@@ -27,7 +27,7 @@ struct Snapshot: Decodable {
 
   static func read() -> Snapshot {
     guard
-      let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.deanoss.slimmail"),
+      let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.email.slim.app"),
       let data = try? Data(contentsOf: folder.appendingPathComponent("widgets.json")),
       let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data)
     else { return Snapshot() }

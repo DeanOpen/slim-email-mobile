@@ -11,7 +11,7 @@ class UpdateArgs: Decodable {
 /// Writes what the widgets draw from. The widgets themselves are in `ios-widgets`,
 /// and read the same file from the folder both share.
 class MailWidgetsPlugin: Plugin {
-  static let group = "group.com.deanoss.slimmail"
+  static let group = "group.email.slim.app"
 
   @objc public func update(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(UpdateArgs.self)

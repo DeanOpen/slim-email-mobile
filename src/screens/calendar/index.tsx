@@ -45,7 +45,7 @@ function Half({ book, side, width, children }: { book: boolean; side: "left" | "
 
 type Mode = "agenda" | "day" | "week" | "month";
 const MODES: Mode[] = ["agenda", "day", "week", "month"];
-const MODE_KEY = "slimmail.calendarView";
+const MODE_KEY = "slimemail.calendarView";
 const SIDE_BY_SIDE = 800;
 const AGENDA = 340, AGENDA_MIN = 260, GRID_MIN = 420;
 const PAGE = 28;

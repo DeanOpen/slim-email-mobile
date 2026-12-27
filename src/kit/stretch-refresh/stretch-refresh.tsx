@@ -1,3 +1,4 @@
+/* Contains Arc Pro source, https://uiarc.dev/license. Not covered by the open source licence of this project. */
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type Ref } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionStyle } from "motion/react";
 import { Check, TriangleAlert } from "lucide-react";

@@ -39,3 +39,7 @@ pnpm typecheck
 ```
 
 Licensed under the AGPL, see `LICENSE`.
+
+## Licence
+
+[AGPL-3.0](LICENSE), like the desktop app. Three folders are not covered by it: `src/kit/liquid-tab-bar`, `src/kit/stretch-refresh` and `src/kit/undo-toast` contain Arc Pro source. It may be used here as part of this app, but not taken out and reused without [a licence of your own](https://uiarc.dev/license).

@@ -34,7 +34,7 @@ interface MobileState {
   setSwipe: (side: "left" | "right", action: SwipeAction) => void;
 }
 
-const SWIPE_KEY = "slimmail.swipe";
+const SWIPE_KEY = "slimemail.swipe";
 
 export const SWIPE_DEFAULTS: MobileState["swipe"] = { right: "archive", left: "snooze" };
 

@@ -8,7 +8,7 @@ import { closeSheet, openPanel, openSettings } from "../../state/mobile";
 import { cx } from "../../ui/basics";
 import { SheetRow } from "../../ui/Sheet";
 
-const KEY = "slimmail.languages", KEPT = 4;
+const KEY = "slimemail.languages", KEPT = 4;
 
 /** The languages someone last translated to, newest first. */
 export function recentLanguages(raw: string | null, known: readonly string[] = TRANSLATE_LANGUAGES): string[] {

@@ -8,9 +8,9 @@
         android:shortcutShortLabel="@string/mw_compose">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="slimmail://compose"
-            android:targetClass="com.deanoss.slimmail.MainActivity"
-            android:targetPackage="com.deanoss.slimmail" />
+            android:data="slimemail://compose"
+            android:targetClass="email.slim.app.MainActivity"
+            android:targetPackage="email.slim.app" />
     </shortcut>
     <shortcut
         android:shortcutId="search"
@@ -19,9 +19,9 @@
         android:shortcutShortLabel="@string/mw_search">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="slimmail://search"
-            android:targetClass="com.deanoss.slimmail.MainActivity"
-            android:targetPackage="com.deanoss.slimmail" />
+            android:data="slimemail://search"
+            android:targetClass="email.slim.app.MainActivity"
+            android:targetPackage="email.slim.app" />
     </shortcut>
     <shortcut
         android:shortcutId="calendar"
@@ -30,8 +30,8 @@
         android:shortcutShortLabel="@string/mw_calendar">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="slimmail://calendar"
-            android:targetClass="com.deanoss.slimmail.MainActivity"
-            android:targetPackage="com.deanoss.slimmail" />
+            android:data="slimemail://calendar"
+            android:targetClass="email.slim.app.MainActivity"
+            android:targetPackage="email.slim.app" />
     </shortcut>
 </shortcuts>

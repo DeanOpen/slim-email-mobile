@@ -1,13 +1,13 @@
 # Uncomment the next line to define a global platform for your project
 
-target 'slimmail-mobile_iOS' do
+target 'slim-email-mobile_iOS' do
 platform :ios, '15.0'
-  # Pods for slimmail-mobile_iOS
+  # Pods for slim-email-mobile_iOS
 end
 
-target 'slimmail-mobile_macOS' do
+target 'slim-email-mobile_macOS' do
 platform :osx, '11.0'
-  # Pods for slimmail-mobile_macOS
+  # Pods for slim-email-mobile_macOS
 end
 
 # Delete the deployment target for iOS and macOS, causing it to be inherited from the Podfile

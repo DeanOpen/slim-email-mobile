@@ -1,3 +1,4 @@
+/* Contains Arc Pro source, https://uiarc.dev/license. Not covered by the open source licence of this project. */
 .toastLayer { display: flex; justify-content: center; padding-inline: 12px; pointer-events: none; }
 .toastShell { width: min(100%, 26rem); pointer-events: auto; transform-origin: 50% 100%; }
 .toast { display: flex; min-height: 62px; align-items: center; gap: var(--space-1); padding: 6px 6px 6px 14px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-raised); box-shadow: var(--shadow-floating); color: var(--foreground); }

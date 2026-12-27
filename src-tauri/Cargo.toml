@@ -1,13 +1,13 @@
 [package]
-name = "slimmail-mobile"
-version = "0.0.1"
+name = "slim-email-mobile"
+version = "0.0.2"
 description = "Slim Email for phones, foldables and tablets"
 edition = "2021"
 license = "AGPL-3.0-only"
 publish = false
 
 [lib]
-name = "slimmail_mobile_lib"
+name = "slim_email_mobile_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
