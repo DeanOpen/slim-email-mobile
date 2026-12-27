@@ -61,8 +61,6 @@ jobs:
           (cd release && sha256sum -c SHA256SUMS.txt)
           before=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
           {
-            echo "**Test build: it only shows sample mail** and can't connect to a real mailbox yet."
-            echo
             echo "- \`.apk\`: install this one. For 64-bit ARM phones with Android 8 or newer."
             echo "- \`.aab\`: for Google Play. It can't be installed directly."
             echo

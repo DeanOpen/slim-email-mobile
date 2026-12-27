@@ -12,8 +12,7 @@ Open the phone and the email you were reading moves over beside your inbox. Clos
 - **iPhone Duo:** buttons run down the edge, under the clock, so mail gets the full height.
 - **Galaxy Z Fold8 and Z Fold8 Ultra:** list and email meet at the fold. The wide screen adds a side bar.
 
-> [!NOTE]
-> **Version 0.0.3 still shows sample mail only.** The source here connects to a real mailbox, through your own Slim Email server. The next version brings it.
+**[Download the Android beta](https://github.com/DeanOpen/slim-email-mobile/releases)** (`.apk`, Android 8 or newer). The iPhone app comes later.
 
 ### Set it down half open
 
