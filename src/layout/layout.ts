@@ -78,8 +78,8 @@ export const SHORT_MAX = 480;
 export const LIST_MIN = 280;
 export const READER_MIN = 320;
 export const COMPOSER_MIN = 320;
-const FOLD_LIST_MIN = 240;
-const FOLD_READER_MIN = 280;
+/** Beside a fold the list would rather have its whole half than share it with a side bar. */
+const FOLD_LIST_MIN = 300;
 const RAIL = 80;
 const RAIL_SHORT = 64;
 const BOTTOM_BAR = 64;
@@ -93,12 +93,13 @@ interface Device {
   screen?: Screen;
   /** Where a flat inner screen folds from top to bottom. */
   crease?: number | null;
+  hinge?: Rect | null;
   /** The person's own choice for the inner screen. */
   sideBySide?: boolean;
 }
 
 export function layoutFor(
-  width: number, height: number, folded: Posture = "flat", { screen = "single", crease = null, sideBySide = true }: Device = {},
+  width: number, height: number, folded: Posture = "flat", { screen = "single", crease = null, hinge = null, sideBySide = true }: Device = {},
 ): Layout {
   const size = sizeClass(width);
   const short = height < SHORT_MAX;
@@ -107,7 +108,6 @@ export function layoutFor(
   if (screen === "outer") return { size, short, nav: "bottom", panes: 1, posture: "flat", screen, spot };
   // Mid-fold the window can shrink before the news of the fold arrives.
   const posture = folded === "book" && size === "compact" ? "flat" : folded;
-  const nav = size === "compact" ? "bottom" : "rail";
   let panes: Layout["panes"] = width >= THREE_PANE_MIN ? 3 : width >= TWO_PANE_MIN ? 2 : 1;
   if (screen === "inner" && posture === "flat") {
     if (!sideBySide) panes = 1;
@@ -117,6 +117,9 @@ export function layoutFor(
   // with its controls on the other half.
   if (posture === "book") panes = 2;
   if (posture === "tabletop") panes = 1;
+  const half = posture === "book" ? hinge?.x ?? width / 2 : posture === "flat" && panes === 2 ? crease : null;
+  const tight = screen === "inner" && half != null && half - RAIL < FOLD_LIST_MIN;
+  const nav = size === "compact" || tight ? "bottom" : "rail";
   return { size, short, nav, panes, posture, screen, spot };
 }
 
@@ -148,22 +151,26 @@ export function paneRects(
     };
   }
 
-  if (layout.nav === "bottom") {
+  const bottom = layout.nav === "bottom";
+  const barH = BOTTOM_BAR + insetBottom;
+  if (bottom && layout.panes === 1) {
     // An open email or composer uses the whole window, bar included.
-    const navH = BOTTOM_BAR + insetBottom;
     const full: Rect = { x: 0, y: 0, width, height };
     return {
       ...stage(open, full),
-      list: { ...full, height: height - navH },
-      nav: { x: 0, y: height - navH, width, height: navH },
+      list: { ...full, height: height - barH },
+      nav: { x: 0, y: height - barH, width, height: barH },
       deck: null,
       dividers: [],
     };
   }
 
   const railW = (layout.short ? RAIL_SHORT : RAIL) + insetLeft;
-  const nav: Rect = { x: 0, y: 0, width: railW, height };
-  const area: Rect = { x: railW, y: 0, width: width - railW, height };
+  // Half open, the bar stays on its own side of the hinge.
+  const nav: Rect = bottom
+    ? { x: 0, y: height - barH, width: layout.posture === "book" ? hinge?.x ?? width / 2 : width, height: barH }
+    : { x: 0, y: 0, width: railW, height };
+  const area: Rect = bottom ? { x: 0, y: 0, width, height: height - barH } : { x: railW, y: 0, width: width - railW, height };
 
   if (layout.panes === 1) return { ...stage(open, area), nav, deck: null, dividers: [] };
 
@@ -175,12 +182,13 @@ export function paneRects(
   const wanted = sizes[left] ?? atCrease ?? (layout.size === "medium" ? 300
     // A very wide window gives the list some of the room, up to where its lines get long.
     : Math.min(Math.round(area.width * 0.4), Math.max(400, Math.min(480, Math.round(area.width * 0.24)))));
-  // Halves of a small inner screen are under the usual minimums, and the divider still needs room to move.
-  const listMin = atCrease == null ? LIST_MIN : Math.min(FOLD_LIST_MIN, atCrease);
-  const readerMin = atCrease == null ? READER_MIN : Math.min(FOLD_READER_MIN, area.width - atCrease);
-  const listMax = Math.max(listMin, area.width - readerMin - (three ? COMPOSER_MIN : 0));
-  const split = fixed ? hingeSplit(area, width, hinge) : cutAt(area, clamp(wanted, listMin, listMax));
-  const between: Divider = { id: left, x: split.right.x, min: area.x + listMin, max: area.x + listMax, edge: area.x };
+  // Half of a small inner screen can be a little under the usual minimum.
+  const readerMin = atCrease == null ? READER_MIN : Math.min(READER_MIN, area.width - atCrease);
+  const listMax = Math.max(LIST_MIN, area.width - readerMin - (three ? COMPOSER_MIN : 0));
+  const split = fixed ? hingeSplit(area, width, hinge) : cutAt(area, clamp(wanted, LIST_MIN, listMax));
+  // Nothing sits under the far half then, so it goes all the way down.
+  if (bottom && fixed) split.right.height = height;
+  const between: Divider = { id: left, x: split.right.x, min: area.x + LIST_MIN, max: area.x + listMax, edge: area.x };
   const none = { list: null, reader: null, composer: null, nav, deck: null, dividers: fixed ? [] : [between] };
   if (open.composer !== "none") {
     if (three) {

@@ -4,6 +4,8 @@
 .field { min-width: 0; flex: 1; }
 /* The glass and the placeholder already say what this is; the label stays for assistive tech. */
 .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The whole height of the field answers, not just the line of text. */
+.field input { height: 44px; }
 /* The clear button keeps its size; the area around it answers too. */
 .field button { position: relative; }
 .field button::after { position: absolute; inset: -12px; content: ""; }

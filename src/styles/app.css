@@ -61,6 +61,8 @@
     overflow: hidden;
     overscroll-behavior: none;
   }
+  /* Panes wait outside the window. Unless this clips them, a phone counts them as page and reports twice the width. */
+  #root { position: relative; overflow: clip; }
   body {
     font-size: var(--text-base);
     line-height: var(--leading-body);

@@ -55,12 +55,35 @@ describe("a foldable", () => {
     const layout = layoutFor(673, 841, "flat", inner);
     const at = (sizes = {}) => paneRects(layout, 673, 841, { thread: true, composer: "none" }, { crease: 337, sizes });
     expect(at().dividers[0].x).toBe(337);
-    expect(at({ list: 300 }).dividers[0].x).toBe(380);
+    expect(at({ list: 300 }).dividers[0].x).toBe(300);
     for (const list of [1, 5000]) {
       const [d] = at({ list }).dividers;
       expect(d.x).toBeGreaterThanOrEqual(d.min);
       expect(d.x).toBeLessThanOrEqual(d.max);
     }
+  });
+
+  it("gives the list its whole half when a side bar would leave it under 300", () => {
+    const half = (w: number, posture: "flat" | "book" = "flat") => {
+      const hinge = { x: w / 2, y: 0, width: 0, height: 841 };
+      const layout = layoutFor(w, 841, posture, posture === "book" ? { screen: "inner", hinge } : { screen: "inner", crease: w / 2 });
+      return { ...paneRects(layout, w, 841, { thread: true, composer: "none" }, posture === "book" ? { hinge } : { crease: w / 2 }), bar: layout.nav };
+    };
+    for (const posture of ["flat", "book"] as const) {
+      expect([600, 672, 758, 760, 768].map((w) => half(w, posture).bar)).toEqual(["bottom", "bottom", "bottom", "rail", "rail"]);
+      for (const w of [600, 672, 758, 760, 768, 900]) expect(half(w, posture).list!.width).toBeGreaterThanOrEqual(300);
+      expect(half(672, posture).list!.width).toBe(336);
+    }
+    const flat = half(672);
+    expect(flat.reader!.y + flat.reader!.height).toBe(841 - 64);
+  });
+
+  it("keeps the bottom bar off the hinge", () => {
+    const hinge = { x: 330, y: 0, width: 14, height: 841 };
+    const layout = layoutFor(673, 841, "book", { screen: "inner", hinge });
+    const p = paneRects(layout, 673, 841, { thread: true, composer: "none" }, { hinge });
+    expect(p.nav).toEqual({ x: 0, y: 777, width: 330, height: 64 });
+    expect(p.reader).toEqual({ x: 344, y: 0, width: 329, height: 841 });
   });
 
   it("remembers widths for each screen", () => {

@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import i18n, { setLanguage } from "@core/i18n";
 import { setDateFormat } from "@core/lib/dateLocale";
@@ -71,9 +71,9 @@ export default function App() {
   const top: PaneId = composer ? "composer" : threadId != null ? "reader" : "list";
   const bottomNav = layout.nav === "bottom";
   const setup = tab === "onboarding" && (bottomNav || layout.posture === "tabletop");
-  const navHidden = setup || (bottomNav && layout.posture !== "tabletop" && mail && (top !== "list" || selecting));
+  const navHidden = setup || (single && bottomNav && layout.posture !== "tabletop" && mail && (top !== "list" || selecting));
   // A selection swaps the bottom bar for its own.
-  const list = rects.list && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
+  const list = rects.list && single && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
 
   useBackButton([viewing, menu || null, sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
     const ui = useUi.getState();
@@ -169,6 +169,12 @@ function useShared() {
   useEffect(() => {
     // The backend holds its first sync back until there is something on screen.
     void call("ui_ready", {});
+    // The rename notice is for people who had the app under its old name. Later ones still show.
+    try {
+      if (!localStorage.getItem("comail.notice.seen")) localStorage.setItem("comail.notice.seen", "slim-email-rename-2026-12-b");
+    } catch {
+      /* it shows once, then */
+    }
     void checkNotice();
     initSounds();
     return startCommands();
@@ -212,6 +218,7 @@ function Pane({
   const last = useRef<Rect>({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
   if (rect) last.current = rect;
   const r = last.current;
+  const above = r.y + r.height < window.innerHeight - 1;
   const [rises] = useState(rise);
   return (
     <section
@@ -220,7 +227,8 @@ function Pane({
       data-stacked={stacked ? "" : undefined}
       data-rise={rises ? "" : undefined}
       inert={!rect || covered}
-      style={{ left: r.x, top: r.y, width: r.width, height: r.height }}
+      // The bar below a pane already keeps clear of the home indicator.
+      style={{ left: r.x, top: r.y, width: r.width, height: r.height, ...(above ? { "--safe-bottom": "0px" } : undefined) } as CSSProperties}
     >
       {children}
     </section>
