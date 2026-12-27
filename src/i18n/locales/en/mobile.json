@@ -710,7 +710,10 @@
     "directions": "Open in maps",
     "loadFailed": "Couldn't load your calendar",
     "loadFailedHint": "Try again in a moment.",
-    "allDayMore": "{{count}} more all-day events"
+    "allDayMore": "{{count}} more all-day events",
+    "needsOutlook": "Teams needs your Outlook calendar. Microsoft asks for your permission once.",
+    "connectSave": "Connect Outlook and save",
+    "connectLate": "Outlook is connected, but its calendars haven't arrived yet. Save again in a moment."
   },
   "searchScreen": {
     "filters": "Filters",

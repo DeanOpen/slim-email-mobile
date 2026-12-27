@@ -710,7 +710,10 @@
     "directions": "Abrir en mapas",
     "loadFailed": "No se pudo cargar tu calendario",
     "loadFailedHint": "Inténtalo de nuevo en un momento.",
-    "allDayMore": "{{count}} eventos más de todo el día"
+    "allDayMore": "{{count}} eventos más de todo el día",
+    "needsOutlook": "Teams necesita tu calendario de Outlook. Microsoft pide permiso una sola vez.",
+    "connectSave": "Conectar Outlook y guardar",
+    "connectLate": "Outlook está conectado, pero sus calendarios aún no han llegado. Guarda de nuevo en un momento."
   },
   "searchScreen": {
     "filters": "Filtros",

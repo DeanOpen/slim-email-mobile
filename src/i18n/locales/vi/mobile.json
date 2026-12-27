@@ -703,7 +703,10 @@
     "directions": "Mở trong bản đồ",
     "loadFailed": "Không tải được lịch",
     "loadFailedHint": "Hãy thử lại sau giây lát.",
-    "allDayMore": "{{count}} sự kiện cả ngày nữa"
+    "allDayMore": "{{count}} sự kiện cả ngày nữa",
+    "needsOutlook": "Teams cần lịch Outlook của bạn. Microsoft chỉ hỏi quyền một lần.",
+    "connectSave": "Kết nối Outlook và lưu",
+    "connectLate": "Đã kết nối Outlook nhưng lịch chưa tải về. Hãy lưu lại sau giây lát."
   },
   "searchScreen": {
     "filters": "Bộ lọc",

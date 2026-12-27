@@ -8,12 +8,14 @@ import { Switch } from "@kit/switch/switch";
 import { TagInput } from "@kit/tag-input/tag-input";
 import { Textarea } from "@kit/textarea/textarea";
 import { TimePicker } from "@kit/time-picker/time-picker";
+import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import type { CalendarEvent, CreateEventArgs, MeetingProvider } from "@core/ipc/types";
 import {
   changeAllDay, changeEventEndTime, dateInput, eventTimeFields, eventTimeRange, moveEventDate, moveEventStartTime,
 } from "@core/lib/eventFormTime";
 import { parseQuickAdd } from "@core/lib/quickadd";
+import { queryClient } from "@core/queries/client";
 import { useAccounts, useCalendars, useCreateEvent, useUpdateEvent } from "@core/queries/hooks";
 import { reportEventSync, useMeetingProviders } from "@core/queries/meetings";
 import { useUi } from "@core/stores/ui";
@@ -39,7 +41,10 @@ export function EventForm({
   const account = useUi((u) => u.accountFilter);
   const create = useCreateEvent();
   const update = useUpdateEvent();
-  const saving = create.isPending || update.isPending;
+  const [connecting, setConnecting] = useState(false);
+  const saving = connecting || create.isPending || update.isPending;
+  /** Said in the form: a note at the bottom of the screen would be behind it. */
+  const [problem, setProblem] = useState("");
   const providersFor = useMeetingProviders();
   const saved = useRef(false);
   const set = (part: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...part }));
@@ -69,11 +74,39 @@ export function EventForm({
   const said = useMemo(() => (edit ? null : parseQuickAdd(draft.title)), [edit, draft.title]);
   const heard = said?.summary.trim() && said.summary.trim() !== draft.title.trim() ? said : null;
 
-  const save = (close: () => void) => {
+  // Outlook makes the Teams meeting, so its calendar has to be connected first.
+  const unlinked = meeting === "teams" && meeting !== hosted && !!calendars && !calendars.some((x) => x.accountId === accountId);
+  const connect = async (id: number): Promise<number | null> => {
+    await call("connect_calendar", { args: { accountId: id, kind: "microsoft" } });
+    // With a server they arrive here a moment later.
+    for (let i = 0; i < 40; i++) {
+      const own = (await call("list_calendars", { accountId: id })).filter((x) => x.enabled && !x.readOnly);
+      if (own.length) {
+        void queryClient.invalidateQueries({ queryKey: ["calendars"] });
+        return (own.find((x) => x.isDefault) ?? own[0]).id;
+      }
+      await new Promise((done) => setTimeout(done, 500));
+    }
+    throw new Error(t("calendarScreen.connectLate"));
+  };
+
+  const save = async (close: () => void) => {
     if (accountId == null || !range || !draft.title.trim() || saving) return;
+    setProblem("");
+    let calendarId = target?.calendarId ?? null;
+    if (unlinked) {
+      setConnecting(true);
+      try {
+        calendarId = await connect(accountId);
+      } catch (err) {
+        return setProblem(errorMessage(err));
+      } finally {
+        setConnecting(false);
+      }
+    }
     const args: CreateEventArgs = {
       accountId,
-      calendarId: edit ? null : target?.calendarId ?? null,
+      calendarId: edit ? null : calendarId,
       summary: textOf(draft.title, edit?.was.summary) ?? "",
       description: textOf(draft.notes, edit?.was.description),
       location: textOf(draft.place, edit?.was.location),
@@ -96,7 +129,7 @@ export function EventForm({
           message: guests.length ? t(`calendar:${key}.withInvites`, { count: guests.length }) : t(`calendar:${key}.plain`),
         });
       },
-      onError: (err: unknown) => void useUi.getState().pushToast({ kind: "error", message: errorMessage(err) }),
+      onError: (err: unknown) => setProblem(errorMessage(err)),
     };
     if (edit) update.mutate({ ...args, eventId: edit.id, expected: edit.expected, notify: true }, done);
     else create.mutate(args, done);
@@ -126,7 +159,7 @@ export function EventForm({
   return (
     <PaneSheet title={t(edit ? (edit.series ? "calendar:edit.seriesTitle" : "calendar:edit.title") : "calendar:create.title")} region={region} onClose={leave}>
       {(close) => (
-        <form className={c.form} onSubmit={(e) => { e.preventDefault(); save(close); }}>
+        <form className={c.form} onSubmit={(e) => { e.preventDefault(); void save(close); }}>
           <div className={c.titleField}><Input label={t("calendar:create.summary")} placeholder={t("calendar:create.summaryPlaceholder")} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoComplete="off" enterKeyHint="done" /></div>
           {heard && (
             <Button type="button" variant="secondary" className={c.heard} onClick={() => set({ title: heard.summary, when: eventTimeFields(heard.startsAt, heard.endsAt, heard.allDay) })}>
@@ -171,7 +204,7 @@ export function EventForm({
                 options={[...new Set<typeof meeting>([hosted === "teams" ? "teams" : "none", ...(hosted ? [hosted] : []), ...providers])].map((value) => ({ value, label: t(`calendar:meeting.${value}`) }))}
               />
             )}
-            {meeting !== "none" && !draft.link && <p className={c.quiet}>{t(meeting === hosted ? "calendar:meeting.pending" : "calendar:meeting.onSave")}</p>}
+            {meeting !== "none" && !draft.link && <p className={c.quiet}>{t(meeting === hosted ? "calendar:meeting.pending" : unlinked ? "calendarScreen.needsOutlook" : "calendar:meeting.onSave")}</p>}
             {(meeting === "none" || !!draft.link) &&             <Input label={t("calendar:create.joinUrl")} type="url" inputMode="url" placeholder={t("calendar:create.joinUrl")} value={draft.link} onChange={(e) => set({ link: e.target.value })} />}
           </Row>
           <Row icon={MapPin}>
@@ -186,8 +219,9 @@ export function EventForm({
             </Row>
           )}
           <div className={c.save}>
+            {problem && <p role="alert" className={c.wrong}>{problem}</p>}
             <Button type="submit" size="lg" className={s.wide} loading={saving} disabled={!draft.title.trim() || !range || accountId == null}>
-              {t(`calendar:${edit ? "edit" : "create"}.${guests.length ? "saveInvite" : "save"}`)}
+              {unlinked ? t("calendarScreen.connectSave") : t(`calendar:${edit ? "edit" : "create"}.${guests.length ? "saveInvite" : "save"}`)}
             </Button>
           </div>
           {picking && (

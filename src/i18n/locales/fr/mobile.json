@@ -710,7 +710,10 @@
     "directions": "Ouvrir dans Plans",
     "loadFailed": "Impossible de charger votre calendrier",
     "loadFailedHint": "Réessayez dans un instant.",
-    "allDayMore": "{{count}} autres événements sur la journée"
+    "allDayMore": "{{count}} autres événements sur la journée",
+    "needsOutlook": "Teams a besoin de votre calendrier Outlook. Microsoft demande l’autorisation une seule fois.",
+    "connectSave": "Connecter Outlook et enregistrer",
+    "connectLate": "Outlook est connecté, mais ses calendriers ne sont pas encore arrivés. Réessayez dans un instant."
   },
   "searchScreen": {
     "filters": "Filtres",
