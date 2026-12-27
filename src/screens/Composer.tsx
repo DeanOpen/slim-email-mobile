@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useConnection } from "./onboarding/connection";
 import { useTranslation } from "react-i18next";
 import {
   Archive, Bell, BookmarkPlus, CalendarClock, ChevronDown, Clock, Ellipsis, Eye, Paperclip, PenLine, Send, SendHorizontal, Sparkles, TextQuote, Trash2, Type, Video, X,
@@ -735,6 +736,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
 /** Two choices below the times; they only matter once a time is tapped. */
 function LaterOptions({ reply, choice }: { reply: boolean; choice: { done: boolean; hold: boolean } }) {
   const { t } = useTranslation();
+  const alone = useConnection((c) => c.mode !== "server");
   const [, draw] = useState(0);
   const row = (key: "done" | "hold", label: string) => (
     <label className="flex min-h-13 items-center gap-4">
@@ -753,6 +755,7 @@ function LaterOptions({ reply, choice }: { reply: boolean; choice: { done: boole
     <div className="mt-2 border-t border-line-soft pt-2">
       {reply && row("done", t("compose:laterDone"))}
       {row("hold", t("mobile:holdLater"))}
+      {alone && <p className="m-0 pt-2 text-sm text-soft">{t("mobile:sendLaterOpen")}</p>}
     </div>
   );
 }

@@ -11,7 +11,7 @@ plugins {
 
 android {
     namespace = "email.slim.notifications"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
@@ -34,6 +34,7 @@ kotlin {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.6.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     if (withGoogle) {
         implementation("com.google.firebase:firebase-messaging:26.0.3")

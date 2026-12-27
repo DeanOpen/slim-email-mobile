@@ -7,17 +7,20 @@ import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import type { Account, AddPasswordAccountArgs } from "@core/ipc/types";
 import { queryClient } from "@core/queries/client";
+import { useSettings } from "@core/queries/hooks";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { DEMO, leaveDemo } from "../../demo/mode";
 import { useBackButton } from "../../input/useBackButton";
+import { OwnApp } from "../settings/apps";
 import { css as shared, LinkRow } from "../settings/parts";
 import { useConnection } from "./connection";
 import { EmaylerLogo, GOOGLE, MICROSOFT } from "./logos";
 import css from "./onboarding.module.css";
 
 type Servers = Pick<AddPasswordAccountArgs, "imapHost" | "imapPort" | "smtpHost" | "smtpPort">;
-type PasswordProvider = "icloud" | "fastmail" | "other";
+type PasswordProvider = "gmail" | "icloud" | "fastmail" | "other";
 const SERVERS: Record<PasswordProvider, Servers> = {
+  gmail: { imapHost: "imap.gmail.com", imapPort: 993, smtpHost: "smtp.gmail.com", smtpPort: 465 },
   icloud: { imapHost: "imap.mail.me.com", imapPort: 993, smtpHost: "smtp.mail.me.com", smtpPort: 587 },
   fastmail: { imapHost: "imap.fastmail.com", imapPort: 993, smtpHost: "smtp.fastmail.com", smtpPort: 465 },
   other: { imapHost: "", imapPort: 993, smtpHost: "", smtpPort: 587 },
@@ -26,9 +29,10 @@ const SERVERS: Record<PasswordProvider, Servers> = {
 /** Pick a provider, then sign in. The commands are the app's real ones. */
 export function AddAccount({ onAdded }: { onAdded: (account: Account) => void }) {
   const { t } = useTranslation(["mobile", "onboarding"]);
-  const [provider, setProvider] = useState<PasswordProvider | "emayler" | null>(null);
+  const [provider, setProvider] = useState<PasswordProvider | "emayler" | "microsoft" | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState("");
+  const { data: settings } = useSettings();
   const server = useConnection((c) => (c.mode === "server" ? c.server : null));
 
   useBackButton(provider ? 1 : 0, () => setProvider(null));
@@ -44,7 +48,12 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
       await added(await call("start_oauth", { provider: id, signup }));
     } catch (err) {
       const text = errorMessage(err);
-      if (/no OAuth app configured/i.test(text)) setError(t("onboarding.account.notReady"));
+      if (/no OAuth app configured/i.test(text)) {
+        // Without an app of one's own: Google takes an app password instead, Microsoft doesn't.
+        if (id === "gmail") setProvider("gmail");
+        else if (id === "microsoft") setProvider("microsoft");
+        else setError(text);
+      }
       else if (!/cancelled/i.test(text)) setError(text);
     } finally {
       setWaiting(false);
@@ -77,6 +86,22 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
           <div className={css.tight}>
             <Button size="lg" onClick={() => void oauth("emayler", true)}>{t("onboarding:createEmaylerAccount")}</Button>
             <Button size="lg" variant="secondary" onClick={() => void oauth("emayler")}>{t("onboarding:signInWithEmayler")}</Button>
+            <Button variant="ghost" onClick={() => setProvider(null)}>{t("onboarding.account.change")}</Button>
+          </div>
+        )}
+        {failed}
+      </div>
+    );
+  }
+  if (provider === "microsoft") {
+    return (
+      <div className={css.stack}>
+        <h2 className={shared.title} data-sub="">Microsoft</h2>
+        <p className={css.plain}>{t("onboarding.account.microsoftHint")}</p>
+        {settings && <OwnApp s={settings} app="ms" />}
+        {waiting ? wait : (
+          <div className={css.tight}>
+            <Button size="lg" disabled={!settings?.msClientId} onClick={() => void oauth("microsoft")}>{t("onboarding.server.signIn")}</Button>
             <Button variant="ghost" onClick={() => setProvider(null)}>{t("onboarding.account.change")}</Button>
           </div>
         )}
@@ -171,7 +196,7 @@ function PasswordForm({
         void submit();
       }}
     >
-      <h2 className={shared.title} data-sub="">{t(`onboarding.account.${provider}`)}</h2>
+      <h2 className={shared.title} data-sub="">{t(`onboarding.account.${provider === "gmail" ? "google" : provider}`)}</h2>
       {promise}
       <Input label={t("onboarding.account.email")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={form.email} onChange={(e) => type({ email: e.target.value })} />
       <PasswordField

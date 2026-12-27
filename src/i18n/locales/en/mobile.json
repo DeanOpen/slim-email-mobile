@@ -473,7 +473,7 @@
       "disconnect": "Disconnect this device",
       "disconnectHint": "Removes your mail and settings from this device. They stay on your server and your other devices.",
       "offTitle": "Not connected",
-      "offBody": "Your mail comes from your own server. Connect to it to see your mail here.",
+      "offBody": "This phone gets your mail directly. With your own server, notifications and send later also work while the app is closed.",
       "changes_one": "{{count}} change",
       "changes_other": "{{count}} changes",
       "never": "Not yet",
@@ -738,14 +738,14 @@
   },
   "onboarding": {
     "welcome": {
-      "text": "Mail and calendar in one fast app. Your mail never passes through us.",
+      "text": "Your mail and calendar in one app.",
       "server": "Connect to your server",
       "demo": "Try the demo",
-      "needs": "On a phone, Slim Email gets your mail from your own server. You can start one from Slim Email on a computer."
+      "direct": "Add your mail account"
     },
     "server": {
       "title": "Connect to your server",
-      "body": "Scan the code shown in Slim Email on your computer. It signs this device in and checks that the server is really yours.",
+      "body": "Scan the code from Slim Email on your computer.",
       "address": "Server address or link",
       "placeholder": "mail.example.com",
       "find": "Continue",
@@ -753,7 +753,6 @@
       "orType": "Or type its address",
       "empty": "Type the address of your server, or scan the code.",
       "signInTitle": "Sign in to {{name}}",
-      "safety": "The connection and the server's disk are encrypted. Anyone who controls that machine could still read your mail.",
       "user": "User name",
       "password": "Password",
       "show": "Show password",
@@ -763,19 +762,21 @@
       "missing": "Fill in both fields to sign in.",
       "badCode": "This isn't a code from Slim Email. Show a new one on your computer.",
       "confirmTitle": "Connect to {{name}}?",
-      "confirmBody": "This signs the device in to that server. Only go on if the code or link comes from your own server.",
+      "confirmBody": "Only go on if this code is from your own server.",
       "matched": "Its certificate is the one in the code.",
       "trusted": "Its certificate is trusted.",
       "fingerprint": "Certificate",
       "connect": "Connect",
-      "connecting": "Connecting. Your accounts and settings come first, then your mail.",
+      "connecting": "Connecting…",
       "checkTitle": "Check that this is your server",
-      "checkBody": "{{name}} made its own certificate, so its address alone doesn't prove it's yours. Scanning the code is the safest way. Or compare this with Settings, Sync, Server certificate in Slim Email on your computer.",
+      "checkBody": "Compare this with the certificate your computer shows for {{name}}.",
       "checkSame": "I compared it, and every character is the same",
       "homeTitle": "Allow your home network",
-      "homeBody": "This server is in your own network. Android asks before an app may reach devices there. Slim Email only talks to your server.",
+      "homeBody": "Android needs your permission so Slim Email can reach your server.",
       "homeOff": "Slim Email can't reach a server in your home network without this. Allow it in the phone's settings, under Permissions.",
-      "setupTitle": "Set up {{name}}"
+      "setupTitle": "Create a password for your server",
+      "own": "This phone already has its own mail. Remove its accounts in Settings, Accounts, then connect.",
+      "setupBody": "This is a new password, not your email password. You use it to connect your other devices. Your email account comes next."
     },
     "link": {
       "title": "Reinstalled, or can't scan?",
@@ -793,7 +794,7 @@
     "account": {
       "title": "Add your mail account",
       "direct": "Your password stays in this device's secure storage.",
-      "server": "Your sign-in is stored encrypted on {{name}}, which fetches your mail.",
+      "server": "Stored encrypted on {{name}}.",
       "google": "Google",
       "microsoft": "Microsoft",
       "icloud": "iCloud",
@@ -819,11 +820,11 @@
       "missingHost": "Fill in both mail servers.",
       "failed": "Couldn't sign in. {{detail}}",
       "emayler": "Emayler",
-      "notReady": "This sign-in isn't set up in this version yet. Choose another provider, or Other account."
+      "gmailHint": "Create an app password at myaccount.google.com/apppasswords.",
+      "microsoftHint": "Microsoft needs an app ID of your own. You set it up once."
     },
     "done": {
       "title": "You're all set",
-      "body": "Your newest mail comes first. Older mail keeps arriving while you read.",
       "direct": "Direct from your provider",
       "server": "Through {{name}}",
       "another": "Add another account",
@@ -831,9 +832,11 @@
     },
     "notify": {
       "title": "Know when mail arrives",
-      "body": "Slim Email can show a notification for new mail and before a meeting starts. You choose which ones in Settings.",
+      "body": "For new mail and meetings.",
       "allow": "Allow notifications",
-      "skip": "Not now"
+      "skip": "Not now",
+      "asleep": "Android pauses apps to save battery. Allow this to get mail at once.",
+      "open": "Shown while Slim Email is open. With your own server they come any time."
     }
   },
   "languages": {
@@ -902,8 +905,8 @@
   },
   "scan": {
     "title": "Scan the code",
-    "why": "The camera reads the code on your computer’s screen, so you don’t have to type your server’s address.",
-    "private": "It is on only while you scan. No picture is saved or sent.",
+    "why": "To read the code on your computer’s screen.",
+    "private": "Nothing is saved or sent.",
     "allow": "Use the camera",
     "again": "Scan again",
     "type": "Type the address instead",
@@ -1043,5 +1046,6 @@
     "otherServer": {
       "body": "The server at {{url}} isn't the one this device was connected to. Syncing has stopped and nothing was sent to it. Changes that haven't reached your server are kept on this device."
     }
-  }
+  },
+  "sendLaterOpen": "Sent only while Slim Email is open on this phone."
 }

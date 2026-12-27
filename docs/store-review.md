@@ -7,10 +7,10 @@ the App Store guidelines of October 16, 2026 and Google Play's help pages, on De
 
 These stop a release, whatever else is ready.
 
-1. **The app needs the person's own server.** Without one there is only the demo, so the reviewer needs a test server
-   with a test mailbox and its login. The first screen says so.
-2. **Google and Microsoft sign-in need client IDs in the build.** Without them those two rows end in "not set up in
-   this version". Google also has to verify the app for full mail access (its restricted scopes).
+1. **A test mailbox for the reviewer.** The app works with a mail account alone; a server of one's own is optional and adds
+   background notifications and sending later while the app is closed. Reviewers get a mailbox that takes an app password.
+2. **Google and Microsoft sign-in need client IDs in the build.** Without them Google takes an app password and Microsoft
+   asks for an app ID of the person's own. Google also has to verify the app for full mail access (its restricted scopes).
 3. **The privacy policy describes the desktop app.** It says "your computer" throughout and that the app checks GitHub
    for new versions. It has to cover phones, notifications and the keychain or keystore there, and say how to erase
    everything: Settings, Storage and backup. "Gemini", "OpenAI" and the other AI providers are only covered in general.

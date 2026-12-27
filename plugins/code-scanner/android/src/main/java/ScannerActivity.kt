@@ -38,6 +38,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
@@ -97,7 +98,7 @@ class ScannerActivity : AppCompatActivity() {
         preview = Preview.Builder().build().also { it.surfaceProvider = picture.surfaceProvider }
         analysis = ImageAnalysis.Builder()
           .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-          .setResolutionSelector(ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy(Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build())
+          .setResolutionSelector(ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy(Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build())
           .build().also { it.setAnalyzer(reading, ::read) }
         cameras.unbindAll()
         camera = cameras.bindToLifecycle(this, side, preview, analysis)
@@ -116,15 +117,18 @@ class ScannerActivity : AppCompatActivity() {
       val plane = it.planes[0]
       val bytes = ByteArray(plane.buffer.remaining()).also(plane.buffer::get)
       val source = PlanarYUVLuminanceSource(bytes, plane.rowStride, it.height, 0, 0, it.width, it.height, false)
-      val text = try {
-        reader.decode(BinaryBitmap(HybridBinarizer(source)), mapOf(DecodeHintType.TRY_HARDER to true)).text
-      } catch (none: ReaderException) {
-        null
-      } finally {
-        reader.reset()
-      }
+      // A dark terminal shows the code light on dark.
+      val text = decode(source) ?: decode(source.invert())
       if (text != null) runOnUiThread { found(text) }
     }
+  }
+
+  private fun decode(source: LuminanceSource): String? = try {
+    reader.decode(BinaryBitmap(HybridBinarizer(source)), mapOf(DecodeHintType.TRY_HARDER to true)).text
+  } catch (none: ReaderException) {
+    null
+  } finally {
+    reader.reset()
   }
 
   private fun found(text: String) {

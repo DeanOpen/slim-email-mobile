@@ -470,7 +470,7 @@
       "disconnect": "断开此设备",
       "disconnectHint": "从此设备移除邮件和设置。它们仍保留在你的服务器和其他设备上。",
       "offTitle": "未连接",
-      "offBody": "你的邮件来自你自己的服务器。连接后即可在此查看。",
+      "offBody": "此手机直接收取邮件。使用你自己的服务器后，应用关闭时也能收到通知和定时发送。",
       "changes_other": "{{count}} 项更改",
       "never": "尚未",
       "offlineText": "最近 90 天的完整邮件，已加密。更早的邮件在打开时加载。",
@@ -730,14 +730,14 @@
   },
   "onboarding": {
     "welcome": {
-      "text": "邮件和日历，尽在一个快速的应用。你的邮件从不经过我们。",
+      "text": "邮件和日历，尽在一个应用。",
       "server": "连接到你的服务器",
       "demo": "试用演示",
-      "needs": "在手机上，Slim Email 从你自己的服务器获取邮件。你可以在电脑上的 Slim Email 中启动服务器。"
+      "direct": "添加邮件账户"
     },
     "server": {
       "title": "连接到你的服务器",
-      "body": "扫描电脑上 Slim Email 显示的代码。它会登录此设备，并确认服务器确实属于你。",
+      "body": "扫描电脑上 Slim Email 显示的代码。",
       "address": "服务器地址或链接",
       "placeholder": "mail.example.com",
       "find": "继续",
@@ -745,7 +745,6 @@
       "orType": "或输入地址",
       "empty": "请输入服务器地址，或扫描代码。",
       "signInTitle": "登录 {{name}}",
-      "safety": "连接和服务器磁盘均已加密。但控制那台机器的人仍可能读取你的邮件。",
       "user": "用户名",
       "password": "密码",
       "show": "显示密码",
@@ -755,19 +754,21 @@
       "missing": "请填写两个字段以登录。",
       "badCode": "这不是 Slim Email 的代码。请在电脑上显示新的代码。",
       "confirmTitle": "连接到 {{name}}？",
-      "confirmBody": "此设备将登录该服务器。仅当代码或链接来自你自己的服务器时才继续。",
+      "confirmBody": "仅当此代码来自你自己的服务器时才继续。",
       "matched": "其证书与代码中的一致。",
       "trusted": "其证书受信任。",
       "fingerprint": "证书",
       "connect": "连接",
-      "connecting": "正在连接。先同步账户和设置，然后是邮件。",
+      "connecting": "正在连接…",
       "checkTitle": "确认这是你的服务器",
-      "checkBody": "{{name}} 使用自己生成的证书，仅凭地址无法证明它属于你。扫描代码最安全。你也可以在电脑上的 Slim Email 中，将下面的内容与“设置、同步、服务器证书”进行比较。",
+      "checkBody": "与电脑上显示的 {{name}} 证书进行比较。",
       "checkSame": "我已比较，每个字符都相同",
       "homeTitle": "允许访问家庭网络",
-      "homeBody": "此服务器位于你自己的网络中。应用访问其中的设备前，Android 会先询问。Slim Email 只与你的服务器通信。",
+      "homeBody": "需要你在 Android 中允许，Slim Email 才能连接你的服务器。",
       "homeOff": "没有此权限，Slim Email 无法访问家庭网络中的服务器。请在手机设置的“权限”中允许。",
-      "setupTitle": "设置 {{name}}"
+      "setupTitle": "为你的服务器创建密码",
+      "own": "此手机已有自己的邮件。请先在“设置”的“账户”中移除账户，再连接服务器。",
+      "setupBody": "这是一个新密码，不是你的邮箱密码。用它连接你的其他设备。下一步再添加邮箱账户。"
     },
     "link": {
       "title": "重新安装了，或无法扫描？",
@@ -785,7 +786,7 @@
     "account": {
       "title": "添加邮件账户",
       "direct": "密码保存在此设备的安全存储中。",
-      "server": "登录信息加密保存在 {{name}} 上，由它收取你的邮件。",
+      "server": "加密保存在 {{name}} 上。",
       "google": "Google",
       "microsoft": "Microsoft",
       "icloud": "iCloud",
@@ -811,11 +812,11 @@
       "missingHost": "请填写两个邮件服务器。",
       "failed": "无法登录。{{detail}}",
       "emayler": "Emayler",
-      "notReady": "此版本尚未设置这种登录方式。请选择其他服务商，或选择“其他账户”。"
+      "gmailHint": "在 myaccount.google.com/apppasswords 创建应用专用密码。",
+      "microsoftHint": "Microsoft 需要你自己的应用 ID，只需设置一次。"
     },
     "done": {
       "title": "一切就绪",
-      "body": "最新的邮件先到。较早的邮件会在你阅读时陆续到达。",
       "direct": "直接来自你的服务商",
       "server": "通过 {{name}}",
       "another": "添加另一个账户",
@@ -823,9 +824,11 @@
     },
     "notify": {
       "title": "及时知道新邮件",
-      "body": "Slim Email 可以在收到新邮件时以及会议开始前通知你。你可以在设置中选择通知类型。",
+      "body": "用于新邮件和会议。",
       "allow": "允许通知",
-      "skip": "暂不"
+      "skip": "暂不",
+      "asleep": "Android 会暂停应用以省电。允许后可立即收到邮件。",
+      "open": "在 Slim Email 打开时显示。使用你自己的服务器则随时可收到。"
     }
   },
   "languages": {
@@ -894,8 +897,8 @@
   },
   "scan": {
     "title": "扫描二维码",
-    "why": "相机会读取电脑屏幕上的二维码，这样您就不用手动输入服务器地址。",
-    "private": "仅在扫描时开启，不会保存或发送任何图像。",
+    "why": "用于读取电脑屏幕上的代码。",
+    "private": "不会保存或发送任何内容。",
     "allow": "使用相机",
     "again": "重新扫描",
     "type": "手动输入地址",
@@ -1034,5 +1037,6 @@
     "otherServer": {
       "body": "{{url}} 上的服务器不是此设备之前连接的那台。同步已停止，没有向它发送任何内容。尚未到达你服务器的更改会保留在此设备上。"
     }
-  }
+  },
+  "sendLaterOpen": "仅当 Slim Email 在此手机上打开时才会发送。"
 }

@@ -37,6 +37,7 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   // Connected, but the server has no mail account yet: that is what is missing.
   const [step, setStep] = useState<Step>(() => (connection.mode === "server" ? "account" : "welcome"));
   const [asking, setAsking] = useState(false);
+  const [atStart, setAtStart] = useState(true);
   const [way, setWay] = useState<"direct" | "relay">("direct");
   const { data: phone } = useQuery({ queryKey: ["notifyStatus"], queryFn: notify.status, enabled: HOLDS && step === "notify", retry: false });
   const relays = connection.mode === "server" && !!phone?.google && !!serverClient()?.key;
@@ -99,9 +100,9 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
       ),
       body: (
         <div className={css.tight}>
-          <Button size="lg" onClick={() => setStep("server")}>{t("onboarding.welcome.server")}</Button>
-          <Button size="lg" variant="secondary" onClick={startDemo}>{t("onboarding.welcome.demo")}</Button>
-          <p className={css.plain}>{t("onboarding.welcome.needs")}</p>
+          <Button size="lg" onClick={() => setStep("account")}>{t("onboarding.welcome.direct")}</Button>
+          <Button size="lg" variant="secondary" onClick={() => setStep("server")}>{t("onboarding.welcome.server")}</Button>
+          <Button variant="ghost" onClick={startDemo}>{t("onboarding.welcome.demo")}</Button>
           <p className={css.legal}>
             {legal.map((k) => <Button key={k} size="sm" variant="ghost" onClick={() => openLink(LINKS[k])}>{t(`about.${k}`)}</Button>)}
           </p>
@@ -109,18 +110,19 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
       ),
     },
     server: {
-      lead: intro(t("onboarding.server.title"), t("onboarding.server.body")),
-      body: <ConnectServer onConnected={connected} />,
+      // Later steps have a heading of their own.
+      lead: atStart && intro(t("onboarding.server.title"), t("onboarding.server.body")),
+      body: <ConnectServer onConnected={connected} onStep={setAtStart} />,
     },
     account: {
       lead: intro(t("onboarding.account.title")),
       body: <AddAccount onAdded={next} />,
     },
     notify: {
-      lead: intro(t("onboarding.notify.title"), t("onboarding.notify.body")),
+      lead: intro(t("onboarding.notify.title"), t(connection.mode === "server" ? "onboarding.notify.body" : "onboarding.notify.open")),
       body: (
         <div className={css.stack}>
-          <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t(connection.mode === "server" && HOLDS ? relays && way === "relay" ? "notify.relayWhy" : "notify.how" : "settings.notifications.direct")}</span></p>
+          {relays && way === "relay" && <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t("notify.relayWhy")}</span></p>}
           {relays && (
             <div className={shared.group}>
               <PickRow label={t("notify.way")} value={way} options={[["direct", t("notify.ways.direct")], ["relay", t("notify.ways.relay")]]} onChange={setWay} />
@@ -136,7 +138,7 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
       ),
     },
     asleep: {
-      lead: intro(t("notify.asleep"), t("notify.batteryWhy")),
+      lead: intro(t("notify.asleep"), t("onboarding.notify.asleep")),
       body: null,
       foot: (
         <div className={css.tight}>
@@ -146,7 +148,7 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
       ),
     },
     done: {
-      lead: intro(t("onboarding.done.title"), t("onboarding.done.body")),
+      lead: intro(t("onboarding.done.title")),
       body: (
         <div className={shared.group}>
           {accounts?.map((a) => (

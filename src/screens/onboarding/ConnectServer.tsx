@@ -10,11 +10,12 @@ import type { ServerStatus } from "@core/ipc/types";
 import { formatFingerprint, readServerTarget } from "@core/lib/server";
 import { queryClient } from "@core/queries/client";
 import { receiveServerStatus, serverErrorText, suggestOldCopies } from "@core/queries/server";
+import { useAccounts } from "@core/queries/hooks";
 import { useBackButton } from "../../input/useBackButton";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { openAppSettings } from "../../native/scan";
-import { css as shared, Note } from "../settings/parts";
-import { askToReach, find, hostOf, lookAt, mayReach, useOpenedLink, type Found } from "./connection";
+import { css as shared } from "../settings/parts";
+import { askToReach, find, hostOf, lookAt, mayReach, useConnection, useOpenedLink, type Found } from "./connection";
 import { LinkHelp } from "./LinkHelp";
 import css from "./onboarding.module.css";
 import { ScanCode } from "./ScanCode";
@@ -32,7 +33,7 @@ type Step =
  * and refuses to send a code or password to a server that isn't settled.
  * `again`: a connected device signs in once more, at the server it knows.
  */
-export function ConnectServer({ onConnected, again }: { onConnected: (status: ServerStatus) => void; again?: ServerStatus }) {
+export function ConnectServer({ onConnected, again, onStep }: { onConnected: (status: ServerStatus) => void; again?: ServerStatus; /** Whether the page's own heading still fits what is asked. */ onStep?: (first: boolean) => void }) {
   const { t } = useTranslation(["mobile", "server"]);
   const [step, setStep] = useState<Step>(() =>
     again?.url
@@ -49,8 +50,17 @@ export function ConnectServer({ onConnected, again }: { onConnected: (status: Se
   };
   useBackButton(step.at !== "start" && !connecting ? 1 : 0, start);
 
+  const first = step.at === "start" && !connecting;
+  useEffect(() => onStep?.(first), [first, onStep]);
+
+  // Mail this phone fetches itself can't move to a server from here, so the two never mix.
+  const alone = useConnection((c) => c.mode !== "server");
+  const { data: accounts } = useAccounts();
+  const own = alone && !!accounts?.length;
+
   /** `sure`: the certificate the person compared by eye. */
   const look = async (text: string, sure?: string) => {
+    if (own) return setProblem(t("mobile:onboarding.server.own"));
     const target = readServerTarget(text);
     if (!target.ok) return setProblem(t(target.problem === "empty" ? "mobile:onboarding.server.empty" : `server:errors.${target.problem}`));
     setProblem("");
@@ -165,7 +175,6 @@ export function ConnectServer({ onConnected, again }: { onConnected: (status: Se
         <Button type="submit" variant="secondary" size="lg" loading={busy}>{t("mobile:onboarding.server.find")}</Button>
         <LinkHelp />
       </div>
-      <Note>{t("mobile:onboarding.server.safety")}</Note>
       {scanning && <ScanCode onCode={scanned} onClose={() => setScanning(false)} />}
     </form>
   );
@@ -212,7 +221,6 @@ function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login:
   const { t } = useTranslation(["mobile", "server"]);
   const [user, setUser] = useState(login);
   const [password, setPassword] = useState("");
-  const [repeat, setRepeat] = useState("");
   const [code, setCode] = useState(found.setupCode ?? "");
   const [missing, setMissing] = useState("");
   const { url, fingerprint, name } = found;
@@ -241,7 +249,6 @@ function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login:
     const as = user.trim();
     if (!as || !password || (fresh && !code.trim())) return setMissing(t("mobile:onboarding.server.missing"));
     if (fresh && [...password].length < 10) return setMissing(t("server:errors.bad_password"));
-    if (fresh && password !== repeat) return setMissing(t("server:connect.mismatch"));
     onEnter(() => fresh
       ? call("server_set_up", { url, fingerprint, setupCode: code.trim(), login: as, password })
       : call("server_connect", { url, fingerprint, login: as, password }));
@@ -254,7 +261,7 @@ function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login:
   return (
     <form className={css.stack} noValidate onSubmit={submit}>
       <h2 className={shared.title} data-sub="">{t(fresh ? "mobile:onboarding.server.setupTitle" : "mobile:onboarding.server.signInTitle", { name })}</h2>
-      <Note>{t(fresh ? "server:connect.setup" : "mobile:onboarding.server.safety")}</Note>
+      {fresh && <p className={css.plain}>{t("mobile:onboarding.server.setupBody")}</p>}
       {fresh && !found.setupCode && (
         <Input label={t("server:connect.setupCode")} description={t("server:connect.setupCodeHint")} autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} onChange={type(setCode)} />
       )}
@@ -267,7 +274,6 @@ function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login:
         value={password}
         onChange={type(setPassword)}
       />
-      {fresh && <PasswordField label={t("server:connect.repeat")} messages={words} autoComplete="new-password" value={repeat} onChange={type(setRepeat)} />}
       {missing ? <p role="alert" className={shared.error}>{missing}</p> : failed}
       <div className={css.tight}>
         <Button type="submit" size="lg">{t(fresh ? "server:connect.create" : "mobile:onboarding.server.signIn")}</Button>

@@ -473,7 +473,7 @@
       "disconnect": "Déconnecter cet appareil",
       "disconnectHint": "Retire vos e-mails et réglages de cet appareil. Ils restent sur votre serveur et vos autres appareils.",
       "offTitle": "Non connecté",
-      "offBody": "Vos e-mails viennent de votre propre serveur. Connectez-vous pour les voir ici.",
+      "offBody": "Ce téléphone reçoit vos e-mails directement. Avec votre propre serveur, les notifications et l’envoi différé marchent aussi quand l’app est fermée.",
       "changes_one": "{{count}} modification",
       "changes_other": "{{count}} modifications",
       "never": "Pas encore",
@@ -738,14 +738,14 @@
   },
   "onboarding": {
     "welcome": {
-      "text": "E-mail et calendrier dans une app rapide. Vos e-mails ne passent jamais par nous.",
+      "text": "Vos e-mails et votre agenda dans une seule app.",
       "server": "Se connecter à votre serveur",
       "demo": "Essayer la démo",
-      "needs": "Sur un téléphone, Slim Email reçoit vos e-mails de votre propre serveur. Vous pouvez en démarrer un depuis Slim Email sur un ordinateur."
+      "direct": "Ajouter votre compte e-mail"
     },
     "server": {
       "title": "Se connecter à votre serveur",
-      "body": "Scannez le code affiché dans Slim Email sur votre ordinateur. Il connecte cet appareil et vérifie que le serveur est bien le vôtre.",
+      "body": "Scannez le code affiché par Slim Email sur votre ordinateur.",
       "address": "Adresse ou lien du serveur",
       "placeholder": "mail.example.com",
       "find": "Continuer",
@@ -753,7 +753,6 @@
       "orType": "Ou saisissez son adresse",
       "empty": "Saisissez l’adresse de votre serveur, ou scannez le code.",
       "signInTitle": "Se connecter à {{name}}",
-      "safety": "La connexion et le disque du serveur sont chiffrés. Toute personne contrôlant cette machine pourrait quand même lire vos e-mails.",
       "user": "Nom d’utilisateur",
       "password": "Mot de passe",
       "show": "Afficher le mot de passe",
@@ -763,19 +762,21 @@
       "missing": "Remplissez les deux champs pour vous connecter.",
       "badCode": "Ce code ne vient pas de Slim Email. Affichez-en un nouveau sur votre ordinateur.",
       "confirmTitle": "Se connecter à {{name}} ?",
-      "confirmBody": "Cet appareil va se connecter à ce serveur. Continuez seulement si le code ou le lien vient de votre propre serveur.",
+      "confirmBody": "Continuez seulement si ce code vient de votre propre serveur.",
       "matched": "Son certificat est celui du code.",
       "trusted": "Son certificat est de confiance.",
       "fingerprint": "Certificat",
       "connect": "Se connecter",
-      "connecting": "Connexion en cours. Vos comptes et réglages arrivent d’abord, puis vos e-mails.",
+      "connecting": "Connexion…",
       "checkTitle": "Vérifiez que c’est votre serveur",
-      "checkBody": "{{name}} a créé son propre certificat, donc son adresse seule ne prouve pas que c’est le vôtre. Scanner le code est le plus sûr. Ou comparez ceci avec Réglages, Synchronisation, Certificat du serveur dans Slim Email sur votre ordinateur.",
+      "checkBody": "Comparez avec le certificat de {{name}} affiché sur votre ordinateur.",
       "checkSame": "J’ai comparé, et tous les caractères sont identiques",
       "homeTitle": "Autorisez votre réseau domestique",
-      "homeBody": "Ce serveur est sur votre propre réseau. Android demande avant qu’une app puisse joindre les appareils qui s’y trouvent. Slim Email ne parle qu’à votre serveur.",
+      "homeBody": "Android demande votre accord pour que Slim Email joigne votre serveur.",
       "homeOff": "Sans cela, Slim Email ne peut pas joindre un serveur de votre réseau domestique. Autorisez-le dans les réglages du téléphone, sous Autorisations.",
-      "setupTitle": "Configurer {{name}}"
+      "setupTitle": "Créez un mot de passe pour votre serveur",
+      "own": "Ce téléphone a déjà ses propres e-mails. Supprimez ses comptes dans Réglages, Comptes, puis connectez-vous.",
+      "setupBody": "C’est un nouveau mot de passe, pas celui de votre e-mail. Il sert à connecter vos autres appareils. Votre compte e-mail vient ensuite."
     },
     "link": {
       "title": "Réinstallé, ou impossible de scanner ?",
@@ -793,7 +794,7 @@
     "account": {
       "title": "Ajoutez votre compte e-mail",
       "direct": "Votre mot de passe reste dans le stockage sécurisé de cet appareil.",
-      "server": "Votre connexion est stockée chiffrée sur {{name}}, qui récupère vos e-mails.",
+      "server": "Enregistré chiffré sur {{name}}.",
       "google": "Google",
       "microsoft": "Microsoft",
       "icloud": "iCloud",
@@ -819,11 +820,11 @@
       "missingHost": "Renseignez les deux serveurs de messagerie.",
       "failed": "Connexion impossible. {{detail}}",
       "emayler": "Emayler",
-      "notReady": "Cette connexion n’est pas encore configurée dans cette version. Choisissez un autre fournisseur, ou Autre compte."
+      "gmailHint": "Créez un mot de passe d’application sur myaccount.google.com/apppasswords.",
+      "microsoftHint": "Microsoft demande votre propre ID d’application, à configurer une seule fois."
     },
     "done": {
       "title": "Tout est prêt",
-      "body": "Les e-mails les plus récents arrivent d’abord. Les plus anciens suivent pendant votre lecture.",
       "direct": "Directement depuis votre fournisseur",
       "server": "Via {{name}}",
       "another": "Ajouter un autre compte",
@@ -831,9 +832,11 @@
     },
     "notify": {
       "title": "Soyez averti des nouveaux e-mails",
-      "body": "Slim Email peut vous avertir d’un nouvel e-mail et avant une réunion. Vous choisissez lesquels dans Réglages.",
+      "body": "Pour les nouveaux e-mails et les réunions.",
       "allow": "Autoriser les notifications",
-      "skip": "Pas maintenant"
+      "skip": "Pas maintenant",
+      "asleep": "Android met les applis en pause pour économiser la batterie. Autorisez ceci pour recevoir vos e-mails aussitôt.",
+      "open": "Affichées quand Slim Email est ouvert. Avec votre propre serveur, elles arrivent à tout moment."
     }
   },
   "languages": {
@@ -902,8 +905,8 @@
   },
   "scan": {
     "title": "Scanner le code",
-    "why": "L’appareil photo lit le code affiché sur votre ordinateur, pour vous éviter de saisir l’adresse du serveur.",
-    "private": "Il n’est actif que pendant le scan. Aucune image n’est enregistrée ni envoyée.",
+    "why": "Pour lire le code sur l’écran de votre ordinateur.",
+    "private": "Rien n’est enregistré ni envoyé.",
     "allow": "Utiliser l’appareil photo",
     "again": "Scanner à nouveau",
     "type": "Saisir l’adresse",
@@ -1043,5 +1046,6 @@
     "otherServer": {
       "body": "Le serveur à l’adresse {{url}} n’est pas celui auquel cet appareil était connecté. La synchronisation est arrêtée et rien ne lui a été envoyé. Les modifications qui n’ont pas atteint votre serveur sont gardées sur cet appareil."
     }
-  }
+  },
+  "sendLaterOpen": "Envoyé seulement quand Slim Email est ouvert sur ce téléphone."
 }

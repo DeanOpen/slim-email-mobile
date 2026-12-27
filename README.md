@@ -44,7 +44,7 @@ Connect a Galaxy to a monitor and the app spreads out: right-click menus, button
 
 The touch-first interface shares its data layer, stores, translations and UI kit with the [desktop app](https://github.com/NextOSP/comail), which is included as a submodule in `vendor/comail`.
 
-On a phone it gets its mail from the person's own Slim Email server. The mail engine of the desktop app runs in it and keeps an encrypted copy, so reading, writing and sorting also work offline; changes go up once the server answers. In a browser, and behind "Try the demo", it shows sample mail.
+On a phone the mail engine of the desktop app runs in it and keeps an encrypted copy, so reading, writing and sorting also work offline. It gets its mail straight from the mail provider, or through the person's own Slim Email server. The server is optional: with it, notifications and sending later also work while the app is closed, and all devices share their settings. In a browser, and behind "Try the demo", it shows sample mail.
 
 ## Run it
 
