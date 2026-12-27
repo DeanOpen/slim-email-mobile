@@ -96,11 +96,11 @@
 .itemTime { display: grid; justify-items: start; font-size: var(--text-sm); line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .edge { align-self: stretch; width: 3px; border-radius: 2px; background: var(--cal); }
 .item[data-dim] .edge { opacity: .45; }
-.itemText { display: grid; min-width: 0; gap: 2px; }
+.itemText { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .itemTitle { display: -webkit-box; overflow: hidden; font-weight: 500; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .item[data-off] .itemTitle { text-decoration: line-through; }
 .itemMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--text-secondary); font-size: var(--text-sm); }
-.itemPlace { display: flex; min-width: 0; align-items: center; gap: 4px; }
+.itemPlace { display: flex; min-width: 0; max-width: 100%; align-items: center; gap: 4px; }
 .itemPlace > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* Event sheet */
