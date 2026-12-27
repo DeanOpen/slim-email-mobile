@@ -13,6 +13,20 @@ struct Size: Encodable, Equatable {
   }
 }
 
+struct Box: Encodable, Equatable {
+  let x: Double
+  let y: Double
+  let width: Double
+  let height: Double
+
+  init(_ rect: CGRect) {
+    x = Double(rect.minX)
+    y = Double(rect.minY)
+    width = Double(rect.width)
+    height = Double(rect.height)
+  }
+}
+
 struct FoldFact: Encodable, Equatable {
   let vertical: Bool
   let half: Bool
@@ -29,6 +43,7 @@ struct Facts: Encodable, Equatable {
   var seq = 0
   var ready = false
   var folds: [FoldFact] = []
+  var taken: [Box] = []
   var hinge = false
   /// Only a hinge that says it is closed or open tells the screens apart. Nil means it can't.
   var closed: Bool?
@@ -43,6 +58,8 @@ struct Facts: Encodable, Equatable {
 final class FoldWatcher: UIView {
   var onChange: (() -> Void)?
   private(set) var folds: [FoldFact] = []
+  /// Where the camera, the clock and the like sit. They take a corner, while the safe area gives up the whole edge.
+  private(set) var taken: [Box] = []
 
   override func updateConstraints() {
     super.updateConstraints()
@@ -59,8 +76,14 @@ final class FoldWatcher: UIView {
           width: Double(region.frame.width),
           height: Double(region.frame.height))
       }
+      taken = reservedRegions(kind: .occlusion).map { Box($0.frame) }
     }
     onChange?()
+  }
+
+  override func safeAreaInsetsDidChange() {
+    super.safeAreaInsetsDidChange()
+    setNeedsUpdateConstraints()
   }
 
   override func layoutSubviews() {
@@ -120,6 +143,7 @@ class WindowFoldPlugin: Plugin {
     now.seq = last.seq
     now.ready = window != nil
     now.folds = watcher.folds
+    now.taken = watcher.taken
     now.hinge = hinge
     now.closed = closed
     now.builtIn = window == nil || window?.screen === UIScreen.main
@@ -129,6 +153,9 @@ class WindowFoldPlugin: Plugin {
     if now == last { return }
     now.seq += 1
     last = now
+    #if DEBUG
+    NSLog("window-fold %@ safe %@", String(describing: now), NSCoder.string(for: watcher.safeAreaInsets))
+    #endif
     try? trigger("change", data: now)
   }
 }
