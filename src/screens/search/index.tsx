@@ -26,7 +26,6 @@ import { Highlight } from "./Highlight";
 import { useAiFilter } from "./useAiFilter";
 import s from "../calendar/screen.module.css";
 import css from "./search.module.css";
-import "./strings";
 
 const LIMIT = 60; // what the shared query asks for
 

@@ -11,7 +11,6 @@ import { PasswordField } from "../../kit/password-field/password-field";
 import { css as shared, LinkRow } from "../settings/parts";
 import { useConnection } from "./connection";
 import css from "./onboarding.module.css";
-import "./strings";
 
 type Servers = Pick<AddPasswordAccountArgs, "imapHost" | "imapPort" | "smtpHost" | "smtpPort">;
 type PasswordProvider = "icloud" | "fastmail" | "other";

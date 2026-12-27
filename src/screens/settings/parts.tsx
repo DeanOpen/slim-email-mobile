@@ -20,8 +20,6 @@ import { IconButton } from "../../ui/basics";
 import { Sheet } from "../../ui/Sheet";
 import { useConnection } from "../onboarding/connection";
 import css from "./parts.module.css";
-import "./strings";
-import "./strings-more";
 
 export { css };
 
