@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AlignLeft, CalendarDays, Clock, MapPin, Sparkles, Users, Video, type LucideIcon } from "lucide-react";
 import { Button } from "@kit/button/button";
@@ -115,6 +115,13 @@ export function EventForm({
     if (!saved.current && JSON.stringify(draft) !== JSON.stringify(start)) onDropped(draft);
     onClose();
   };
+
+  // Asked to show a day (from a widget, say): an untouched form gets out of the way, a started one stays.
+  const wantedDay = useUi((u) => u.calendarFocusDay);
+  useEffect(() => {
+    if (wantedDay != null && JSON.stringify(draft) === JSON.stringify(start)) onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantedDay]);
 
   const day = (field: "date" | "endDate", label: string) => (
     <Button type="button" variant="ghost" className={c.dayPick} aria-haspopup="dialog" aria-label={`${label}, ${shortDate(noon(when[field]))}`} onClick={() => setPicking(field)}>
