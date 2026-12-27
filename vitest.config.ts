@@ -9,5 +9,5 @@ export default defineConfig({
     },
     dedupe: ["i18next", "react", "react-i18next"],
   },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  test: { environment: "node", include: ["src/**/*.test.ts", "test/**/*.test.ts"] },
 });
