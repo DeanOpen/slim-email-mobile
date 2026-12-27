@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft, ChevronDown, ChevronUp, FileText, Forward, MailOpen, MoreHorizontal, PenLine, Reply, ReplyAll, Star, X,
+  ArrowLeft, ChevronDown, ChevronUp, FileText, MailOpen, MoreHorizontal, PenLine, Reply, Star, X,
 } from "lucide-react";
-import type { MessageDetail, ThreadDetail } from "@core/ipc/types";
+import type { MessageDetail } from "@core/ipc/types";
 import { addressName, formatSize, longTime, relativeTime } from "@core/lib/format";
 import { splitQuotedTail } from "@core/lib/quotes";
 import { displaySubject } from "@core/lib/subject";
@@ -15,10 +15,12 @@ import { Button } from "@kit/button/button";
 import { Skeleton } from "@kit/skeleton/skeleton";
 import { attachTouch, type TouchHandlers } from "../input/touch";
 import type { Layout } from "../layout/layout";
-import { act, answerThread, continueDraft, markOpened, step, threadActions, type ThreadAction } from "../state/actions";
+import { act, answerActions, continueDraft, markOpened, step, threadActions, type ThreadAction } from "../state/actions";
+import { useLook } from "../state/look";
 import { useMobile } from "../state/mobile";
-import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
+import { Avatar, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
+import { ToolbarActions } from "../ui/ReaderToolbar";
 import { MailFrame, openLink } from "./MailFrame";
 import { QuoteToggle } from "./QuoteToggle";
 
@@ -68,7 +70,9 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
   useEffect(() => attachTouch(scroller.current!, swipe), [swipe]);
 
   const actions = threadActions([id], "reader");
-  const replies = replyActions(detail, t);
+  const answers = answerActions(id);
+  const toolbar = useLook((s) => s.toolbar);
+  const all: Record<string, ThreadAction> = { ...actions, ...answers };
   const openSheet = useMobile((s) => s.openSheet);
   const more: ThreadAction = {
     id: "more", icon: MoreHorizontal, label: t("mobile:more"), run: () => openSheet({ kind: "thread", ids: [id] }, "reader"),
@@ -128,10 +132,8 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
           className="flex shrink-0 items-center gap-1 border-t border-line-soft bg-bg1 px-2 py-1"
           style={{ paddingBottom: "calc(var(--safe-bottom) + 4px)", paddingRight: "calc(var(--safe-right) + 8px)" }}
         >
-          <div className="flex min-w-0 flex-1">
-            {[actions.archive, actions.trash, actions.snooze, more].map((a) => <BarButton key={a.id} action={a} bare={layout.short} className="max-w-18" />)}
-          </div>
-          <TextButton primary className="ml-auto px-5!" disabled={!detail} onClick={replies[0].run}>
+          <ToolbarActions actions={toolbar.map((x) => all[x])} more={more} bare={layout.short} />
+          <TextButton primary className="ml-auto px-5!" disabled={!detail} onClick={answers.reply.run}>
             <Reply size={20} strokeWidth={1.75} aria-hidden />
             {t("mobile:reply")}
           </TextButton>
@@ -140,21 +142,13 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
       {live && !composing && (
         <InDeck>
           <div className="grid h-full auto-rows-fr grid-cols-4 gap-2 p-3">
-            <DeckButton action={replies[0]} primary />
-            {[replies[1], replies[2], actions.archive, actions.snooze, actions.trash, actions.read, more].map((a) => <DeckButton key={a.id} action={a} />)}
+            <DeckButton action={answers.reply} primary />
+            {[answers.replyAll, answers.forward, actions.archive, actions.snooze, actions.trash, actions.read, more].map((a) => <DeckButton key={a.id} action={a} />)}
           </div>
         </InDeck>
       )}
     </>
   );
-}
-
-function replyActions(detail: ThreadDetail | undefined, t: (k: string) => string): ThreadAction[] {
-  return [
-    { id: "reply", icon: Reply, label: t("mobile:reply"), run: () => answerThread(detail, "reply") },
-    { id: "replyAll", icon: ReplyAll, label: t("mobile:replyAll"), run: () => answerThread(detail, "reply_all") },
-    { id: "forward", icon: Forward, label: t("mobile:forward"), run: () => answerThread(detail, "forward") },
-  ];
 }
 
 /** Text reflows when the pane changes width; stay at the same place in it. */

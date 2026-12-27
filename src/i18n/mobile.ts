@@ -29,6 +29,10 @@ export const en = {
   unread: "Mark unread",
   spam: "Report spam",
   notSpam: "Not spam",
+  short: { read: "Read", unread: "Unread", spam: "Spam" },
+  divider: {
+    list: "Width of the list", composer: "Width of the writing pane", answer: "Width of the reply", settings: "Width of the settings menu", agenda: "Width of the agenda",
+  },
   toInbox: "Move to inbox",
   unsnooze: "Unsnooze",
   more: "More",

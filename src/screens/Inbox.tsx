@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Check, CheckCheck, ChevronDown, CloudOff, Inbox as InboxIcon, MoreHorizontal, Paperclip, PenLine, RefreshCw, Star, X } from "lucide-react";
+import { Check, CheckCheck, ChevronDown, CloudOff, Inbox as InboxIcon, MoreHorizontal, PenLine, RefreshCw, X } from "lucide-react";
 import type { Address, ThreadSummary } from "@core/ipc/types";
 import { accountLabel, addressName, dateGroup, participantSummary, relativeTime } from "@core/lib/format";
 import { activeInboxTabKey, inboxNavTab, inboxTabOrder } from "@core/lib/splitOrder";
@@ -20,9 +20,11 @@ import { StretchRefresh } from "../kit/stretch-refresh/stretch-refresh";
 import { SwipeActions, SwipeActionsRow, type SwipeAction as RowAction } from "../kit/swipe-actions/swipe-actions";
 import type { Layout } from "../layout/layout";
 import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction } from "../state/actions";
+import { composeFloats, useLook } from "../state/look";
 import { useMobile, type SwipeAction } from "../state/mobile";
 import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
+import { pictureColumn, pictureSize, RowText, useRowLook, type RowLook } from "./RowText";
 
 export function Inbox({ layout }: { layout: Layout }) {
   const { t } = useTranslation();
@@ -75,6 +77,8 @@ export function Inbox({ layout }: { layout: Layout }) {
     known.current = { list, last: threads.at(-1)?.id ?? -1 };
   }, [list, threads]);
   let group = "";
+  const look = useRowLook();
+  const floating = useLook((s) => composeFloats(s, layout)) && !selecting;
   return (
     <>
       <Header layout={layout} selecting={selecting} syncing={syncing} onRefresh={refresh} ids={threads.map((x) => x.id)} />
@@ -92,8 +96,8 @@ export function Inbox({ layout }: { layout: Layout }) {
         ) : threads.length === 0 ? (
           <Empty icon={<InboxIcon size={26} strokeWidth={1.75} />} title={t("mobile:emptyTitle")} body={view === "inbox" ? t("mobile:emptyBody") : undefined} />
         ) : (
-          <div className="pb-6">
-            <SwipeActions key={list} className="[--swipe-actions-inset:4.875rem]" label={t("mobile:conversations")}>
+          <div className={floating ? "pb-20" : "pb-6"} style={{ "--picture-column": pictureColumn(look) } as CSSProperties}>
+            <SwipeActions key={list} className="[--swipe-actions-inset:var(--picture-column)]" label={t("mobile:conversations")}>
               {threads.flatMap((thread, i) => {
                 const g = dateGroup(thread.lastMessageAt);
                 const row = (
@@ -102,6 +106,7 @@ export function Inbox({ layout }: { layout: Layout }) {
                     thread={thread}
                     self={self}
                     swipe={swipe}
+                    look={look}
                     grow={i < before}
                     selecting={selecting}
                     selected={selection.includes(thread.id)}
@@ -119,6 +124,16 @@ export function Inbox({ layout }: { layout: Layout }) {
         <LoadMore more={query.hasNextPage} onMore={() => void query.fetchNextPage()} />
       </StretchRefresh>
 
+      {floating && (
+        <IconButton
+          icon={PenLine}
+          label={t("mobile:compose")}
+          variant="primary"
+          className="absolute! right-4 h-12 w-12! shadow-float"
+          style={{ borderRadius: "1rem", bottom: layout.nav === "bottom" ? "1rem" : "calc(1rem + var(--safe-bottom))" }}
+          onClick={() => newMessage()}
+        />
+      )}
       {selecting && !deck && (
         <div
           role="toolbar"
@@ -151,6 +166,7 @@ function Header({
   const view = useUi((s) => s.view);
   const accountId = useUi((s) => s.accountFilter);
   const count = useUi((s) => s.selection.length);
+  const composeWide = useLook((s) => s.composeWide);
   const { data: accounts } = useAccounts();
   const account = accounts?.find((a) => a.id === accountId);
   const openSheet = useMobile((s) => s.openSheet);
@@ -188,7 +204,7 @@ function Header({
         <RefreshCw size={20} strokeWidth={1.75} aria-hidden style={syncing ? { animation: "spin 900ms linear infinite" } : undefined} />
       </Button>
       {/* Beside the rail there is room up here; phones have the pen in the bottom bar. */}
-      {layout.nav !== "bottom" && layout.posture !== "tabletop" && (
+      {composeWide === "header" && layout.nav !== "bottom" && layout.posture !== "tabletop" && (
         <Button aria-label={t("mobile:compose")} title={t("mobile:compose")} onClick={() => newMessage()} className="w-10 shrink-0 p-0! @min-[22rem]:w-auto @min-[22rem]:px-3!">
           <PenLine size={18} strokeWidth={1.75} aria-hidden />
           <span className="hidden @min-[22rem]:inline">{t("mobile:compose")}</span>
@@ -292,6 +308,7 @@ interface RowProps {
   thread: ThreadSummary;
   self: Set<string>;
   swipe: { left: SwipeAction; right: SwipeAction };
+  look: RowLook;
   /** Opens its height on arrival. */
   grow: boolean;
   selecting: boolean;
@@ -314,7 +331,7 @@ function rowActions(action: SwipeAction, id: number): RowAction[] {
   }];
 }
 
-const Row = memo(function Row({ thread, self, swipe, grow, selecting, selected, current, cursor }: RowProps) {
+const Row = memo(function Row({ thread, self, swipe, look, grow, selecting, selected, current, cursor }: RowProps) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const unread = thread.unreadCount > 0;
@@ -322,6 +339,7 @@ const Row = memo(function Row({ thread, self, swipe, grow, selecting, selected, 
   const name = participantSummary(thread.participants, self) || addressName(who);
   const id = thread.id;
   const actions = threadActions([id], "list");
+  const size = pictureSize(look);
   const toggle = () => useUi.getState().toggleSelect(id);
   const menu = (x: number, y: number) => useMobile.getState().openSheet({ kind: "thread", ids: [id], at: { x, y } }, "list");
   const spoken = [
@@ -347,11 +365,11 @@ const Row = memo(function Row({ thread, self, swipe, grow, selecting, selected, 
           aria-pressed={selected}
           aria-label={t(selected ? "mobile:deselect" : "mobile:select", { name })}
           onClick={toggle}
-          className="grid w-[4.875rem] shrink-0 items-center justify-end pr-3"
+          className={cx("grid w-(--picture-column) shrink-0 items-center justify-end", look.density === "compact" || !look.pictures ? "pr-2.5" : "pr-3")}
         >
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
-              key={selected ? "on" : selecting ? "off" : "face"}
+              key={selected ? "on" : selecting || !look.pictures ? "off" : "face"}
               className="grid"
               initial={{ opacity: 0, scale: still ? 1 : 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -359,11 +377,11 @@ const Row = memo(function Row({ thread, self, swipe, grow, selecting, selected, 
               transition={still ? { duration: 0 } : motionTokens.spring.snappy}
             >
               {selected ? (
-                <span className="grid size-11 place-items-center rounded-full bg-accent text-on-accent"><Check size={22} strokeWidth={2} aria-hidden /></span>
-              ) : selecting ? (
-                <span className="size-11 rounded-full border-2 border-line-strong" />
+                <span className="grid place-items-center rounded-full bg-accent text-on-accent" style={{ width: size, height: size }}><Check size={size / 2 + 2} strokeWidth={2} aria-hidden /></span>
+              ) : selecting || !look.pictures ? (
+                <span className="rounded-full border-2 border-line-strong" style={{ width: size, height: size }} />
               ) : (
-                <Avatar person={who} />
+                <Avatar person={who} size={size} />
               )}
             </motion.span>
           </AnimatePresence>
@@ -378,27 +396,24 @@ const Row = memo(function Row({ thread, self, swipe, grow, selecting, selected, 
             else if (ui.selection.length > 0 || e.metaKey || e.ctrlKey) ui.toggleSelect(id);
             else void openRow(id);
           }}
-          className="min-w-0 flex-1 py-3 pr-4 text-left"
+          className={cx("min-w-0 flex-1 pr-4 text-left", look.density === "compact" ? "py-1.5" : "py-3")}
         >
-          <span className={cx("flex items-baseline gap-2", !selecting && "mouse:group-hover:pr-30")}>
-            <span className={cx("min-w-0 truncate", unread ? "font-medium" : "text-soft")}>{name}</span>
-            {thread.messageCount > 1 && <span className="shrink-0 text-xs text-muted tabular-nums">{thread.messageCount}</span>}
-            <span className={cx("ml-auto shrink-0 text-xs tabular-nums", !selecting && "mouse:group-hover:hidden", unread ? "font-medium text-accent" : "text-muted")}>
-              {relativeTime(thread.lastMessageAt)}
-            </span>
-          </span>
-          <span className={cx("block truncate text-sm", unread ? "font-medium" : "text-soft")}>
-            {displaySubject(thread.subject) || t("thread:noSubject")}
-          </span>
-          <span className="flex items-center gap-1.5 text-sm text-muted">
-            <span className="min-w-0 flex-1 truncate">{thread.snippet}</span>
-            {thread.hasAttachments && <Paperclip size={16} strokeWidth={1.75} className="shrink-0" aria-hidden />}
-            {thread.isStarred && <Star size={16} strokeWidth={1.75} className="shrink-0 fill-star text-star" aria-hidden />}
-          </span>
+          <RowText
+            look={look}
+            name={name}
+            count={thread.messageCount}
+            unread={unread}
+            time={relativeTime(thread.lastMessageAt)}
+            subject={displaySubject(thread.subject) || t("thread:noSubject")}
+            snippet={thread.snippet}
+            files={thread.hasAttachments}
+            starred={thread.isStarred}
+            hover={!selecting}
+          />
         </button>
         {/* With a mouse there is no swipe: the same actions appear on hover. */}
         {!selecting && (
-          <div className="absolute top-2.5 right-3 hidden mouse:group-hover:flex">
+          <div className={cx("absolute right-3 hidden mouse:group-hover:flex", look.density === "compact" ? "top-1" : "top-2.5")}>
             {[actions.archive, actions.snooze, actions.trash].map((a) => (
               <button key={a.id} type="button" tabIndex={-1} aria-label={a.label} title={a.label} onClick={a.run} className="grid size-7 place-items-center rounded-lg text-soft over:bg-bg3 over:text-ink">
                 <a.icon size={18} strokeWidth={1.75} aria-hidden />

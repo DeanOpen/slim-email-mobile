@@ -1,0 +1,26 @@
+/* Stays in view while the choices below it change what it shows. */
+.preview { display: grid; gap: var(--space-3); margin-inline: calc(var(--space-4) * -1); padding: 0 var(--space-4) var(--space-3); background: var(--background); }
+.preview[data-stays] { position: sticky; z-index: 2; top: calc(var(--space-1) * -1); box-shadow: 0 1px 0 var(--border-subtle); }
+.stage { overflow: hidden; }
+.scaled { display: flex; gap: 24px; transform-origin: 0 0; font-size: var(--text-base); }
+.device { position: relative; display: flex; height: 100%; flex: none; flex-direction: column; overflow: hidden; border: 2px solid var(--border-strong); border-radius: 28px; background: var(--background); }
+.row { flex-direction: row; }
+.list { display: flex; width: 330px; flex: none; border-right: 1px solid var(--border); }
+.pane { position: relative; display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; overflow: hidden; }
+.head { display: flex; height: 60px; flex: none; align-items: center; justify-content: space-between; padding: 0 12px 0 18px; font-size: var(--text-xl); font-weight: 500; }
+.mail { display: flex; flex: none; align-items: center; gap: 12px; padding-inline: 16px; }
+.bar { display: flex; flex: none; align-items: center; justify-content: center; gap: 12px; padding: 8px 12px 12px; background: var(--background); }
+.tabs { display: flex; border-radius: 16px; background: var(--surface-muted); }
+.tab { display: grid; width: 52px; height: 48px; place-items: center; border-radius: 16px; color: var(--text-secondary); }
+.tab[data-on] { background: color-mix(in oklab, var(--accent) 24%, var(--surface)); color: var(--foreground); }
+.rail { display: flex; width: 76px; flex: none; flex-direction: column; align-items: center; gap: 10px; border-right: 1px solid var(--border-subtle); padding-top: 16px; background: var(--chrome); }
+.pen { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border-radius: 15px; background: var(--accent); color: var(--accent-foreground); }
+.corner { position: absolute; right: 14px; bottom: 14px; }
+.reader { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.subject { margin: 0; padding: 24px 20px 14px; font-size: var(--text-xl); font-weight: 500; }
+.text { display: grid; flex: 1; align-content: start; gap: 12px; padding-inline: 20px; }
+.text span { height: 10px; border-radius: 5px; background: var(--surface-muted); }
+.toolbar { display: flex; flex: none; align-items: center; gap: 2px; border-top: 1px solid var(--border-subtle); padding: 8px 10px; }
+.tool { display: grid; width: 54px; justify-items: center; gap: 4px; overflow: hidden; color: var(--foreground); font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.reply { display: flex; height: 42px; align-items: center; gap: 8px; margin-left: auto; border-radius: var(--radius-control); padding-inline: 14px; background: var(--accent); color: var(--accent-foreground); font-weight: 500; }
+.chips { padding: var(--space-4); }

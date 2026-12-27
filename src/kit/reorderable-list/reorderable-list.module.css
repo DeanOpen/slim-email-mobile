@@ -1,0 +1,12 @@
+.list { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; }
+.row { position: relative; display: flex; min-width: 0; min-height: 56px; align-items: center; gap: var(--space-1); padding: 7px var(--space-4) 7px 7px; background: var(--surface); color: var(--foreground); user-select: none; -webkit-user-select: none; }
+.row + .row::before { position: absolute; inset: 0 0 auto; height: 1px; background: var(--border-subtle); content: ""; }
+/* Reorder.Item writes z-index inline while dragging; a keyboard lift needs the same stacking. */
+.row[data-lifted] { z-index: 1 !important; background: color-mix(in oklab, var(--accent) 10%, var(--surface)); }
+.row .handle { width: 40px; height: 40px; min-height: 40px; flex: none; padding: 0; color: var(--text-muted); cursor: grab; touch-action: none; }
+.row[data-lifted] .handle { color: var(--foreground); cursor: grabbing; }
+.row .move { width: 40px; height: 40px; min-height: 40px; flex: none; padding: 0; }
+.icon { display: grid; margin-inline: var(--space-1) var(--space-2); flex: none; place-items: center; color: var(--text-secondary); }
+.title { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.row[data-dim] :is(.title, .icon) { color: var(--text-muted); }
+.row .move[aria-disabled] { opacity: .35; cursor: default; }

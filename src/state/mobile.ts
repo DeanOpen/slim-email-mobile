@@ -26,8 +26,10 @@ interface MobileState {
 
 const SWIPE_KEY = "slimmail.swipe";
 
+export const SWIPE_DEFAULTS: MobileState["swipe"] = { right: "archive", left: "snooze" };
+
 function savedSwipe(): MobileState["swipe"] {
-  const fallback = { right: "archive", left: "snooze" } as const;
+  const fallback = SWIPE_DEFAULTS;
   try {
     const raw = JSON.parse(localStorage.getItem(SWIPE_KEY) ?? "{}") as Partial<MobileState["swipe"]>;
     const valid = (a: unknown): a is SwipeAction => SWIPE_ACTIONS.includes(a as SwipeAction);

@@ -9,9 +9,8 @@
 .dock > :first-child { min-width: 0; flex: 1; }
 .deck { display: flex; height: 100%; flex-direction: column; justify-content: center; gap: 12px; padding: 0 16px; }
 .deckRow { display: flex; align-items: center; justify-content: space-between; }
-.split { display: flex; min-height: 0; flex: 1; }
+.split { position: relative; display: flex; min-height: 0; flex: 1; }
 .side { display: flex; min-height: 0; flex: none; flex-direction: column; }
-.side[data-divided] { border-right: 1px solid var(--border); }
 .main { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; }
 .fold { flex: none; background: var(--background); }
 .picker.picker { width: 100%; max-width: 23.5rem; margin-inline: auto; }

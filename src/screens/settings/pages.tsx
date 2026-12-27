@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { isPermissionGranted, requestPermission } from "@tauri-apps/plugin-notification";
 import { Button } from "@kit/button/button";
 import { SUPPORTED_LANGUAGES, setLanguage } from "@core/i18n";
@@ -14,7 +14,6 @@ import { queryClient } from "@core/queries/client";
 import { useAiStatus } from "@core/queries/hooks";
 import { updateSettings } from "@core/queries/settings";
 import { useUi } from "@core/stores/ui";
-import { SWIPE_ACTIONS, useMobile, type SwipeAction } from "../../state/mobile";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { useConnection } from "../onboarding/connection";
 import { isDark } from "./apply";
@@ -108,33 +107,14 @@ export function Appearance({ s }: { s: Settings }) {
           <p>{t("mobile:settings.appearance.sampleBody")}</p>
         </div>
       </Group>
-      <Group title={t("mobile:settings.appearance.layout")} scope="device">
-        <p className={`${css.info} ${css.hint}`}>{t("mobile:settings.appearance.layoutHint")}</p>
-      </Group>
     </>
   );
 }
 
-const SWIPE_TINT: Record<SwipeAction, string> = {
-  archive: "var(--success)", snooze: "var(--warning)", trash: "var(--danger)", toggleRead: "var(--info)", none: "var(--text-muted)",
-};
-
 export function InboxPage({ s }: { s: Settings }) {
   const { t } = useTranslation(["mobile", "settings"]);
-  const swipe = useMobile((m) => m.swipe);
-  const setSwipe = useMobile((m) => m.setSwipe);
-  const name = (a: SwipeAction) => t(`mobile:settings.inbox.${a}`);
-  const actions = SWIPE_ACTIONS.map((a): [SwipeAction, string] => [a, name(a)]);
   return (
     <>
-      <Group title={t("mobile:settings.inbox.swipes")} scope="device" note={t("mobile:settings.inbox.swipeHint")}>
-        <div aria-hidden className={css.swipes}>
-          <span style={{ "--tint": SWIPE_TINT[swipe.right] } as CSSProperties}><ArrowRight size={20} strokeWidth={1.75} />{name(swipe.right)}</span>
-          <span style={{ "--tint": SWIPE_TINT[swipe.left] } as CSSProperties}>{name(swipe.left)}<ArrowLeft size={20} strokeWidth={1.75} /></span>
-        </div>
-        <PickRow label={t("mobile:settings.inbox.right")} value={swipe.right} options={actions} onChange={(a) => setSwipe("right", a)} />
-        <PickRow label={t("mobile:settings.inbox.left")} value={swipe.left} options={actions} onChange={(a) => setSwipe("left", a)} />
-      </Group>
       <Group title={t("mobile:settings.inbox.list")} scope="shared">
         <Segmented<Settings["tabCounts"]>
           label={t("settings:tabCounts.label")}
@@ -142,7 +122,6 @@ export function InboxPage({ s }: { s: Settings }) {
           options={[["unread", t("settings:tabCounts.unread")], ["all", t("settings:tabCounts.all")], ["off", t("settings:tabCounts.off")]]}
           onChange={(tabCounts) => save({ tabCounts })}
         />
-        <Flip s={s} k="showMessagePreviews" label={t("settings:messagePreviews.label")} />
         <Flip s={s} k="showSenderPhotos" label={t("settings:showSenderPhotos.label")} hint={t("mobile:settings.inbox.photosHint")} />
         <Flip s={s} k="groupByDate" label={t("settings:groupByDate.label")} />
       </Group>

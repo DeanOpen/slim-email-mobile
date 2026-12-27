@@ -18,7 +18,7 @@ export { css };
 
 /** Where a screen beside the navigation puts its two halves. */
 export function useScreen() {
-  const { layout, rects, win } = useLayout({ thread: true, composer: "none" });
+  const { layout, rects, win } = useLayout({ thread: true, composer: "none" }, "settings");
   const deck = useDeck();
   const { list, reader, nav, deck: low } = rects;
   const split = !!list && !!reader && reader.x > list.x;
@@ -32,6 +32,9 @@ export function useScreen() {
     layout,
     deck,
     split,
+    navW,
+    width: win.width - navW,
+    divider: split ? rects.dividers[0] : undefined,
     leftWidth: split ? list.width : 0,
     /** Empty band between the halves: the hinge, when there is one. */
     gap: split ? reader.x - list.x - list.width : 0,
@@ -167,11 +170,11 @@ export function PaneSheet({ title, onClose, children }: { title: string; onClose
 }
 
 export function Segmented<T extends string>({
-  label, value, options, onChange,
-}: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  label, value, options, onChange, bare,
+}: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void; /** Its name is only for assistive technology. */ bare?: boolean }) {
   return (
-    <div className={css.block}>
-      <p className={css.blockLabel}>{label}</p>
+    <div className={bare ? undefined : css.block}>
+      {!bare && <p className={css.blockLabel}>{label}</p>}
       <div className={css.segments}>
         <SegmentedControl
           fullWidth

@@ -11,6 +11,8 @@ import { InDeck, useDeck } from "../../ui/deck";
 import { Button } from "@kit/button/button";
 import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { EmptyState } from "../../kit/empty-state/empty-state";
+import { PaneDivider } from "../../kit/pane-divider/pane-divider";
+import { saveLook, setPane, useLook } from "../../state/look";
 import { Agenda } from "./Agenda";
 import { IconAction } from "./bits";
 import { DatePicker } from "./DatePicker";
@@ -33,6 +35,7 @@ type Mode = "agenda" | "day" | "week";
 const MODES: Mode[] = ["agenda", "day", "week"];
 const MODE_KEY = "slimmail.calendarView";
 const SIDE_BY_SIDE = 800;
+const AGENDA = 340, AGENDA_MIN = 260, GRID_MIN = 420;
 const PAGE = 28;
 
 function savedMode(): Mode {
@@ -65,7 +68,9 @@ export function CalendarScreen() {
   const split = layout.posture !== "tabletop" && (!!fold || box.width >= SIDE_BY_SIDE);
   const grid = split && mode === "agenda" ? "week" : mode;
   const modes = split ? MODES.slice(1) : MODES;
-  const agendaWidth = fold?.left ?? 340;
+  const wanted = useLook((l) => l.panes[layout.size]?.agenda) ?? AGENDA;
+  const agendaMax = box.width - GRID_MIN;
+  const agendaWidth = fold?.left ?? Math.max(AGENDA_MIN, Math.min(agendaMax, wanted));
   const gridWidth = split ? box.width - agendaWidth - (fold?.gap ?? 0) : box.width;
 
   const setMode = (next: Mode) => {
@@ -224,9 +229,24 @@ export function CalendarScreen() {
         />
       ) : split ? (
         <div className={c.split}>
-          <div className={c.side} data-divided={!fold || undefined} style={{ width: agendaWidth }}>{agendaPane}</div>
+          <div className={c.side} style={{ width: agendaWidth }}>{agendaPane}</div>
           {fold && <div aria-hidden="true" className={c.fold} style={{ width: fold.gap }} />}
           <div className={c.main}>{gridPane}</div>
+          {!fold && (
+            <PaneDivider
+              label={t("divider.agenda")}
+              x={agendaWidth}
+              min={AGENDA_MIN}
+              max={agendaMax}
+              total={box.width}
+              onMove={(x) => setPane(layout.size, "agenda", x)}
+              onEnd={saveLook}
+              onReset={() => {
+                setPane(layout.size, "agenda", null);
+                saveLook();
+              }}
+            />
+          )}
         </div>
       ) : (
         <div className={c.main}>{mode === "agenda" ? agendaPane : gridPane}</div>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { layoutFor, paneRects, sizeClass, type Open, type Rect } from "./layout";
+import {
+  COMPOSER_MIN, layoutFor, LIST_MIN, paneRects, READER_MIN, sizeClass, widthAt, type Open, type Rect,
+} from "./layout";
 
 const idle: Open = { thread: false, composer: "none" };
 
@@ -65,5 +67,53 @@ describe("panes", () => {
       for (const a of shown) for (const b of shown) if (a !== b) expect(overlaps(a, b)).toBe(false);
       expect(Math.max(...shown.map((r) => r.x + r.width))).toBe(w);
     }
+  });
+});
+
+describe("dividers", () => {
+  const rects = (w: number, open: Open, sizes = {}, posture: "flat" | "book" | "tabletop" = "flat") => {
+    const layout = layoutFor(w, 900, posture);
+    return paneRects(layout, w, 900, open, { sizes });
+  };
+  const reply: Open = { thread: true, composer: "reply" };
+
+  it("sit on the edge between two panes and give back the size they stand for", () => {
+    const r = rects(1280, { thread: true, composer: "none" }, { list: 420 });
+    expect(r.list!.width).toBe(420);
+    expect(r.dividers).toHaveLength(1);
+    expect(r.dividers[0].x).toBe(r.reader!.x);
+    expect(widthAt(r.dividers[0], r.dividers[0].x)).toBe(420);
+  });
+
+  it("never squeeze a pane below its minimum, whatever was saved", () => {
+    for (const w of [740, 840, 1000, 1200, 1280, 1600]) {
+      for (const size of [1, 5000]) {
+        const open = w >= 1200 ? reply : { thread: true, composer: "none" } as Open;
+        const r = rects(w, open, { list: size, composer: size });
+        expect(r.list!.width).toBeGreaterThanOrEqual(LIST_MIN);
+        expect(r.reader!.width).toBeGreaterThanOrEqual(READER_MIN);
+        if (r.composer) expect(r.composer.width).toBeGreaterThanOrEqual(COMPOSER_MIN);
+        for (const d of r.dividers) {
+          expect(d.min).toBeLessThanOrEqual(d.x);
+          expect(d.max).toBeGreaterThanOrEqual(d.x);
+        }
+      }
+    }
+  });
+
+  it("have two with three panes, and one of its own for a reply beside its email", () => {
+    expect(rects(1280, reply).dividers.map((d) => d.id)).toEqual(["list", "composer"]);
+    const two = rects(900, reply, { answer: 400 });
+    expect(two.dividers.map((d) => d.id)).toEqual(["answer"]);
+    expect(two.composer!.width).toBe(400);
+  });
+
+  it("leave the hinge alone", () => {
+    const plain = rects(840, { thread: true, composer: "none" }, {}, "book");
+    const sized = rects(840, { thread: true, composer: "none" }, { list: 500 }, "book");
+    expect(sized).toEqual(plain);
+    expect(sized.dividers).toEqual([]);
+    expect(rects(840, { thread: true, composer: "none" }, {}, "tabletop").dividers).toEqual([]);
+    expect(rects(390, { thread: false, composer: "none" }).dividers).toEqual([]);
   });
 });

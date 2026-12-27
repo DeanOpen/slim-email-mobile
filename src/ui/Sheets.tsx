@@ -18,12 +18,14 @@ import { Select } from "@kit/select/select";
 import { TimePicker } from "@kit/time-picker/time-picker";
 import { BottomSheet } from "../kit/bottom-sheet/bottom-sheet";
 import { PointerMenu } from "../kit/pointer-menu/pointer-menu";
-import { act, threadActions } from "../state/actions";
+import { act, answerActions, threadActions } from "../state/actions";
+import { useLook } from "../state/look";
 import { SWIPE_ACTIONS, useMobile, type PaneId, type SheetState, type SwipeAction, type Tab } from "../state/mobile";
 import type { Posture, Rect } from "../layout/layout";
 import { simulateFold, useFold } from "../layout/posture";
 import { clock12, dayAndTime, soonLabel } from "../lib/when";
 import { Avatar } from "./basics";
+import { NAV_ICONS } from "./Nav";
 import { SheetRow } from "./Sheet";
 
 type Shown = SheetState & { from: PaneId };
@@ -86,7 +88,9 @@ function Body({ sheet }: { sheet: Shown }) {
       );
     case "thread": {
       const actions = threadActions(sheet.ids, sheet.from);
-      return MENU.map((id) => actions[id]).map((x) => (
+      // From an open email, answering belongs here too: the toolbar may not show it.
+      const { replyAll, forward } = answerActions(sheet.ids[0]);
+      return [...(sheet.from === "reader" ? [replyAll, forward] : []), ...MENU.map((id) => actions[id])].map((x) => (
         <SheetRow
           key={x.id}
           icon={<x.icon size={22} strokeWidth={1.75} />}
@@ -189,6 +193,7 @@ function Account({ onLeave }: { onLeave: () => void }) {
   const current = useUi((s) => s.accountFilter);
   const theme = useUi((s) => s.theme);
   const swipe = useMobile((s) => s.swipe);
+  const hidden = useLook((s) => s.hidden);
   const { posture } = useFold();
   const pick = (id: number | null) => useUi.getState().setAccountFilter(id);
   const go = (tab: Tab) => {
@@ -212,6 +217,11 @@ function Account({ onLeave }: { onLeave: () => void }) {
         />
       ))}
       <hr className="my-2 border-line" />
+      {/* Taken out of the bar, still one tap away. */}
+      {hidden.map((id) => {
+        const Icon = NAV_ICONS[id];
+        return <SheetRow key={id} icon={<Icon size={22} strokeWidth={1.75} />} label={t(`mobile:nav.${id}`)} onClick={() => go(id)} />;
+      })}
       <SheetRow icon={<Sparkles size={22} strokeWidth={1.75} />} label={t("mobile:nav.assistant")} onClick={() => go("assistant")} />
       {import.meta.env.VITE_MOCK && (
         <SheetRow icon={<UserPlus size={22} strokeWidth={1.75} />} label={t("mobile:previewSetup")} onClick={() => go("onboarding")} />

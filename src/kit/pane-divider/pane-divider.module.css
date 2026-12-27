@@ -1,0 +1,19 @@
+/* A one pixel line with a wider area to grab. The grip always shows on a touch screen, and on hover or focus with a mouse. */
+.divider { position: absolute; z-index: 3; top: 0; bottom: 0; width: 1px; margin-left: -1px; background: var(--border-subtle); cursor: col-resize; outline: none; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
+/* The line and its grip turn to the accent instead of getting a ring around a one pixel box. */
+.divider.divider:focus-visible { outline: none !important; }
+/* Narrow along its length, so it takes little from the rows beside it; a full touch target around the grip. */
+.divider::before { position: absolute; inset: 0 -10px; content: ""; }
+.divider::after { position: absolute; top: 50%; left: 50%; width: 48px; height: 72px; content: ""; transform: translate(-50%, -50%); }
+:global([data-pointer="mouse"]) .divider::before { inset: 0 -6px 0 -2px; }
+:global([data-pointer="mouse"]) .divider::after { width: 12px; }
+.grip { position: absolute; top: 50%; left: 50%; width: 4px; height: 32px; border-radius: var(--radius-pill); background: var(--border-strong); pointer-events: none; transform: translate(-50%, -50%); transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+:global([data-pointer="mouse"]) .grip { opacity: 0; }
+:global([data-pointer="mouse"]) .divider:hover { background: var(--border-strong); }
+.divider:is(:hover, :focus-visible, [data-active]) .grip { opacity: 1; }
+.divider:is(:focus-visible, [data-active]) { background: var(--accent); }
+.divider:is(:focus-visible, [data-active]) .grip { background: var(--accent); }
+/* While it moves, nothing under it reacts. */
+:global([data-resizing]) { cursor: col-resize; }
+:global([data-resizing]) :global(:is(.pane, iframe)) { pointer-events: none; user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { .divider, .grip { transition: none; } }

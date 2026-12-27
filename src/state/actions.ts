@@ -1,5 +1,5 @@
 import {
-  Archive, Clock, Inbox, Mail, MailOpen, OctagonAlert, Star, StarOff, Trash2, type LucideIcon,
+  Archive, Clock, Forward, Inbox, Mail, MailOpen, OctagonAlert, Reply, ReplyAll, Star, StarOff, Trash2, type LucideIcon,
 } from "lucide-react";
 import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
@@ -10,6 +10,7 @@ import { queryClient } from "@core/queries/client";
 import { prepareComposeSource } from "@core/lib/composeSource";
 import { savedComposer, useUi } from "@core/stores/ui";
 import { screenLayout } from "../layout/useLayout";
+import type { ToolbarItem } from "./look";
 import { useMobile, type PaneId, type SwipeAction } from "./mobile";
 
 /** What puts a conversation back when something else happened in between. */
@@ -108,9 +109,15 @@ export interface ThreadAction {
   id: string;
   icon: LucideIcon;
   label: string;
+  /** A shorter name for bars, when the full one doesn't fit under an icon. */
+  short?: string;
   danger?: boolean;
   run: () => void;
 }
+
+export const TOOLBAR_ICONS: Record<ToolbarItem, LucideIcon> = {
+  archive: Archive, trash: Trash2, snooze: Clock, read: Mail, spam: OctagonAlert, replyAll: ReplyAll, forward: Forward,
+};
 
 /** The one list of what can be done to conversations. Bars, sheets, menus and
  *  shortcuts all pick from it, so a gesture always has a button that matches. */
@@ -133,9 +140,9 @@ export function threadActions(ids: number[], from: PaneId): Record<string, Threa
       ? { id: "star", icon: StarOff, label: t("unstar"), run: () => act("unstar", ids) }
       : { id: "star", icon: Star, label: t("star"), run: () => act("star", ids) },
     read: anyUnread
-      ? { id: "read", icon: MailOpen, label: t("read"), run: () => act("mark_read", ids) }
-      : { id: "read", icon: Mail, label: t("unread"), run: () => act("mark_unread", ids) },
-    spam: { id: "spam", icon: OctagonAlert, label: t("spam"), danger: true, run: () => act("spam", ids) },
+      ? { id: "read", icon: MailOpen, label: t("read"), short: t("short.read"), run: () => act("mark_read", ids) }
+      : { id: "read", icon: Mail, label: t("unread"), short: t("short.unread"), run: () => act("mark_unread", ids) },
+    spam: { id: "spam", icon: OctagonAlert, label: t("spam"), short: t("short.spam"), danger: true, run: () => act("spam", ids) },
   };
 }
 
@@ -162,6 +169,16 @@ export function answer(message: MessageDetail, mode: ReplyMode) {
 export function answerThread(detail: ThreadDetail | undefined, mode: ReplyMode) {
   const last = detail?.messages.filter((m) => !m.isDraft).at(-1);
   if (last) answer(last, mode);
+}
+
+/** The three ways to answer an open conversation. */
+export function answerActions(id: number): Record<"reply" | "replyAll" | "forward", ThreadAction> {
+  const run = (mode: ReplyMode) => () => answerThread(queryClient.getQueryData<ThreadDetail>(["thread", id]), mode);
+  return {
+    reply: { id: "reply", icon: Reply, label: i18n.t("mobile:reply"), run: run("reply") },
+    replyAll: { id: "replyAll", icon: ReplyAll, label: i18n.t("mobile:replyAll"), run: run("reply_all") },
+    forward: { id: "forward", icon: Forward, label: i18n.t("mobile:forward"), run: run("forward") },
+  };
 }
 
 export async function continueDraft(draftId: number, replyTo?: MessageDetail) {

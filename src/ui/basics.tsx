@@ -42,7 +42,7 @@ export function BarButton({ action, bare, className }: { action: ThreadAction; b
     >
       <span className="flex flex-col items-center gap-1">
         <Icon size={22} strokeWidth={1.75} aria-hidden />
-        {!bare && <span className="text-xs leading-none">{action.label}</span>}
+        {!bare && <span className="text-xs leading-none whitespace-nowrap">{action.short ?? action.label}</span>}
       </span>
     </Button>
   );
@@ -64,9 +64,9 @@ export function DeckButton({ action, primary }: { action: ThreadAction; primary?
 const TONES = ["violet", "sky", "teal", "green", "amber", "rose", "orchid"];
 
 /** The sender's photo, or initials in a tint that stays the same for that sender. */
-export function Avatar({ person, size = 44 }: { person: Address; size?: number }) {
+export function Avatar({ person, size = 44, lookup = true }: { person: Address; size?: number; lookup?: boolean }) {
   const { data: settings } = useSettings();
-  const { data: src } = useSenderAvatar(person.email, !!person.email && settings?.showSenderPhotos !== false);
+  const { data: src } = useSenderAvatar(person.email, lookup && !!person.email && settings?.showSenderPhotos !== false);
   const tone = `var(--tone-${TONES[hueOf(person.email.toLowerCase()) % TONES.length]})`;
   return (
     <KitAvatar

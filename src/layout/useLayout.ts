@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { layoutFor, paneRects, type Layout, type Open, type PaneRects } from "./layout";
 import { useFold } from "./posture";
+import { useLook } from "../state/look";
 
 interface Win {
   width: number;
@@ -48,15 +49,18 @@ function subscribe(notify: () => void) {
 /** The layout as last rendered, for code that runs outside React. */
 export const screenLayout = () => layout;
 
-export function useLayout(open: Open): { layout: Layout; rects: PaneRects; win: Win } {
+export function useLayout(open: Open, left: "list" | "settings" = "list"): { layout: Layout; rects: PaneRects; win: Win } {
   const w = useSyncExternalStore(subscribe, () => (win ??= read()));
   const { posture, hinge } = useFold();
   const { thread, composer } = open;
+  // Its own memo: dragging a divider moves panes, it doesn't change the kind of layout.
+  const kind = useMemo(() => layoutFor(w.width, w.height, posture), [w.width, w.height, posture]);
+  const sizes = useLook((s) => s.panes[kind.size]);
+  layout = kind;
   return useMemo(() => {
-    layout = layoutFor(w.width, w.height, posture);
-    const rects = paneRects(layout, w.width, w.height, { thread, composer }, {
-      hinge, insetBottom: w.insetBottom, insetLeft: w.insetLeft,
+    const rects = paneRects(kind, w.width, w.height, { thread, composer }, {
+      hinge, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left,
     });
-    return { layout, rects, win: w };
-  }, [w, posture, hinge, thread, composer]);
+    return { layout: kind, rects, win: w };
+  }, [w, kind, hinge, thread, composer, sizes, left]);
 }

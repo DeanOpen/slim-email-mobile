@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import i18n, { setLanguage } from "@core/i18n";
 import { setDateFormat } from "@core/lib/dateLocale";
 import { useAccounts, useSettings } from "@core/queries/hooks";
@@ -6,23 +7,31 @@ import { useBackendEvents } from "@core/queries/events";
 import { useUi } from "@core/stores/ui";
 import { useDesktopInput } from "./input/desktop";
 import { useBackButton } from "./input/useBackButton";
-import type { Rect } from "./layout/layout";
+import { widthAt, type Rect } from "./layout/layout";
 import { useFold } from "./layout/posture";
 import { useLayout } from "./layout/useLayout";
-import { Composer } from "./screens/Composer";
-import { Inbox } from "./screens/Inbox";
+import { Composer as ComposerScreen } from "./screens/Composer";
+import { Inbox as InboxScreen } from "./screens/Inbox";
 import { Plugged } from "./screens/Plugged";
-import { Reader } from "./screens/Reader";
+import { Reader as ReaderScreen } from "./screens/Reader";
 import { applyAppearance } from "./screens/settings/apply";
 import { useMobile, type PaneId } from "./state/mobile";
 import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
+import { PaneDivider } from "./kit/pane-divider/pane-divider";
+import { composeFloats, saveLook, setPane, useLook } from "./state/look";
 import { DeckContext } from "./ui/deck";
 import { Nav } from "./ui/Nav";
 import { Sheets } from "./ui/Sheets";
 import { Snackbar } from "./ui/Snackbar";
 
+// Dragging a divider moves the panes on every frame; what is in them only reflows.
+const Inbox = memo(InboxScreen);
+const Reader = memo(ReaderScreen);
+const Composer = memo(ComposerScreen);
+
 export default function App() {
+  const { t } = useTranslation("mobile");
   useBackendEvents();
   useDesktopInput();
   const theme = useAppearance();
@@ -77,11 +86,13 @@ export default function App() {
     if (single || wide) return area;
     return rects[from] ?? rects.reader ?? rects.list ?? area;
   };
+  // Messages stay clear of a Compose button in the corner.
+  const corner = useLook((s) => composeFloats(s, layout)) && mail && !selecting && (!single || top === "list") ? 60 : 0;
   const toastPane = single ? rects[top] ?? area : rects.list ?? rects.reader ?? area;
   const barBelow = !mail || layout.posture === "tabletop" || (top === "list" && !selecting) ? 12 : 76;
   const toastBottom = !mail
     ? win.height - area.height + 12
-    : win.height - toastPane.y - toastPane.height + (single || selecting ? barBelow : 12) + win.keyboard;
+    : win.height - toastPane.y - toastPane.height + (single || selecting ? barBelow : 12) + corner + win.keyboard;
 
   return (
     <DeckContext.Provider value={mail && layout.posture === "tabletop" ? deck : null}>
@@ -96,6 +107,22 @@ export default function App() {
           <Composer key={session} state={composer} layout={layout} />
         </Pane>
       )}
+      {mail && rects.dividers.map((d) => (
+        <PaneDivider
+          key={d.id}
+          label={t(`divider.${d.id}`)}
+          x={d.x}
+          min={d.min}
+          max={d.max}
+          total={win.width}
+          onMove={(x) => setPane(layout.size, d.id, widthAt(d, x))}
+          onEnd={saveLook}
+          onReset={() => {
+            setPane(layout.size, d.id, null);
+            saveLook();
+          }}
+        />
+      ))}
       {!mail && (
         <Pane rect={area}>
           <SheetRegion.Provider value={region("list", area)}>

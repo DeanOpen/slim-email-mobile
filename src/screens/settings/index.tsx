@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Bell, Inbox, Palette, RefreshCw, Signature, Sparkles, UsersRound } from "lucide-react";
+import { Bell, Inbox, Palette, PanelsTopLeft, RefreshCw, Signature, Sparkles, UsersRound } from "lucide-react";
 import type { Settings } from "@core/ipc/types";
 import { appVersion } from "@core/ipc/updater";
 import { useAiStatus, useSettings } from "@core/queries/hooks";
@@ -11,6 +11,10 @@ import { ConnectServer } from "../onboarding/ConnectServer";
 import { useConnection } from "../onboarding/connection";
 import { AccountsPage, useShownAccounts } from "./accounts";
 import { applyAppearance } from "./apply";
+import { PaneDivider } from "../../kit/pane-divider/pane-divider";
+import { widthAt } from "../../layout/layout";
+import { saveLook, setPane } from "../../state/look";
+import { LayoutPage } from "./LayoutPage";
 import { AiPage, Appearance, InboxPage, Notifications } from "./pages";
 import { css, Group, LinkRow, Page, RegionContext, useScreen } from "./parts";
 import { ServerPage } from "./server";
@@ -18,12 +22,12 @@ import { SignatureEditor, SignaturesPage } from "./signatures";
 
 export { applyAppearance };
 
-type Top = "accounts" | "server" | "appearance" | "inbox" | "notifications" | "signatures" | "ai";
+type Top = "accounts" | "server" | "appearance" | "layout" | "inbox" | "notifications" | "signatures" | "ai";
 /** The open page, and one level below it when there is one. */
 type Path = { page: Top; sub?: { kind: "addAccount" | "connect" } | { kind: "signature"; id: string } };
 
 const ICONS: Record<Top, typeof Inbox> = {
-  accounts: UsersRound, server: RefreshCw, appearance: Palette, inbox: Inbox, notifications: Bell, signatures: Signature, ai: Sparkles,
+  accounts: UsersRound, server: RefreshCw, appearance: Palette, layout: PanelsTopLeft, inbox: Inbox, notifications: Bell, signatures: Signature, ai: Sparkles,
 };
 
 /** A tab of its own, so its first page has no way back. */
@@ -42,6 +46,8 @@ export function SettingsScreen() {
   }, [s]);
   if (!s) return null;
 
+  const { divider } = screen;
+  const { size } = screen.layout;
   const menu = <Menu s={s} current={menuStays ? shown!.page : null} onOpen={(page) => setPath({ page })} />;
   const detail = shown && (
     <Page
@@ -51,7 +57,7 @@ export function SettingsScreen() {
       short={screen.layout.short}
       keyboard={screen.keyboard}
     >
-      <Body s={s} path={shown} go={setPath} up={up} />
+      <Body s={s} path={shown} go={setPath} up={up} short={screen.layout.short} wide={screen.layout.nav !== "bottom"} />
     </Page>
   );
   const root = (
@@ -71,7 +77,22 @@ export function SettingsScreen() {
         ) : screen.split ? (
           <>
             <div className={css.fixed} style={{ width: screen.leftWidth, marginLeft: screen.leftX, marginRight: screen.gap }}>{root}</div>
-            <div className={`${css.grow} ${css.divided}`}>{detail}</div>
+            <div className={divider ? css.grow : `${css.grow} ${css.divided}`}>{detail}</div>
+            {divider && (
+              <PaneDivider
+                label={t("divider.settings")}
+                x={divider.x - screen.navW}
+                min={divider.min - screen.navW}
+                max={divider.max - screen.navW}
+                total={screen.width}
+                onMove={(x) => setPane(size, "settings", widthAt(divider, x + screen.navW))}
+                onEnd={saveLook}
+                onReset={() => {
+                  setPane(size, "settings", null);
+                  saveLook();
+                }}
+              />
+            )}
           </>
         ) : (
           <div className={css.grow}>{detail ?? root}</div>
@@ -110,14 +131,14 @@ function Menu({ s, current, onOpen }: { s: Settings; current: Top | null; onOpen
   return (
     <div className={css.column}>
       <Group title={t("mobile:settings.group.mail")}>{(["accounts", "server", "inbox", "signatures"] as const).map(row)}</Group>
-      <Group title={t("mobile:settings.group.app")}>{(["appearance", "notifications", "ai"] as const).map(row)}</Group>
+      <Group title={t("mobile:settings.group.app")}>{(["appearance", "layout", "notifications", "ai"] as const).map(row)}</Group>
       <p className={css.note} style={{ paddingTop: 0 }}>{t(server ? "mobile:settings.legendShared" : "mobile:settings.legendDirect")}</p>
       <About />
     </div>
   );
 }
 
-function Body({ s, path, go, up }: { s: Settings; path: Path; go: (p: Path) => void; up: () => void }) {
+function Body({ s, path, go, up, short, wide }: { s: Settings; path: Path; go: (p: Path) => void; up: () => void; short: boolean; wide: boolean }) {
   const { page, sub } = path;
   if (sub?.kind === "addAccount") return <AddAccount onAdded={up} />;
   if (sub?.kind === "connect") return <ConnectServer onConnected={up} />;
@@ -126,6 +147,7 @@ function Body({ s, path, go, up }: { s: Settings; path: Path; go: (p: Path) => v
     case "accounts": return <AccountsPage s={s} onAdd={() => go({ page, sub: { kind: "addAccount" } })} />;
     case "server": return <ServerPage onConnect={() => go({ page, sub: { kind: "connect" } })} />;
     case "appearance": return <Appearance s={s} />;
+    case "layout": return <LayoutPage short={short} wide={wide} />;
     case "inbox": return <InboxPage s={s} />;
     case "notifications": return <Notifications s={s} />;
     case "signatures": return <SignaturesPage s={s} onOpen={(id) => go({ page, sub: { kind: "signature", id } })} />;
