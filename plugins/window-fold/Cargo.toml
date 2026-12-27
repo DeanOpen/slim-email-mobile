@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-window-fold"
+version = "0.1.0"
+description = "Tells the app which screen of a foldable it is on, and where the fold is."
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+links = "tauri-plugin-window-fold"
+
+[dependencies]
+tauri = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

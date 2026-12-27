@@ -27,6 +27,49 @@ describe("size class", () => {
   });
 });
 
+describe("a foldable", () => {
+  const inner = { screen: "inner", crease: 337 } as const;
+
+  it("has one pane and the bottom bar outside, whatever its size", () => {
+    for (const [w, h] of [[280, 653], [344, 882], [380, 900], [360, 380], [412, 412], [882, 344]]) {
+      const layout = layoutFor(w, h, "flat", { screen: "outer" });
+      expect(layout).toMatchObject({ panes: 1, nav: "bottom" });
+      const p = paneRects(layout, w, h, { thread: true, composer: "none" });
+      expect(p.reader).toEqual({ x: 0, y: 0, width: w, height: h });
+      expect(p.list!.height + p.nav.height).toBe(h);
+    }
+  });
+
+  it("shows two panes inside from 600, unless someone chose otherwise", () => {
+    const panes = (w: number, sideBySide?: boolean) => layoutFor(w, 841, "flat", { screen: "inner", crease: w / 2, sideBySide }).panes;
+    expect([599, 600, 673, 840].map((w) => panes(w))).toEqual([1, 2, 2, 2]);
+    expect([600, 673, 840].map((w) => panes(w, false))).toEqual([1, 1, 1]);
+  });
+
+  it("stays one pane when the fold runs across", () => {
+    expect(layoutFor(412, 960, "flat", { screen: "inner" })).toMatchObject({ panes: 1, nav: "bottom" });
+    expect(layoutFor(673, 841, "flat", { screen: "inner" }).panes).toBe(1);
+  });
+
+  it("puts the divider on the fold until it is dragged away", () => {
+    const layout = layoutFor(673, 841, "flat", inner);
+    const at = (sizes = {}) => paneRects(layout, 673, 841, { thread: true, composer: "none" }, { crease: 337, sizes });
+    expect(at().dividers[0].x).toBe(337);
+    expect(at({ list: 300 }).dividers[0].x).toBe(380);
+    for (const list of [1, 5000]) {
+      const [d] = at({ list }).dividers;
+      expect(d.x).toBeGreaterThanOrEqual(d.min);
+      expect(d.x).toBeLessThanOrEqual(d.max);
+    }
+  });
+
+  it("remembers widths for each screen", () => {
+    expect(layoutFor(673, 841).spot).toBe("medium");
+    expect(layoutFor(673, 841, "flat", inner).spot).toBe("inner-medium");
+    expect(layoutFor(344, 882, "flat", { screen: "outer" }).spot).toBe("outer-compact");
+  });
+});
+
 describe("panes", () => {
   const overlaps = (a: Rect, b: Rect) =>
     a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;

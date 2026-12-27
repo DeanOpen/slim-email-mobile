@@ -1,22 +1,17 @@
 import { useSyncExternalStore } from "react";
-import type { Posture, Rect } from "./layout";
+import { isTauri } from "@tauri-apps/api/core";
+import { windowFold } from "../native/fold";
+import { decide, followFold, NO_FOLD, type Fold, type WindowFacts } from "./screen";
 
 /**
- * How the device is folded. The only place that knows where that comes from:
- * today a simulator for development, later the native window plugin calling
- * `setFold` with what the system reports.
+ * Which screen of a foldable the app is on and how it is folded. In the app that
+ * comes from the native plugin, in development from the simulator below.
  */
-export interface Fold {
-  posture: Posture;
-  /** Band the fold covers, in window pixels. Null when nothing separates. */
-  hinge: Rect | null;
-}
-
-const FLAT: Fold = { posture: "flat", hinge: null };
-let fold = FLAT;
+let fold = NO_FOLD;
 const listeners = new Set<() => void>();
 
-export function setFold(next: Fold) {
+function setFold(next: Fold) {
+  if (JSON.stringify(next) === JSON.stringify(fold)) return;
   fold = next;
   for (const notify of listeners) notify();
 }
@@ -31,31 +26,47 @@ export function useFold(): Fold {
   );
 }
 
-const SIM_HINGE = 20;
-let simulated: Posture = "flat";
-
-function applySimulation() {
-  const { innerWidth: w, innerHeight: h } = window;
-  if (simulated === "flat") return setFold(FLAT);
-  setFold({
-    posture: simulated,
-    hinge:
-      simulated === "book"
-        ? { x: Math.round((w - SIM_HINGE) / 2), y: 0, width: SIM_HINGE, height: h }
-        : { x: 0, y: Math.round((h - SIM_HINGE) / 2), width: w, height: SIM_HINGE },
-  });
+if (typeof window !== "undefined" && isTauri()) {
+  // Without the plugin the window size still gives a good layout.
+  followFold(windowFold, setFold).catch(() => setFold(NO_FOLD));
 }
 
-/** Development only: pretend the window is a half-open foldable. */
-export function simulateFold(posture: Posture) {
+export const SIMULATIONS = ["single", "outer", "inner", "book", "tabletop"] as const;
+export type Simulation = (typeof SIMULATIONS)[number];
+const SIM_HINGE = 20;
+let simulated: Simulation = "single";
+
+/** The facts a device would send for a window of this size, so the simulator goes through the same decision. */
+export function simulatedFacts(kind: Simulation, width: number, height: number): WindowFacts {
+  const size = { width, height };
+  const facts: WindowFacts = { seq: 0, ready: true, folds: [], hinge: kind !== "single", closed: null, builtIn: true, view: size, window: size, screen: size };
+  if (kind === "single" || kind === "outer") return facts;
+  const half = kind !== "inner";
+  const thick = half ? SIM_HINGE : 0;
+  const state = { half, separating: half, covers: half };
+  const band = kind === "tabletop"
+    ? { vertical: false, x: 0, y: Math.round((height - thick) / 2), width, height: thick }
+    : { vertical: true, x: Math.round((width - thick) / 2), y: 0, width: thick, height };
+  return { ...facts, folds: [{ ...state, ...band }] };
+}
+
+function applySimulation() {
+  setFold(decide(simulatedFacts(simulated, window.innerWidth, window.innerHeight)).fold);
+}
+
+/** Development only: pretend to be on one of a foldable's screens. */
+export function simulateFold(kind: Simulation) {
   if (!import.meta.env.DEV) return;
-  simulated = posture;
+  simulated = kind;
   window.removeEventListener("resize", applySimulation);
-  if (posture !== "flat") window.addEventListener("resize", applySimulation);
+  if (kind !== "single") window.addEventListener("resize", applySimulation);
   applySimulation();
 }
 
+/** What the simulator would call the current state. */
+export const simulationOf = ({ screen, posture }: Fold): Simulation => (posture === "flat" ? screen : posture);
+
 if (import.meta.env.DEV && typeof window !== "undefined") {
-  const asked = new URLSearchParams(window.location.search).get("fold");
-  if (asked === "book" || asked === "tabletop") simulateFold(asked);
+  const asked = new URLSearchParams(window.location.search).get("fold") as Simulation;
+  if (SIMULATIONS.includes(asked)) simulateFold(asked);
 }

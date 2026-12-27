@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Read how the device is folded, and hear when that changes."
+permissions = ["allow-current", "allow-register-listener", "allow-remove-listener"]

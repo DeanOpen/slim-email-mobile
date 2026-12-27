@@ -73,10 +73,10 @@ export function CalendarScreen() {
   const agendaRef = useRef<HTMLDivElement>(null);
 
   // With room for both, the agenda stays put and the grid sits beside it.
-  const split = layout.posture !== "tabletop" && (!!fold || box.width >= SIDE_BY_SIDE);
+  const split = layout.posture !== "tabletop" && layout.screen !== "outer" && (!!fold || box.width >= SIDE_BY_SIDE);
   const grid = split && mode === "agenda" ? "week" : mode;
   const modes = split ? MODES.slice(1) : MODES;
-  const wanted = useLook((l) => l.panes[layout.size]?.agenda) ?? AGENDA;
+  const wanted = useLook((l) => l.panes[layout.spot]?.agenda) ?? AGENDA;
   const agendaMax = box.width - GRID_MIN;
   const agendaWidth = fold?.left ?? Math.max(AGENDA_MIN, Math.min(agendaMax, wanted));
   const gridWidth = split ? box.width - agendaWidth - (fold?.gap ?? 0) : box.width;
@@ -273,10 +273,10 @@ export function CalendarScreen() {
               min={AGENDA_MIN}
               max={agendaMax}
               total={box.width}
-              onMove={(x) => setPane(layout.size, "agenda", x)}
+              onMove={(x) => setPane(layout.spot, "agenda", x)}
               onEnd={saveLook}
               onReset={() => {
-                setPane(layout.size, "agenda", null);
+                setPane(layout.spot, "agenda", null);
                 saveLook();
               }}
             />

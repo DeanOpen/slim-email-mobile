@@ -26,6 +26,8 @@ export interface LiquidTabBarProps {
   onValueChange: (value: string) => void;
   /** Width of a tab without its label. At least 48; the track's own padding makes up the height. */
   slot?: number;
+  /** No label on the selected tab, for bars too narrow to open one. */
+  bare?: boolean;
   label: string;
 }
 
@@ -79,7 +81,7 @@ function positionAt(layout: Geometry, x: number) {
 
 interface Gesture { pointer: number; x: number; grab: number; last: number; dragging: boolean; direction: number; history: { t: number; p: number }[] }
 
-export function LiquidTabBar({ tabs, value, onValueChange, slot = 64, label }: LiquidTabBarProps) {
+export function LiquidTabBar({ tabs, value, onValueChange, slot = 64, bare = false, label }: LiquidTabBarProps) {
   const reduced = !!useReducedMotion();
   const count = tabs.length;
   const found = tabs.findIndex(tab => tab.value === value);
@@ -107,7 +109,7 @@ export function LiquidTabBar({ tabs, value, onValueChange, slot = 64, label }: L
   const left = useMotionValue(activeIndex), right = useMotionValue(activeIndex);
   const lean = useMotionValue(0), pressed = useMotionValue(0);
   // A count on the icon pushes the label along, so the two never touch.
-  const roomFor = (i: number) => LABEL_GAP + (tabs[i]?.badge ? BADGE_ROOM : 0) + (labelWidths[i] ?? 0);
+  const roomFor = (i: number) => bare ? 0 : LABEL_GAP + (tabs[i]?.badge ? BADGE_ROOM : 0) + (labelWidths[i] ?? 0);
   const widthOf = (i: number, amount: number) => slot + roomFor(i) * clamp(amount, 0, 1);
   const layoutNow = () => measure(openValues.map((mv, i) => widthOf(i, mv.get())));
 
@@ -238,7 +240,7 @@ function Tab({ tab, slot, open, show, room, inverted, reduced, selected, focusab
   const content = <>
     <span className={styles.clip}>
       <span className={styles.icon}>{tab.icon}</span>
-      {inverted && <motion.span className={styles.label} data-badged={!!tab.badge || undefined} style={{ opacity: labelOpacity, x: labelX }}>{tab.label}</motion.span>}
+      {inverted && room > 0 && <motion.span className={styles.label} data-badged={!!tab.badge || undefined} style={{ opacity: labelOpacity, x: labelX }}>{tab.label}</motion.span>}
     </span>
     {/* Drawn once, above the lens, so neither the pill nor the lens edge can cut it. */}
     {!inverted && <span className={styles.badgeAnchor} aria-hidden="true"><AnimatePresence initial={false}>

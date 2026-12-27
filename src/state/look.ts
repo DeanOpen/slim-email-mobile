@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Layout, PaneKey, PaneSizes, SizeClass } from "../layout/layout";
+import { SPOTS, type Layout, type PaneKey, type PaneSizes, type PaneSpot } from "../layout/layout";
 import { SWIPE_DEFAULTS, useMobile } from "./mobile";
 
 /** How this person likes the interface. Stays on this device: a phone and a tablet want different things. */
@@ -13,7 +13,6 @@ const DENSITIES = ["comfortable", "compact"] as const;
 const WIDE_SPOTS = ["header", "rail", "floating"] as const;
 const PHONE_SPOTS = ["bar", "floating"] as const;
 const PANES: PaneKey[] = ["list", "composer", "answer", "agenda", "settings"];
-const SIZES: SizeClass[] = ["compact", "medium", "expanded"];
 
 export interface Look {
   density: (typeof DENSITIES)[number];
@@ -27,8 +26,10 @@ export interface Look {
   toolbar: ToolbarItem[];
   composeWide: (typeof WIDE_SPOTS)[number];
   composePhone: (typeof PHONE_SPOTS)[number];
-  /** Pane widths people dragged, per window class. */
-  panes: Partial<Record<SizeClass, PaneSizes>>;
+  /** List and email together on the open screen of a foldable. */
+  sideBySide: boolean;
+  /** Pane widths people dragged, per window class and per screen of a foldable. */
+  panes: Partial<Record<PaneSpot, PaneSizes>>;
 }
 
 export const DEFAULT_LOOK: Look = {
@@ -41,6 +42,7 @@ export const DEFAULT_LOOK: Look = {
   toolbar: ["archive", "trash", "snooze"],
   composeWide: "header",
   composePhone: "bar",
+  sideBySide: true,
   panes: {},
 };
 
@@ -61,9 +63,9 @@ export function readLook(raw: string | null): Look {
   const nav = some(saved.nav, NAV_ITEMS) ?? [];
   const panes: Look["panes"] = {};
   const given = (saved.panes ?? {}) as Record<string, Record<string, unknown> | undefined>;
-  for (const size of SIZES) {
-    const widths = Object.entries(given[size] ?? {}).filter(([key, w]) => PANES.includes(key as PaneKey) && Number.isFinite(w));
-    if (widths.length > 0) panes[size] = Object.fromEntries(widths) as PaneSizes;
+  for (const spot of SPOTS) {
+    const widths = Object.entries(given[spot] ?? {}).filter(([key, w]) => PANES.includes(key as PaneKey) && Number.isFinite(w));
+    if (widths.length > 0) panes[spot] = Object.fromEntries(widths) as PaneSizes;
   }
   return {
     density: one(saved.density, DENSITIES, DEFAULT_LOOK.density),
@@ -75,6 +77,7 @@ export function readLook(raw: string | null): Look {
     toolbar: some(saved.toolbar, TOOLBAR_ITEMS) ?? DEFAULT_LOOK.toolbar,
     composeWide: one(saved.composeWide, WIDE_SPOTS, DEFAULT_LOOK.composeWide),
     composePhone: one(saved.composePhone, PHONE_SPOTS, DEFAULT_LOOK.composePhone),
+    sideBySide: one(saved.sideBySide, [true, false], true),
     panes,
   };
 }
@@ -103,12 +106,12 @@ export function setLook(patch: Partial<Look>) {
 }
 
 /** Follows the finger, so it only stores once the drag ends (`saveLook`). Null goes back to the default width. */
-export function setPane(size: SizeClass, key: PaneKey, width: number | null) {
+export function setPane(spot: PaneSpot, key: PaneKey, width: number | null) {
   const { panes } = useLook.getState();
-  const next = { ...panes[size] };
+  const next = { ...panes[spot] };
   if (width == null) delete next[key];
   else next[key] = Math.round(width);
-  useLook.setState({ panes: { ...panes, [size]: next } });
+  useLook.setState({ panes: { ...panes, [spot]: next } });
 }
 
 /** Everything back to how it came, swipes included. Returns the way back. */

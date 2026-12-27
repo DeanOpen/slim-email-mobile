@@ -51,16 +51,17 @@ export const screenLayout = () => layout;
 
 export function useLayout(open: Open, left: "list" | "settings" = "list"): { layout: Layout; rects: PaneRects; win: Win } {
   const w = useSyncExternalStore(subscribe, () => (win ??= read()));
-  const { posture, hinge } = useFold();
+  const { screen, posture, hinge, crease } = useFold();
+  const sideBySide = useLook((s) => s.sideBySide);
   const { thread, composer } = open;
   // Its own memo: dragging a divider moves panes, it doesn't change the kind of layout.
-  const kind = useMemo(() => layoutFor(w.width, w.height, posture), [w.width, w.height, posture]);
-  const sizes = useLook((s) => s.panes[kind.size]);
+  const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, sideBySide }), [w.width, w.height, posture, screen, crease, sideBySide]);
+  const sizes = useLook((s) => s.panes[kind.spot]);
   layout = kind;
   return useMemo(() => {
     const rects = paneRects(kind, w.width, w.height, { thread, composer }, {
-      hinge, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left,
+      hinge, crease, insetBottom: w.insetBottom, insetLeft: w.insetLeft, sizes, left,
     });
     return { layout: kind, rects, win: w };
-  }, [w, kind, hinge, thread, composer, sizes, left]);
+  }, [w, kind, hinge, crease, thread, composer, sizes, left]);
 }

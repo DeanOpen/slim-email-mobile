@@ -12,14 +12,19 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://127.0.0.1:1430. Add `?fold=book` or `?fold=tabletop` to try a half-folded device.
+Then open http://127.0.0.1:1430. Add `?fold=outer`, `inner`, `book` or `tabletop` to try the screens of a foldable; see `docs/foldables.md`.
 
 ## Layout
 
 - `src/layout` picks the layout from the window size and the fold, never from the device name.
+- `plugins/window-fold` is the native part that reports folds. It waits for the native shell.
 - `src/screens` holds the screens, `src/ui` the navigation, sheets and small parts.
 - `src/kit` holds kit components adapted for touch. Everything else comes from the shared kit through `@kit`.
 - `src/input` holds swipes, the back button and desktop shortcuts.
+
+## Icons
+
+`node scripts/icons.mjs <folder with the brand artwork>` makes everything in `icons/` and the PNGs in `public/`. It draws with Chrome.
 
 ## Check it
 
