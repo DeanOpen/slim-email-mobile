@@ -1,0 +1,185 @@
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import type { CalendarEvent } from "@core/ipc/types";
+import { HOUR_PX, layoutDay, msToY, packSpans, startOfDayMs } from "@core/lib/calendarGrid";
+import { eventEnd, isCancelled, rsvpKind, withoutShadowedCancels } from "@core/components/calendar/eventUtils";
+import { tint, useEventHex } from "@core/components/calendar/calendarColor";
+import { attachTouch } from "../../input/touch";
+import { clock, clockRange, fullDate, weekday } from "./dates";
+import c from "./calendar.module.css";
+import s from "./screen.module.css";
+
+const TAP = 48;
+const MAX_ALL_DAY = 2;
+const HOURS = Array.from({ length: 23 }, (_, i) => i + 1);
+
+interface Props {
+  days: number[];
+  events: CalendarEvent[];
+  today: number;
+  now: number;
+  /** Columns too narrow to hit an event in: the whole column opens its day. */
+  narrow: boolean;
+  onOpen: (ev: CalendarEvent) => void;
+  onDay: (day: number) => void;
+  onStep: (delta: 1 | -1) => void;
+}
+
+/** One day or a week by the hour. */
+export function Grid({ days, events, today, now, narrow, onOpen, onDay, onStep }: Props) {
+  const { t } = useTranslation("mobile");
+  const one = days.length === 1;
+  // Tall enough that a half-hour (day) or 45-minute (week) meeting is a full target.
+  const hourPx = one ? 96 : narrow ? 52 : 64;
+  const shortest = narrow ? 20 : (TAP / hourPx) * 60;
+  const scale = hourPx / HOUR_PX;
+  const scroller = useRef<HTMLDivElement>(null);
+  const step = useRef(onStep);
+  step.current = onStep;
+
+  useEffect(
+    () =>
+      attachTouch(scroller.current!, {
+        width: () => scroller.current?.offsetWidth ?? 0,
+        onDrag: () => {},
+        // Pulling the page left brings the next one in.
+        onDrop: (side) => side && step.current(side === "left" ? 1 : -1),
+      }),
+    [],
+  );
+
+  const allDay = useMemo(() => packSpans(events.filter((e) => e.allDay), days), [events, days]);
+  const columns = useMemo(() => {
+    const timed = withoutShadowedCancels(events.filter((e) => !e.allDay));
+    return days.map((day) => {
+      const end = startOfDayMs(day, 1);
+      const source = new Map<CalendarEvent, CalendarEvent>();
+      for (const ev of timed) {
+        if (ev.startsAt >= end || eventEnd(ev) <= day) continue;
+        // Stretch short meetings before lanes are given out, so targets never overlap.
+        source.set({ ...ev, endsAt: Math.max(eventEnd(ev), ev.startsAt + shortest * 60_000) }, ev);
+      }
+      return { day, blocks: layoutDay([...source.keys()], day).map((b) => ({ ...b, ev: source.get(b.ev)! })) };
+    });
+  }, [events, days, shortest]);
+  const count = (day: number) =>
+    t("calendar:nEvents", { count: events.filter((e) => e.startsAt < startOfDayMs(day, 1) && eventEnd(e) > day).length });
+
+  // Land on now, or on the first thing planned, with a little space above.
+  const first = days[0];
+  const ready = events.length > 0;
+  useEffect(() => {
+    const starts = columns.flatMap((col) => col.blocks.map((b) => b.top * scale));
+    const at = days.includes(today) ? msToY(Date.now(), today, hourPx) : starts.length ? Math.min(...starts) : 8 * hourPx;
+    scroller.current?.scrollTo({ top: Math.max(0, at - hourPx * 1.25) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [first, days.length, ready, hourPx]);
+
+  const rows = Math.min(MAX_ALL_DAY, Math.max(0, ...allDay.map((x) => x.row + 1)));
+  const spare = allDay.filter((x) => x.row >= MAX_ALL_DAY).length;
+  const rowH = narrow ? 24 : TAP;
+  const cols = { gridTemplateColumns: `var(--gutter) repeat(${days.length}, minmax(0, 1fr))` };
+  const part = (i: number, n = 1) => ({ left: `${(i / days.length) * 100}%`, width: `${(n / days.length) * 100}%` });
+
+  return (
+    <>
+      {(!one || rows > 0) && (
+        <div className={c.heads}>
+          {!one && (
+            <div className={c.headRow} style={cols}>
+              <span />
+              {days.map((day) => (
+                <DayButton key={day} day={day} today={today} chosen={day === today} label={t("calendarScreen.openDay", { date: fullDate(day), events: count(day) })} onClick={() => onDay(day)} />
+              ))}
+            </div>
+          )}
+          {rows > 0 && (
+            <div className={c.allDayRow} style={{ ...cols, height: rows * rowH + (spare ? 20 : 4) }}>
+              <span className={c.allDayLabel}>{t("calendar:allDay")}</span>
+              <div className={c.allDayLane} style={{ gridColumn: `2 / span ${days.length}` }}>
+                {allDay.filter((x) => x.row < MAX_ALL_DAY).map((x) => (
+                  <Piece key={`${x.ev.id}-${x.ev.startsAt}`} ev={x.ev} still={narrow} base={c.allDay} onOpen={onOpen} style={{ ...part(x.startCol, x.endCol - x.startCol + 1), top: x.row * rowH, height: rowH }}>
+                    <span><span className={c.name} style={{ fontSize: "inherit" }}>{x.ev.summary || t("calendar:noTitle")}</span></span>
+                  </Piece>
+                ))}
+                {spare > 0 && <span className={c.spare} aria-label={t("calendarScreen.allDayMore", { count: spare })}>{t("calendar:allDayMore", { count: spare })}</span>}
+                {narrow && days.map((day, i) => <ColumnTap key={day} style={part(i)} onClick={() => onDay(day)} />)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      <div ref={scroller} className={s.scroll}>
+        <div className={c.body} style={{ ...cols, height: 24 * hourPx }}>
+          {HOURS.map((h) => (
+            <div key={h} aria-hidden="true" className={c.hour} style={{ top: h * hourPx }}>
+              <span>{clock(new Date(first).setHours(h, 0, 0, 0))}</span>
+            </div>
+          ))}
+          <span />
+          {columns.map(({ day, blocks }) => (
+            <div key={day} className={c.columnDay} data-divided={!one || undefined} data-weekend={(!one && [0, 6].includes(new Date(day).getDay())) || undefined}>
+              {blocks.map((b) => (
+                <Piece
+                  key={`${b.ev.id}-${b.ev.startsAt}`}
+                  ev={b.ev}
+                  still={narrow}
+                  dense={!one}
+                  past={eventEnd(b.ev) <= now}
+                  base={c.event}
+                  onOpen={onOpen}
+                  style={{ top: b.top * scale, height: b.height * scale, left: `${(b.lane / b.lanes) * 100}%`, width: `${100 / b.lanes}%` }}
+                >
+                  <span>
+                    <span className={c.name}>{b.ev.summary || t("calendar:noTitle")}</span>
+                    {!narrow && <span className={c.time}>{one ? [clockRange(b.ev), b.ev.location].filter(Boolean).join(", ") : clock(b.ev.startsAt)}</span>}
+                  </span>
+                </Piece>
+              ))}
+              {day === today && <span aria-hidden="true" className={c.now} style={{ top: msToY(now, day, hourPx) }} />}
+              {narrow && <ColumnTap onClick={() => onDay(day)} />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** The day's own button, above, is the one for keyboards and screen readers. */
+function ColumnTap({ style, onClick }: { style?: CSSProperties; onClick: () => void }) {
+  return <button type="button" tabIndex={-1} aria-hidden="true" onClick={onClick} className={c.columnTap} style={style} />;
+}
+
+export function DayButton({ day, today, chosen, label, onClick }: { day: number; today: number; chosen: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} aria-current={day === today ? "date" : undefined} className={c.day} data-today={day === today || undefined} data-chosen={chosen || undefined}>
+      <span className={c.weekday}>{weekday(day)}</span>
+      <span className={c.date}>{new Date(day).getDate()}</span>
+    </button>
+  );
+}
+
+function Piece({
+  ev, still, dense, past, base, style, onOpen, children,
+}: { ev: CalendarEvent; still: boolean; dense?: boolean; past?: boolean; base: string; style: CSSProperties; onOpen: (ev: CalendarEvent) => void; children: ReactNode }) {
+  const hex = useEventHex()(ev);
+  const { t } = useTranslation("mobile");
+  const answer = rsvpKind(ev);
+  const off = isCancelled(ev) || answer === "declined";
+  const shared = {
+    className: base,
+    style: { ...style, "--cal": tint(hex) } as CSSProperties,
+    "data-dense": dense || undefined,
+    "data-still": still || undefined,
+    "data-past": past || undefined,
+    "data-off": off || undefined,
+    "data-unsure": (!off && ev.organizer != null && (answer === "needs" || answer === "tentative")) || undefined,
+  };
+  if (still) return <span aria-hidden="true" {...shared}>{children}</span>;
+  return (
+    <button type="button" onClick={() => onOpen(ev)} aria-label={`${ev.summary || t("calendar:noTitle")}, ${ev.allDay ? t("calendar:allDay") : clockRange(ev)}`} {...shared}>
+      {children}
+    </button>
+  );
+}
