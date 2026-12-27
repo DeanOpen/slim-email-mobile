@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { create } from "zustand";
+import type { AttachmentMeta } from "@core/ipc/types";
 import { useUi } from "@core/stores/ui";
 
 export type Tab = "mail" | "search" | "calendar" | "settings" | "outbox" | "subscriptions" | "assistant" | "onboarding";
@@ -22,6 +23,10 @@ interface MobileState {
   /** `from` keeps a sheet on the pane that opened it, so never across a fold. */
   sheet: (SheetState & { from: PaneId }) | null;
   swipe: { left: SwipeAction; right: SwipeAction };
+  /** The attachment shown over everything, among the files it came with. */
+  viewing: { files: AttachmentMeta[]; index: number } | null;
+  view: (files: AttachmentMeta[], index: number) => void;
+  closeView: () => void;
   setTab: (tab: Tab) => void;
   openSheet: (sheet: SheetState, from: PaneId) => void;
   closeSheet: () => void;
@@ -61,6 +66,9 @@ export const useMobile = create<MobileState>((set, get) => ({
   tab: "mail",
   sheet: null,
   swipe: savedSwipe(),
+  viewing: null,
+  view: (files, index) => set({ viewing: { files, index } }),
+  closeView: () => set({ viewing: null }),
   setTab: (tab) => set({ tab }),
   openSheet: (sheet, from) => set({ sheet: { ...sheet, from } }),
   closeSheet: () => set({ sheet: null }),

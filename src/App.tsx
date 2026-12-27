@@ -17,6 +17,7 @@ import { Composer as ComposerScreen } from "./screens/Composer";
 import { Inbox as InboxScreen } from "./screens/Inbox";
 import { Plugged } from "./screens/Plugged";
 import { Reader as ReaderScreen } from "./screens/Reader";
+import { Viewer } from "./screens/reader/Viewer";
 import { applyAppearance } from "./screens/settings/apply";
 import { useMobile, type PaneId } from "./state/mobile";
 import { startCommands } from "./input/commands";
@@ -48,6 +49,7 @@ export default function App() {
   const selecting = useUi((s) => s.selection.length > 0);
   const tab = useMobile((s) => s.tab);
   const sheet = useMobile((s) => s.sheet);
+  const viewing = useMobile((s) => s.viewing);
   const menu = useUi((s) => s.paletteOpen || s.helpOpen);
   const [deck, setDeck] = useState<HTMLElement | null>(null);
   const { hinge } = useFold();
@@ -71,10 +73,11 @@ export default function App() {
   // A selection swaps the bottom bar for its own.
   const list = rects.list && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
 
-  useBackButton([menu || null, sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
+  useBackButton([viewing, menu || null, sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
     const ui = useUi.getState();
     const m = useMobile.getState();
-    if (ui.paletteOpen || ui.helpOpen) ui.set({ paletteOpen: false, helpOpen: false });
+    if (m.viewing) m.closeView();
+    else if (ui.paletteOpen || ui.helpOpen) ui.set({ paletteOpen: false, helpOpen: false });
     else if (m.sheet) m.closeSheet();
     else if (m.tab !== "mail") m.setTab("mail");
     else if (ui.composer) ui.closeComposer();
@@ -152,6 +155,7 @@ export default function App() {
       {hinge && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
       <Snackbar left={toastPane.x} width={toastPane.width} bottom={toastBottom} />
       <Sheets regionFor={region} />
+      <Viewer />
       <CommandMenu />
       <ShortcutHelp />
     </DeckContext.Provider>

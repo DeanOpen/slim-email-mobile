@@ -5,10 +5,11 @@ import {
 import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
-import type { Account, ActionKind, MessageDetail, ThreadDetail } from "@core/ipc/types";
+import type { Account, ActionKind, MessageDetail, Settings, ThreadDetail } from "@core/ipc/types";
 import { deleteThreadDrafts, performPermanentDelete, performThreadAction, findCachedSummary, undoLastAction } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
 import { ASIDE_AT, isSetAside } from "@core/lib/aside";
+import { startOfDayMs } from "@core/lib/calendarGrid";
 import { prepareComposeSource } from "@core/lib/composeSource";
 import { createRuleFromThread } from "@core/lib/ruleFromThread";
 import { addressName, longTime } from "@core/lib/format";
@@ -70,7 +71,9 @@ export function act(kind: ActionKind, ids: number[], params?: { wakeAt?: number;
   const mine = ++sequence;
   const open = ui.openThreadId;
   const leaving = LEAVES.includes(kind) && open != null && ids.includes(open);
-  if (leaving) ui.openThread(screenLayout().panes > 1 ? neighbour(open, ids) : null);
+  // "After archiving": on to the next email, or back to the list.
+  const goOn = queryClient.getQueryData<Settings>(["settings"])?.autoAdvance !== false;
+  if (leaving) ui.openThread(goOn ? neighbour(open, ids) : null);
   if (LEAVES.includes(kind) || kind === "mark_read" || kind === "mark_unread") ui.clearSelection();
   // Marking the open email unread only makes sense once it is closed.
   if (kind === "mark_unread" && open != null && ids.includes(open)) ui.openThread(null);
@@ -265,6 +268,12 @@ export function newEvent(prefill: Prefill = {}) {
   useMobile.getState().setTab("calendar");
 }
 
+/** The calendar, on the day of `at`. */
+export function showDay(at: number) {
+  useUi.getState().set({ calendarFocusDay: startOfDayMs(at) });
+  useMobile.getState().setTab("calendar");
+}
+
 export function swipeTarget(action: SwipeAction, id: number): ThreadAction | null {
   if (action === "none") return null;
   return threadActions([id], "list")[action === "toggleRead" ? "read" : action];
@@ -272,11 +281,12 @@ export function swipeTarget(action: SwipeAction, id: number): ThreadAction | nul
 
 export type ReplyMode = "reply" | "reply_all" | "forward";
 
-export function answer(message: MessageDetail, mode: ReplyMode) {
+/** `start` puts words or a quote in the reply before any typing. */
+export function answer(message: MessageDetail, mode: ReplyMode, start: { prefillBody?: string; prefillQuote?: string } = {}) {
   const ui = useUi.getState();
   ui.openComposer(async () => {
     try {
-      return { mode, replyTo: await prepareComposeSource(message, mode === "forward"), accountId: message.accountId };
+      return { mode, replyTo: await prepareComposeSource(message, mode === "forward"), accountId: message.accountId, ...start };
     } catch (err) {
       ui.pushToast({ kind: "error", message: i18n.t("compose:sourceUnavailable", { detail: errorMessage(err) }) });
       return undefined;

@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft, ChevronDown, ChevronUp, FileText, MailOpen, MoreHorizontal, PenLine, Reply, Star, X,
+  ArrowLeft, Bell, BellOff, ChevronDown, ChevronUp, Clock, Copy, MailOpen, MoreHorizontal, PenLine, Quote, Reply, Search, Sparkles, Star, X,
 } from "lucide-react";
-import type { MessageDetail } from "@core/ipc/types";
-import { addressName, formatSize, longTime, relativeTime } from "@core/lib/format";
+import type { MessageDetail, ThreadDetail } from "@core/ipc/types";
+import { addressName, relativeTime } from "@core/lib/format";
 import { splitQuotedTail } from "@core/lib/quotes";
 import { displaySubject } from "@core/lib/subject";
-import { useAccounts, useThread } from "@core/queries/hooks";
+import { toggleMessageTranslation } from "@core/lib/translate";
+import { isSetAside } from "@core/lib/aside";
+import { latestUnsubscribeMessage, unsubscribeThread } from "@core/lib/unsubscribe";
+import { fireComposerAction, threadSelectionText } from "@core/keyboard/commands";
+import { queryClient } from "@core/queries/client";
+import { useAccounts, useAiStatus, useLabels, useSettings, useThread } from "@core/queries/hooks";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import { useUi } from "@core/stores/ui";
@@ -15,14 +20,23 @@ import { Button } from "@kit/button/button";
 import { Skeleton } from "@kit/skeleton/skeleton";
 import { attachTouch, type TouchHandlers } from "../input/touch";
 import type { Layout } from "../layout/layout";
-import { act, answerActions, continueDraft, markOpened, step, threadActions, type ThreadAction } from "../state/actions";
+import { act, answer, answerActions, continueDraft, markOpened, step, threadActions, type ThreadAction } from "../state/actions";
 import { useLook } from "../state/look";
 import { useMobile } from "../state/mobile";
+import { useControls } from "../state/controls";
+import { copyAndSay, openLink, print } from "../native";
+import { dayAndTime } from "../lib/when";
 import { Avatar, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
 import { ToolbarActions } from "../ui/ReaderToolbar";
 import { MailFrame } from "./MailFrame";
 import { QuoteToggle } from "./QuoteToggle";
+import { Files } from "./reader/Files";
+import { FindBar } from "./reader/Find";
+import { Invites } from "./reader/Invite";
+import { openMessage } from "./reader/MessageMenu";
+import { summarize, Summary } from "./reader/Summary";
+import { Translate } from "./reader/Translate";
 
 export function Reader({ layout, hidden, theme }: { layout: Layout; hidden: boolean; theme: string }) {
   const { t } = useTranslation();
@@ -78,6 +92,33 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
     id: "more", icon: MoreHorizontal, label: t("mobile:more"), run: () => openSheet({ kind: "thread", ids: [id] }, "reader"),
   };
   const messages = detail?.messages ?? [];
+  const last = messages.filter((m) => !m.isDraft).at(-1);
+  const { data: settings } = useSettings();
+  const [find, setFind] = useState(0);
+  const [allOpen, setAllOpen] = useState<boolean | null>(null);
+  const quote = (text: string) => {
+    if (useUi.getState().composer) fireComposerAction("quote_selection", text);
+    else if (last) answer(last, "reply_all", { prefillQuote: text });
+  };
+  useControls("reader", {
+    find: () => setFind((n) => n + 1),
+    expandAll: () => setAllOpen((all) => !(all ?? settings?.expandAllMessages ?? false)),
+    message: (delta) => {
+      const el = scroller.current!;
+      const heads = [...el.querySelectorAll<HTMLElement>("[data-message]")];
+      const y = (h: HTMLElement) => h.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      const next = delta > 0 ? heads.find((h) => y(h) > 8) : heads.reverse().find((h) => y(h) < -8);
+      if (next) el.scrollBy({ top: y(next), behavior: "smooth" });
+    },
+    scroll: (delta) => scroller.current!.scrollBy({ top: delta * scroller.current!.clientHeight * 0.8, behavior: "smooth" }),
+    summarize: () => void summarize(id),
+    translate: () => last && toggleMessageTranslation(last, settings),
+    quote: () => {
+      const text = threadSelectionText();
+      if (text) quote(text);
+    },
+    printMessage: () => last && void print(id, last.id),
+  }, live);
 
   return (
     <>
@@ -89,6 +130,7 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
         <span className={cx("min-w-0 flex-1 truncate px-1 font-medium", !layout.short && "invisible")} aria-hidden>
           {layout.short && displaySubject(detail?.thread.subject ?? "")}
         </span>
+        <IconButton icon={Search} label={t("mobile:findHere")} disabled={!detail} aria-expanded={find > 0} onClick={() => setFind((n) => n + 1)} />
         <IconButton icon={ChevronUp} label={t("mobile:newer")} disabled={newer == null} onClick={() => newer != null && useUi.getState().openThread(newer)} />
         <IconButton icon={ChevronDown} label={t("mobile:older")} disabled={older == null} onClick={() => older != null && useUi.getState().openThread(older)} />
         <Button
@@ -103,6 +145,8 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
         </Button>
       </header>
 
+      {find > 0 && <FindBar scroller={scroller} signal={find} onClose={() => setFind(0)} />}
+      <QuoteSelection scroller={scroller} onQuote={quote} />
       <div
         ref={scroller}
         className="scroll min-h-0 flex-1 touch-pan-y"
@@ -119,7 +163,9 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
                 {detail && (displaySubject(detail.thread.subject) || t("thread:noSubject"))}
               </h1>
               {query.isPending && <Skeleton avatar lines={4} className="pt-4" label={t("common:loading")} />}
-              <Messages messages={messages} theme={theme} swipe={swipe} />
+              {detail && <About detail={detail} last={last} />}
+              <Summary threadId={id} last={last} />
+              <Messages messages={messages} theme={theme} swipe={swipe} all={allOpen ?? settings?.expandAllMessages ?? false} />
             </>
           )}
         </article>
@@ -148,6 +194,88 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
         </InDeck>
       )}
     </>
+  );
+}
+
+const CHIP = "h-9! rounded-full! px-3! text-sm!";
+
+/** What this conversation is and what it offers, in one row under the subject. */
+function About({ detail: { thread, messages }, last }: { detail: ThreadDetail; last: MessageDetail | undefined }) {
+  const { t } = useTranslation();
+  const ai = useAiStatus().data?.configured;
+  const summarized = useUi((s) => !!s.aiSummaries[thread.id]);
+  const waits = thread.snoozedUntil;
+  const { data: labels } = useLabels();
+  const cancelReminder = async () => {
+    try {
+      await call("cancel_follow_up", { threadId: thread.id });
+      for (const key of ["thread", "threads"]) void queryClient.invalidateQueries({ queryKey: [key] });
+      useUi.getState().pushToast({ kind: "info", message: t("common:followUp.cancelled") });
+    } catch (err) {
+      useUi.getState().pushToast({ kind: "error", message: errorMessage(err) });
+    }
+  };
+  return (
+    <div data-find-skip className="flex flex-wrap items-center gap-2 pb-2 empty:hidden">
+      {ai && last && !summarized && (
+        <Button variant="secondary" className={CHIP} onClick={() => void summarize(thread.id)}><Sparkles size={16} strokeWidth={1.75} aria-hidden />{t("thread:aiSummary.summarize")}</Button>
+      )}
+      {latestUnsubscribeMessage(messages) && (
+        <Button variant="secondary" className={CHIP} onClick={() => void unsubscribeThread(thread.id)}><BellOff size={16} strokeWidth={1.75} aria-hidden />{t("thread:unsubscribe")}</Button>
+      )}
+      {waits != null && (
+        <Button variant="secondary" className={CHIP} title={t("mobile:unsnooze")} onClick={() => act("unsnooze", [thread.id])}>
+          <Clock size={16} strokeWidth={1.75} aria-hidden />
+          {isSetAside(waits) ? t("thread:asideBadge") : t("mobile:snoozedUntil", { when: dayAndTime(waits) })}
+          <X size={14} strokeWidth={1.75} aria-hidden />
+        </Button>
+      )}
+      {thread.followUpAt != null && (
+        <Button variant="secondary" className={CHIP} title={t("common:followUp.cancel")} onClick={() => void cancelReminder()}>
+          <Bell size={16} strokeWidth={1.75} aria-hidden />
+          {thread.followUpDue ? t("common:followUp.noReply") : t("common:followUp.badge", { when: dayAndTime(thread.followUpAt) })}
+          <X size={14} strokeWidth={1.75} aria-hidden />
+        </Button>
+      )}
+      {(labels ?? []).filter((l) => thread.labels.includes(l.id)).map((label) => (
+        <span key={label.id} className="flex items-center gap-1.5 text-sm text-soft">
+          <span className="size-2 rounded-full bg-accent" style={label.color ? { background: label.color } : undefined} aria-hidden />
+          {label.name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Words picked in an email can start the reply. */
+function QuoteSelection({ scroller, onQuote }: { scroller: React.RefObject<HTMLDivElement | null>; onQuote: (text: string) => void }) {
+  const { t } = useTranslation("mobile");
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    let timer = 0;
+    const look = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const focus = document.getSelection()?.anchorNode;
+        const here = document.activeElement?.tagName === "IFRAME" || (focus && scroller.current?.contains(focus));
+        setText(here ? threadSelectionText() : null);
+      }, 250);
+    };
+    document.addEventListener("selectionchange", look);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("selectionchange", look);
+    };
+  }, [scroller]);
+  if (!text) return null;
+  return (
+    // Over the text, so nothing moves under a selection that is still being made.
+    <div className="relative z-10 flex h-0 justify-center">
+      <Button variant="secondary" className="mt-2 rounded-full! shadow-md!" onPointerDown={(e) => e.preventDefault()} onClick={() => { setText(null); onQuote(text); }}>
+        <Quote size={18} strokeWidth={1.75} aria-hidden />
+        {t("quoteReply")}
+      </Button>
+    </div>
   );
 }
 
@@ -180,15 +308,20 @@ function useKeepPlace(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
-function Messages({ messages, theme, swipe }: { messages: MessageDetail[]; theme: string; swipe: TouchHandlers }) {
+function Messages({ messages, theme, swipe, all }: { messages: MessageDetail[]; theme: string; swipe: TouchHandlers; /** Everything open, unless closed by hand since. */ all: boolean }) {
   const { t } = useTranslation();
   const firstUnread = useRef<number | null>(null);
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
   const [showAll, setShowAll] = useState(false);
+  const before = useRef(all);
+  if (before.current !== all) {
+    before.current = all;
+    setToggled({});
+  }
   const lastRead = messages.filter((m) => !m.isDraft).at(-1);
   if (firstUnread.current == null) firstUnread.current = messages.find((m) => !m.isRead && !m.isDraft)?.id ?? null;
   const firstIndex = messages.findIndex((m) => m.id === firstUnread.current);
-  const open = (m: MessageDetail, i: number) => toggled[m.id] ?? (m.id === lastRead?.id || (firstIndex >= 0 && i >= firstIndex));
+  const open = (m: MessageDetail, i: number) => toggled[m.id] ?? (all || m.id === lastRead?.id || (firstIndex >= 0 && i >= firstIndex));
 
   // Long threads: only the first and what is open, the rest behind one tap.
   const hidden = showAll ? [] : messages.filter((m, i) => i > 0 && i < messages.length - 1 && !open(m, i) && !m.isDraft);
@@ -220,16 +353,21 @@ function Draft({ message, replyTo }: { message: MessageDetail; replyTo?: Message
   const { t } = useTranslation();
   const editing = useUi((s) => s.composer?.draftId === message.id);
   if (editing) return null;
+  const { sendState: state, sendAt } = message;
+  const failed = state === "failed" || state === "unconfirmed";
+  const badge = failed ? t("thread:sendFailedBadge")
+    : state === "queued" && sendAt && sendAt > Date.now() + 60_000 ? t("mobile:scheduled", { when: dayAndTime(sendAt) })
+      : state ? t("thread:sendingBadge") : t("thread:draftBadge");
   return (
     <section className="flex items-center gap-3 border-t border-line-soft py-3">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bg2 text-danger" aria-hidden><PenLine size={18} /></span>
       <div className="min-w-0 flex-1">
-        <p className="font-medium text-danger">{t("thread:draftBadge")}</p>
+        <p className={cx("font-medium", (failed || !state) && "text-danger")}>{badge}</p>
         <p className="truncate text-sm text-muted">{message.snippet}</p>
       </div>
-      {message.sendState == null && (
-        <TextButton onClick={() => void continueDraft(message.id, replyTo)}>{t("mobile:continueDraft")}</TextButton>
-      )}
+      {state == null
+        ? <TextButton onClick={() => void continueDraft(message.id, replyTo)}>{t("mobile:continueDraft")}</TextButton>
+        : <TextButton onClick={() => useMobile.getState().setTab("outbox")}>{t("mobile:nav.outbox")}</TextButton>}
     </section>
   );
 }
@@ -239,15 +377,15 @@ function Message({
 }: { message: MessageDetail; first: boolean; open: boolean; onToggle?: () => void; theme: string; swipe: TouchHandlers }) {
   const { t } = useTranslation();
   const { data: accounts } = useAccounts();
-  const [details, setDetails] = useState(false);
   const self = new Set((accounts ?? []).map((a) => a.email.toLowerCase()));
   const names = [...m.to, ...m.cc].map((a) => (self.has(a.email.toLowerCase()) ? null : addressName(a)));
   const to = names.length === 1 && names[0] == null ? t("mobile:toYou") : t("mobile:to", { names: names.map((n) => n ?? "me").join(", ") });
   const files = m.attachments.filter((a) => !a.isInline);
+  const viaDomain = m.via?.split("@").at(-1);
   const Head = onToggle ? "button" : "div";
   return (
-    <section className={cx(!first && "border-t border-line-soft")} aria-label={addressName(m.from)}>
-      <div className="flex items-start">
+    <section className={cx(!first && "border-t border-line-soft")} data-message aria-label={addressName(m.from)}>
+      <div data-find-skip className="flex items-start">
         <Head
           {...(onToggle && { type: "button" as const, onClick: onToggle, "aria-expanded": open })}
           className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
@@ -258,63 +396,52 @@ function Message({
               <span className="min-w-0 truncate font-medium">{addressName(m.from)}</span>
               <span className="ml-auto shrink-0 text-sm text-muted tabular-nums">{relativeTime(m.date)}</span>
             </span>
-            <span className="block truncate text-sm text-muted">{open ? to : m.snippet}</span>
+            <span className="block truncate text-sm text-muted">{open ? [to, viaDomain && `${t("thread:details.via")} ${viaDomain}`].filter(Boolean).join(", ") : m.snippet}</span>
           </span>
         </Head>
         {open && (
           <IconButton
-            icon={details ? ChevronUp : ChevronDown}
-            label={t("thread:details.toggle")}
-            aria-expanded={details}
+            icon={MoreHorizontal}
+            label={t("mobile:messageMenu", { name: addressName(m.from) })}
+            aria-haspopup="dialog"
             className="mt-3 -mr-2.5"
-            onClick={() => setDetails(!details)}
+            onClick={() => openMessage(m)}
           />
         )}
       </div>
       {open && (
         <div className="pb-6">
-          {details && (
-            <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-2xl bg-bg2 p-4 text-sm break-words select-text">
-              {([["from", [m.from]], ["to_", m.to], ["cc", m.cc]] as const).map(([key, list]) => list.length > 0 && (
-                <div key={key} className="contents">
-                  <dt className="text-muted">{t(`mobile:${key}`)}</dt>
-                  <dd className="min-w-0">{list.map((a) => (a.name ? `${a.name} <${a.email}>` : a.email)).join(", ")}</dd>
-                </div>
-              ))}
-              <dt className="sr-only">{t("mobile:done")}</dt>
-              <dd className="col-start-2 text-muted">{longTime(m.date)}</dd>
-            </dl>
-          )}
-          <div className="select-text">
-            {m.htmlBody ? (
-              <MailFrame html={m.htmlBody} theme={theme} swipe={swipe} />
-            ) : m.textBody ? (
-              <PlainText text={m.textBody} />
-            ) : (
-              <p className="text-muted">{t(m.bodyState === "cached" ? "mobile:noBody" : "mobile:bodyLoading")}</p>
-            )}
-          </div>
-          {files.length > 0 && (
-            <div className="pt-5">
-              <h2 className="pb-1 text-sm font-medium text-muted">{t("mobile:attachments", { count: files.length })}</h2>
-              <ul className="grid gap-x-4 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
-                {files.map((f) => (
-                  <li key={f.id}>
-                    <button
-                      type="button"
-                      onClick={() => void call("open_attachment", { attachmentId: f.id }).catch((err) =>
-                        useUi.getState().pushToast({ kind: "error", message: errorMessage(err) }))}
-                      className="-mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 text-left active:bg-bg2 over:bg-bg2"
-                    >
-                      <FileText size={22} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">{f.filename}</span>
-                      {f.size != null && <span className="shrink-0 text-sm text-muted">{formatSize(f.size)}</span>}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+          {m.verificationCode && (
+            <div data-find-skip className="mb-4 flex items-center gap-3 rounded-2xl bg-bg2 p-2 pl-4">
+              <p className="min-w-0 flex-1 text-sm text-muted">
+                {t("thread:verificationCode.found")}
+                <span className="block text-lg font-medium text-ink tabular-nums select-text">{m.verificationCode}</span>
+              </p>
+              <TextButton onClick={() => void copyAndSay(m.verificationCode!, t("thread:verificationCode.copied"))}>
+                <Copy size={18} strokeWidth={1.75} aria-hidden />
+                {t("thread:verificationCode.copy")}
+              </TextButton>
             </div>
           )}
+          {m.automationNote && (
+            <div className="mb-4 rounded-2xl bg-bg2 px-4 py-3 select-text">
+              <h3 className="text-sm text-muted">{t("thread:automationNote")}</h3>
+              <p className="whitespace-pre-line">{m.automationNote}</p>
+            </div>
+          )}
+          <Invites messageId={m.id} />
+          <Translate message={m}>
+            <div className="select-text">
+              {m.htmlBody ? (
+                <MailFrame html={m.htmlBody} theme={theme} swipe={swipe} />
+              ) : m.textBody ? (
+                <PlainText text={m.textBody} />
+              ) : (
+                <p className="text-muted">{t(m.bodyState === "cached" ? "mobile:noBody" : "mobile:bodyLoading")}</p>
+              )}
+            </div>
+          </Translate>
+          <Files files={files} />
         </div>
       )}
     </section>

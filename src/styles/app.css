@@ -190,3 +190,7 @@
     transition-delay: 0s !important;
   }
 }
+
+.file-view { animation: file-in 200ms var(--ease-standard); }
+@keyframes file-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .file-view { animation: none; } }

@@ -124,6 +124,8 @@ export function MailFrame({ html, theme, swipe }: { html: string; theme: string;
       openLink(link.href);
     }, true);
     doc.addEventListener("keydown", onKey);
+    // "Quote in reply" listens to the page; text chosen in here counts too.
+    doc.addEventListener("selectionchange", () => document.dispatchEvent(new Event("selectionchange")));
     // Touches in here never reach the page around it, so swiping between
     // conversations has to listen inside too. Wide mail keeps its own panning.
     const wide = doc.documentElement.scrollWidth > doc.documentElement.clientWidth + 4;

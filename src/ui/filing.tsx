@@ -126,7 +126,7 @@ function Labels({ ids }: { ids: number[] }) {
   const found = ids.map(findCachedSummary).filter((s) => s != null);
   const state = (id: number) => {
     if (id in changed) return changed[id] ? "all" : "none";
-    const n = found.filter((s) => s.labels.some((l) => l.id === id)).length;
+    const n = found.filter((s) => s.labels.includes(id)).length;
     return n === 0 ? "none" : n === found.length ? "all" : "some";
   };
   const put = (id: number, name: string, on: boolean) => {

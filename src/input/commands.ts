@@ -30,7 +30,7 @@ const mobile = () => useMobile.getState();
 const to = (tab: Tab) => mobile().setTab(tab);
 
 /** Nothing on top that has keys of its own. */
-const free = () => !mobile().sheet && (offering || !ui().paletteOpen) && !ui().helpOpen;
+const free = () => !mobile().sheet && !mobile().viewing && (offering || !ui().paletteOpen) && !ui().helpOpen;
 /** The command menu asks what is possible behind it, so it doesn't count as being in the way. */
 let offering = false;
 export function whatIsPossible<T>(read: () => T): T {
