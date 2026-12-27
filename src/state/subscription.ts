@@ -20,7 +20,7 @@ const DAY = 86_400_000;
 const KEY = "slimemail.subscribed";
 
 /** For people without a Google project of their own. Anyone can run one, and its address goes into Settings. */
-export const RELAY = "https://apn.slim.email";
+export const RELAY = "https://rpn.slim.email";
 /** `relay`: null for straight from the server, which is the normal way. */
 interface Choice { show: Show; announced: number[] | null; relay: string | null; scope: Scope; tabs: string[] }
 type Named = { id: number; email: string }[];

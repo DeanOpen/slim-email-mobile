@@ -152,7 +152,7 @@ class RelayTest {
     }
 
     @Test fun `only takes an https address and nothing behind it`() {
-        assertEquals("https://apn.slim.email", Relay(" https://apn.slim.email/ ").origin)
+        assertEquals("https://rpn.slim.email", Relay(" https://rpn.slim.email/ ").origin)
         assertEquals("https://relay.example:8443", Relay("https://relay.example:8443").origin)
         for (x in listOf("http://relay.example", "https://relay.example/path", "https://a:b@relay.example", "https://relay.example/?x=1", "relay", ""))
             assertEquals(x, "relay_address", code { Relay(x) })
