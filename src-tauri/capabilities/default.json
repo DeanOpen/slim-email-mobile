@@ -2,5 +2,5 @@
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "default",
   "windows": ["main"],
-  "permissions": ["core:default", "opener:default", "window-fold:default"]
+  "permissions": ["core:default", "opener:default", "dialog:default", "notification:default", "picked-files:default", "window-fold:default"]
 }

@@ -82,7 +82,7 @@ export async function pickFiles(): Promise<DraftAttachment[]> {
   if (isNative) {
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({ multiple: true });
-    return [picked ?? []].flat().map((filePath) => ({ filePath, filename: nameOf(filePath) }));
+    return Promise.all([picked ?? []].flat().map(copyIn));
   }
   return new Promise((done) => {
     const input = document.createElement("input");
@@ -98,6 +98,13 @@ export async function pickFiles(): Promise<DraftAttachment[]> {
     document.body.append(input);
     input.click();
   });
+}
+
+/** Android hands out an address, not a file: `plugins/picked-files` makes it one, with its real name. */
+async function copyIn(picked: string): Promise<DraftAttachment> {
+  if (!picked.startsWith("content://")) return { filePath: picked, filename: nameOf(picked) };
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<DraftAttachment>("plugin:picked-files|copy_in", { uri: picked });
 }
 
 /** Files dropped or pasted: only the browser version of the app gets these. */
