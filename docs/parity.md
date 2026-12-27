@@ -23,7 +23,7 @@ has a control) and `test/settings-read.test.ts` (each one is read by something).
 
 | | Total | Works | Missing | Not on a phone |
 |---|---|---|---|---|
-| Backend commands | 152 | 128 | 0 | 24 |
+| Backend commands | 178 | 133 | 13 | 32 |
 | Command menu entries | 107 | 103 | 0 | 4 |
 
 Beyond commands: list rows show up to two labels, as on the desktop, by name where there is room and as a coloured
@@ -134,7 +134,13 @@ dot on a narrow list. The Layout page switches them off.
 | `delete_event` | works |  |
 | `connect_calendar` | works |  |
 | `disconnect_calendar` | works |  |
-| `create_teams_meeting` | works |  |
+| `list_stuck_changes` | works |  |
+| `zoom_status` | works |  |
+| `connect_zoom` | works |  |
+| `disconnect_zoom` | works |  |
+| `open_tracking_status` | works |  |
+| `server_opens_check` | works |  |
+| `set_account_password` | missing | The desktop has no page for it either |
 | `list_calendars` | works |  |
 | `set_calendar_enabled` | works |  |
 | `set_calendar_color` | works |  |
@@ -142,6 +148,26 @@ dot on a narrow list. The Layout page switches them off.
 | `calendar_sync_now` | works |  |
 | `connect_contacts` | works |  |
 | `disconnect_contacts` | works |  |
+| `server_status` | missing | Comes with the connection to a server |
+| `server_check` | missing | Comes with the connection to a server |
+| `server_connect` | missing | Comes with the connection to a server |
+| `server_connect_link` | missing | Comes with the connection to a server |
+| `server_set_up` | missing | Comes with the connection to a server |
+| `server_recovery_key` | missing | Comes with the connection to a server |
+| `server_recovery_key_save` | missing | Comes with the connection to a server |
+| `server_recovery_key_confirm` | missing | Comes with the connection to a server |
+| `server_pairing_code` | missing | Comes with the connection to a server |
+| `server_devices` | missing | Comes with the connection to a server |
+| `server_revoke_device` | missing | Comes with the connection to a server |
+| `server_disconnect` | missing | Comes with the connection to a server |
+| `server_move_preview` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_move_start` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_move_progress` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_move_cancel` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_move_give_up` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_host_status` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_host_start` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
+| `server_host_stop` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
 | `list_contact_servers` | works |  |
 | `set_address_book_enabled` | works |  |
 | `contacts_sync_now` | works |  |

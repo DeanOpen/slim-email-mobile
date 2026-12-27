@@ -8,6 +8,7 @@ import type { Account, Calendar, ContactServer, Settings } from "@core/ipc/types
 import { hostOf, reusableLogin } from "@core/lib/carddav";
 import { relativeTime } from "@core/lib/format";
 import { queryClient } from "@core/queries/client";
+import { stuckChangeText, useStuckChanges } from "@core/queries/meetings";
 import { useCalendarLogins, useCalendars, useContactServers, useSetCalendarColor, useSetDefaultCalendar } from "@core/queries/hooks";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { useShownAccounts } from "./accounts";
@@ -35,6 +36,7 @@ export function CalendarPage({ s }: { s: Settings }) {
   const accounts = useShownAccounts();
   const { data: calendars } = useCalendars();
   const { data: servers } = useContactServers();
+  const { data: stuck } = useStuckChanges();
   const [dav, setDav] = useState<{ kind: "calendar" | "contacts"; account: Account } | null>(null);
   return (
     <>
@@ -49,6 +51,7 @@ export function CalendarPage({ s }: { s: Settings }) {
             />
             <MeetingRow s={s} />
           </Group>
+          {stuck?.map((x) => <Note key={x.id}>{stuckChangeText(x)}</Note>)}
           {accounts?.map((a) => <AccountCalendars key={a.id} account={a} calendars={(calendars ?? []).filter((c) => c.accountId === a.id)} onServer={() => setDav({ kind: "calendar", account: a })} />)}
         </Col>
         <Col>

@@ -1,4 +1,6 @@
 {
+  "trackingOff": "Tracking opens. Send without it",
+  "opensNoServer": "Not available: your own server has to send the mail and serve the image. Connect one first.",
   "nav": {
     "mail": "Mail",
     "search": "Search",
@@ -696,7 +698,6 @@
     "settings": "Calendar settings",
     "sync": "Sync now",
     "useWhen": "Set to {{when}}",
-    "teamsMade": "Create a Teams meeting",
     "pickDate": "Choose a date, {{month}} shown",
     "chooseDate": "Choose a date",
     "openDay": "Open {{date}}, {{events}}",

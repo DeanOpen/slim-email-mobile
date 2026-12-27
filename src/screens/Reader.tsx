@@ -5,6 +5,7 @@ import { ArrowRight,
 } from "lucide-react";
 import type { MessageDetail, ThreadDetail } from "@core/ipc/types";
 import { addressName, relativeTime } from "@core/lib/format";
+import { opensLine } from "@core/lib/opens";
 import { splitQuotedTail } from "@core/lib/quotes";
 import { displaySubject } from "@core/lib/subject";
 import { toggleMessageTranslation } from "@core/lib/translate";
@@ -409,6 +410,7 @@ function Message({
   const to = names.length === 1 && names[0] == null ? t("mobile:toYou") : t("mobile:to", { names: names.map((n) => n ?? "me").join(", ") });
   const files = m.attachments.filter((a) => !a.isInline);
   const viaDomain = m.via?.split("@").at(-1);
+  const opens = open ? opensLine(m.opens) : null;
   const Head = onToggle ? "button" : "div";
   return (
     <section className={cx(!first && "border-t border-line-soft")} data-message aria-label={addressName(m.from)}>
@@ -424,6 +426,7 @@ function Message({
               <span className="ml-auto shrink-0 text-sm text-muted tabular-nums">{relativeTime(m.date)}</span>
             </span>
             <span className="block truncate text-sm text-muted">{open ? [to, viaDomain && `${t("thread:details.via")} ${viaDomain}`].filter(Boolean).join(", ") : m.snippet}</span>
+            {opens && <span className="block truncate text-sm text-muted">{opens.text}</span>}
           </span>
         </Head>
         {open && (
