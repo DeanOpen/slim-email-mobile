@@ -26,7 +26,9 @@ No model names, and never the width alone. `single` is always safe: the layout t
 ## What each one gets
 
 - **Outer:** one pane and the bottom bar, whatever it measures. Under 360 px the bar drops the label of the selected tab.
-- **Inner, flat, fold from top to bottom:** list and email side by side from 600 px, meeting at the fold. People can drag
+- **Inner, flat, fold from top to bottom:** list and email side by side from 600 px, meeting at the fold. When a side bar
+  would leave the list under 300 px (below 760 px), the bottom bar is used instead, so the list gets its whole half; half
+  open, that bar stays on its own side of the hinge. People can drag
   the divider away from it, or turn this off in Settings, Layout, "When unfolded".
 - **Inner, flat, fold across** (flip phones): follows the window size, so one pane on a phone.
 - **Half open:** as before, split around the hinge or controls on the lower half.

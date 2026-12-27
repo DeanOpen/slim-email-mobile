@@ -101,7 +101,7 @@ describe("folding and unfolding", () => {
         expect(p.layout).toMatchObject({ panes: 1, nav: "bottom", screen: "outer" });
         expect(p.reader).toMatchObject({ x: 0, y: 0, width: 344, height: 882 });
       } else {
-        expect(p.layout).toMatchObject({ panes: 2, nav: "rail", screen: "inner" });
+        expect(p.layout).toMatchObject({ panes: 2, nav: "bottom", screen: "inner" });
         expect(p.reader!.x).toBe(337);
         expect(p.list!.x + p.list!.width).toBe(337);
       }
@@ -114,7 +114,7 @@ describe("folding and unfolding", () => {
       expect(place(inner, open).composer).toMatchObject({ x: 337, width: 336 });
       expect(place(outer, open).composer).toMatchObject({ x: 0, width: 344 });
     }
-    expect(place(inner, replying).reader).toMatchObject({ width: 257 });
+    expect(place(inner, replying).reader).toMatchObject({ x: 0, width: 337 });
   });
 
   it("survives a window that shrinks before the fold is reported, and the other way round", () => {

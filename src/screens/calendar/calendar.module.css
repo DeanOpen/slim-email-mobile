@@ -148,3 +148,9 @@
 .linkRow { display: grid; gap: 8px; justify-items: start; }
 .linkRow > :first-child { width: 100%; }
 .heard.heard { justify-self: start; margin-top: -8px; border-radius: var(--radius-pill); }
+
+:global(:root:not([data-pointer="mouse"])) .form { --control-height-md: 2.75rem; }
+/* On a half-open book the header parts at the hinge too: what the left page shows, then what the right page shows. */
+.half { display: flex; min-width: 0; flex: none; align-items: center; gap: 8px; }
+.half:last-child { flex: 1; }
+.bookBar.bookBar { gap: 0; padding: 0; }

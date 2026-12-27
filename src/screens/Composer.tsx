@@ -641,10 +641,12 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       )}
       </div>
       {!deck && (
+        // Measured by its own width: beside the fold this pane is narrower than most phones.
+        <div className="@container shrink-0">
         <div
           role="toolbar"
           aria-label={t("mobile:message")}
-          className="flex shrink-0 items-center gap-2 border-t border-line-soft px-3 py-2"
+          className="flex items-center gap-2 border-t border-line-soft px-3 py-2 @max-[26rem]:gap-0"
           style={{ paddingBottom: "calc(var(--safe-bottom) + 8px)", paddingLeft: "max(12px, calc(50% - 24rem))", paddingRight: "max(calc(var(--safe-right) + 12px), calc(50% - 24rem))" }}
           // Tapping a tool must not close the on-screen keyboard.
           onPointerDown={(e) => e.preventDefault()}
@@ -654,11 +656,12 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
           {ai && <IconButton icon={Sparkles} label={t(body.empty ? "compose:ai.write" : "compose:ai.edit")} aria-expanded={tool === "write"} active={tool === "write"} onClick={() => setTool(tool === "write" ? null : "write")} />}
           <IconButton icon={Ellipsis} label={t("mobile:moreTools")} aria-haspopup="dialog" onClick={more} />
           <span className="flex-1" />
-          <IconButton icon={Clock} label={t("mobile:sendLaterTitle")} onClick={later} className="max-[399px]:hidden" />
-          <TextButton primary disabled={sending} onClick={() => void send()}>
-            {t("mobile:send")}
+          <IconButton icon={Clock} label={t("mobile:sendLaterTitle")} onClick={later} className="@max-[26rem]:hidden" />
+          <TextButton primary disabled={sending} aria-label={t("mobile:send")} onClick={() => void send()}>
+            <span className="@max-[21rem]:hidden">{t("mobile:send")}</span>
             <SendHorizontal size={20} strokeWidth={1.75} aria-hidden />
           </TextButton>
+        </div>
         </div>
       )}
       <InDeck>

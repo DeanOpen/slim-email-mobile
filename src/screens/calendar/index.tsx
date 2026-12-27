@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarCheck, CalendarX2, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
 import type { CalendarEvent } from "@core/ipc/types";
@@ -33,6 +33,12 @@ export interface ScreenProps {
   onOpenThread: (threadId: number) => void;
   onCompose: (draftId?: number) => void;
   onBack?: () => void;
+}
+
+/** One page of the header on a half-open book. Anywhere else the header is a single row. */
+function Half({ book, side, width, children }: { book: boolean; side: "left" | "right"; width?: number; children: ReactNode }) {
+  if (!book) return children;
+  return <div className={c.half} data-side={side} style={{ width, padding: "0 12px" }}>{children}</div>;
 }
 
 type Mode = "agenda" | "day" | "week" | "month";
@@ -161,6 +167,12 @@ export function CalendarScreen() {
 
   // The switch and "New event" sit under the thumb wherever there is height for it.
   const dock = !deck && !split && (layout.size === "compact" || !layout.short);
+  const dockRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--own-bar", `${dockRef.current?.offsetHeight ?? 0}px`);
+    return () => void root.removeProperty("--own-bar");
+  }, [dock]);
   // Beside the rail it sits at the right of the header, like Compose over the inbox; without one, under the thumb.
   const rail = layout.nav !== "bottom" && layout.posture !== "tabletop";
   const roomy = box.width >= (dock ? 560 : 820);
@@ -172,6 +184,7 @@ export function CalendarScreen() {
   ) : (
     <IconAction icon={Plus} variant="primary" label={t("calendarScreen.newEvent")} aria-haspopup="dialog" onClick={add} />
   );
+  const book = split && !!fold;
   const switcher = (fullWidth: boolean) => (
     <SegmentedControl
       label={t("calendarScreen.views")}
@@ -240,17 +253,21 @@ export function CalendarScreen() {
 
   return (
     <section ref={ref} aria-label={t("nav.calendar")} className={`${s.screen} ${c.root}`} data-clock={clockStyle()}>
-      <header className={s.bar} data-short={layout.short || undefined}>
+      <header className={`${s.bar} ${book ? c.bookBar : ""}`} data-short={layout.short || undefined}>
+        <Half book={book} width={fold?.left} side="left">
         <Button type="button" variant="ghost" className={c.month} aria-haspopup="dialog" aria-label={t("calendarScreen.pickDate", { month })} onClick={() => setPicking(true)}>
           {month}
           <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
         </Button>
         <span className={s.space} />
-        {!deck && !dock && switcher(false)}
+        {!book && !deck && !dock && switcher(false)}
         <IconAction icon={ListChecks} label={t("calendar:calendars")} aria-haspopup="dialog" onClick={() => setChoosing(true)} />
         <IconAction icon={CalendarCheck} label={t("calendar:today")} onClick={() => goTo(Date.now())} />
-        {!deck && grid !== "agenda" && steps}
+        {!book && !deck && grid !== "agenda" && steps}
         {!deck && (rail || !dock) && create}
+        </Half>
+        {book && <span aria-hidden="true" className={c.fold} style={{ width: fold!.gap, alignSelf: "stretch" }} />}
+        {book && <Half book side="right">{switcher(false)}<span className={s.space} />{steps}</Half>}
       </header>
 
       {failed ? (
@@ -285,7 +302,7 @@ export function CalendarScreen() {
         <div className={c.main}>{mode === "agenda" ? agendaPane : gridPane}</div>
       )}
 
-      {dock && <div className={c.dock}>{switcher(true)}{!rail && create}</div>}
+      {dock && <div ref={dockRef} className={c.dock}>{switcher(true)}{!rail && create}</div>}
       {deck && (
         <InDeck>
           <div className={c.deck}>

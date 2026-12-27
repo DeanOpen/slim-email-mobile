@@ -5,7 +5,7 @@ import { Button } from "@kit/button/button";
 import { closeSheet, openPanel } from "../state/mobile";
 import { UndoToast } from "../kit/undo-toast/undo-toast";
 
-/** The latest message from the shared store, just above the bar it came from. */
+/** The latest message from the shared store, just above the bar it came from. A screen with a bar of its own sets `--own-bar`. */
 export function Snackbar({ left, width, bottom }: { left: number; width: number; bottom: number }) {
   const { t } = useTranslation("mobile");
   const latest = useUi((s) => s.toasts.at(-1));
@@ -20,7 +20,7 @@ export function Snackbar({ left, width, bottom }: { left: number; width: number;
   }, [counts]);
   const seconds = toast ? Math.max(0, Math.ceil((toast.expiresAt - Date.now()) / 1000)) : 0;
   return (
-    <div className="pointer-events-none absolute z-30" style={{ left, width, bottom }}>
+    <div className="pointer-events-none absolute z-30" style={{ left, width, bottom: `calc(${bottom}px + var(--own-bar, 0px))` }}>
       <UndoToast
         toast={toast && { ...toast, message: toast.message.replace("{s}", String(seconds)) }}
         onDismiss={(id) => useUi.getState().dismissToast(id)}

@@ -55,7 +55,7 @@ export function useLayout(open: Open, left: "list" | "settings" = "list"): { lay
   const sideBySide = useLook((s) => s.sideBySide);
   const { thread, composer } = open;
   // Its own memo: dragging a divider moves panes, it doesn't change the kind of layout.
-  const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, sideBySide }), [w.width, w.height, posture, screen, crease, sideBySide]);
+  const kind = useMemo(() => layoutFor(w.width, w.height, posture, { screen, crease, hinge, sideBySide }), [w.width, w.height, posture, screen, crease, hinge, sideBySide]);
   const sizes = useLook((s) => s.panes[kind.spot]);
   layout = kind;
   return useMemo(() => {
