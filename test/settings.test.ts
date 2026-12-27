@@ -2,15 +2,16 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import desktop from "@core/i18n/locales/en/settings.json";
-import { ENTRIES, FROM_DESKTOP, LEFT_OUT, PAGES } from "./catalog";
+import { ENTRIES, FROM_DESKTOP, LEFT_OUT, PAGES } from "../src/screens/settings/catalog";
 
-const root = resolve(import.meta.dirname, "../../..");
+const root = resolve(import.meta.dirname, "..");
 const types = readFileSync(resolve(root, "vendor/comail/src/ipc/types.ts"), "utf8");
 const body = /^export interface Settings \{\n([\s\S]*?)^\}/m.exec(types)![1];
 const all = [...body.matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]);
 const covered = ENTRIES.flatMap((x) => x.keys ?? []) as string[];
+const folder = resolve(root, "src/screens/settings");
 const pages = Object.values(PAGES).flat() as string[];
-const source = readdirSync(import.meta.dirname).filter((f) => f.endsWith(".tsx")).map((f) => readFileSync(resolve(import.meta.dirname, f), "utf8")).join("\n");
+const source = readdirSync(folder).filter((f) => f.endsWith(".tsx")).map((f) => readFileSync(resolve(folder, f), "utf8")).join("\n");
 const at = (o: unknown, path: string) => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], o);
 
 describe("settings are complete", () => {

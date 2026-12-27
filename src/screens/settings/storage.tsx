@@ -16,7 +16,7 @@ import { queryClient } from "@core/queries/client";
 import { useEmbeddingStatus } from "@core/queries/hooks";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { isNative, pickFiles } from "../../native";
-import { ActionRow, Col, Cols, complain, css, Fact, Group, LinkRow, PaneSheet, PickRow, save, say, Segmented, ToggleRow, useBusy } from "./parts";
+import { ActionRow, complain, css, Fact, Group, LinkRow, PaneSheet, PickRow, save, say, Segmented, ToggleRow, useBusy } from "./parts";
 
 export function SearchPage({ s }: { s: Settings }) {
   const { t } = useTranslation(["mobile", "settings"]);

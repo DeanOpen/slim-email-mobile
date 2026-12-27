@@ -110,7 +110,7 @@ export const ENTRIES: Entry[] = [
   e("apps", "settings:oauth.guide.msTitle", "oauth client id entra azure own app", "msClientId", "msClientSecret"),
 ];
 
-/** Settings with no control here, each with the reason. `catalog.test.ts`
+/** Settings with no control here, each with the reason. `test/settings.test.ts`
  *  fails when a setting is neither here nor on a page. */
 export const LEFT_OUT: Partial<Record<Key, string>> = {
   composeInWindow: "Phones and tablets have no second app window to write in.",
