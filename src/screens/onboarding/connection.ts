@@ -14,6 +14,8 @@ export interface Connection {
   mode: "server" | null;
   server: {
     id: string;
+    /** Its public key, 64 lowercase hex digits. */
+    key?: string;
     url: string;
     /** Its host, as people know it. */
     name: string;
@@ -32,6 +34,7 @@ export function connectionOf(status: ServerStatus | undefined): Connection {
   if (before) return before;
   const server = {
     id: status.serverId ?? "", url: status.url, name: hostOf(status.url), user: status.login ?? "",
+    ...(status.serverKey && { key: status.serverKey }),
     ...(status.fingerprint && { fingerprint: status.fingerprint }),
   };
   const now: Connection = { mode: "server", server };

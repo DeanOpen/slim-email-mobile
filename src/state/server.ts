@@ -11,6 +11,8 @@ import { connectionOf } from "../screens/onboarding/connection";
 export interface ServerClient {
   /** The server's own id. It stays when the address changes. */
   id: string;
+  /** Its public key, 64 lowercase hex digits. Not a secret. */
+  key?: string;
   name: string;
   url: string;
   /** SHA-256 of its certificate, 64 lowercase hex digits, only where it is pinned. */
@@ -28,6 +30,7 @@ export function serverClient(): ServerClient | null {
   if (!server) return null;
   return {
     id: server.id,
+    ...(server.key && { key: server.key }),
     name: server.name,
     url: server.url,
     ...(server.fingerprint && { certificate: server.fingerprint }),

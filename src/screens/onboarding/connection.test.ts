@@ -8,7 +8,7 @@ vi.mock("@core/ipc/commands", () => ({ call }));
 beforeEach(() => call.mockReset());
 
 const status: ServerStatus = {
-  state: "online", url: "https://192.168.1.20:8443", serverId: "s1", login: "me", fingerprint: "ab".repeat(32), seenFingerprint: null,
+  state: "online", url: "https://192.168.1.20:8443", serverId: "s1", serverKey: "5e".repeat(32), login: "me", fingerprint: "ab".repeat(32), seenFingerprint: null,
   hostedHere: false, moved: true, lastSyncAt: 1, waitingChanges: 0, recoveryKeyPending: false, backupPath: null,
 };
 
@@ -16,7 +16,7 @@ test("the connection is what the engine says, and nothing else", () => {
   expect(connectionOf(undefined).mode).toBeNull();
   expect(connectionOf({ ...status, state: "off", url: null })).toEqual({ mode: null, server: null });
   const now = connectionOf(status);
-  expect(now).toEqual({ mode: "server", server: { id: "s1", url: status.url, name: "192.168.1.20:8443", user: "me", fingerprint: status.fingerprint } });
+  expect(now).toEqual({ mode: "server", server: { id: "s1", key: "5e".repeat(32), url: status.url, name: "192.168.1.20:8443", user: "me", fingerprint: status.fingerprint } });
   // The same object, so a screen that reads it doesn't draw again.
   expect(connectionOf(status)).toBe(now);
   // Signed out or offline is still this server.
