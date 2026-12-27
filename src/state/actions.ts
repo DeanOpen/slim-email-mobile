@@ -1,3 +1,4 @@
+import { screenLayout } from "../layout/useLayout";
 import {
   Archive, BellOff, CalendarPlus, Clock, FolderInput, Forward, Inbox, ListFilter, Mail, MailOpen, OctagonAlert, PanelsTopLeft, Pin, Printer, Reply,
   ReplyAll, Share, Star, StarOff, Tag, Trash2, UserSearch, type LucideIcon,
@@ -366,4 +367,17 @@ export async function copyLatestCode() {
   } catch (err) {
     ui.pushToast({ kind: "error", message: errorMessage(err) });
   }
+}
+
+/**
+ * Another inbox tab. With the list and the email side by side only the list changes:
+ * the open email, and an answer to it, stay. (The desktop closes it: its email covers the list.)
+ */
+export function showInboxTab(tab: { splitId?: number | null; labelId?: number | null; folderId?: number | null }) {
+  const ui = useUi.getState();
+  if (screenLayout().panes === 1 || ui.openThreadId == null) return ui.selectInboxTab(tab as Parameters<typeof ui.selectInboxTab>[0]);
+  ui.set({
+    splitId: tab.splitId ?? null, labelFilter: tab.labelId ?? null, folderFilter: tab.folderId ?? null,
+    selectAnchorId: null, selectedIndex: 0, selectedThreadId: null, selection: [],
+  });
 }

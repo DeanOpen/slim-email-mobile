@@ -1,3 +1,4 @@
+import { showInboxTab } from "../state/actions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, CloudOff, Pin } from "lucide-react";
@@ -81,7 +82,7 @@ export function BundleRow({ bundle, look, self, expanded }: { bundle: Bundle; lo
         aria-expanded={expanded}
         data-bundle={bundle.key}
         data-bundle-threads={bundleRowTargets(bundle)}
-        onClick={() => (expanded === undefined ? useUi.getState().selectInboxTab(bundle) : useUi.getState().toggleBundle(bundle.key))}
+        onClick={() => (expanded === undefined ? showInboxTab(bundle) : useUi.getState().toggleBundle(bundle.key))}
         className={cx("flex w-full items-center text-left active:bg-bg2 over:bg-over", look.density === "compact" ? "py-1.5" : "py-3")}
       >
         <span className="flex shrink-0 justify-end pr-3" style={{ width: pictureColumn(look) }} aria-hidden>
@@ -107,7 +108,7 @@ export function BundleMore({ bundle, look }: { bundle: Bundle; look: RowLook }) 
   const { t } = useTranslation();
   return (
     <li>
-      <button type="button" onClick={() => useUi.getState().selectInboxTab(bundle)} className="min-h-12 w-full pr-4 text-left text-sm font-medium text-accent active:bg-bg2 over:bg-over" style={{ paddingLeft: pictureColumn(look) }}>
+      <button type="button" onClick={() => showInboxTab(bundle)} className="min-h-12 w-full pr-4 text-left text-sm font-medium text-accent active:bg-bg2 over:bg-over" style={{ paddingLeft: pictureColumn(look) }}>
         {t("inbox:bundle.showAll", { name: bundle.name })}
       </button>
     </li>

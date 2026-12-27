@@ -22,7 +22,7 @@ import { StretchRefresh } from "../kit/stretch-refresh/stretch-refresh";
 import { SwipeActions, SwipeActionsRow, type SwipeAction as RowAction } from "../kit/swipe-actions/swipe-actions";
 import { useDragSelect } from "../input/dragSelect";
 import type { Layout } from "../layout/layout";
-import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction } from "../state/actions";
+import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction, showInboxTab } from "../state/actions";
 import { rowLabels, type RowLabel } from "../lib/rowLabels";
 import { composeFloats, useLook } from "../state/look";
 import { useMobile, type SwipeAction } from "../state/mobile";
@@ -228,7 +228,7 @@ function Header({
   }
   return (
     <header className="@container flex shrink-0 items-center gap-2 px-3" style={style}>
-      {inBundle && <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={() => useUi.getState().selectInboxTab({ splitId: SPLIT_IMPORTANT })} />}
+      {inBundle && <IconButton icon={ArrowLeft} label={t("mobile:back")} onClick={() => showInboxTab({ splitId: SPLIT_IMPORTANT })} />}
       <button
         type="button"
         aria-haspopup="dialog"
@@ -278,7 +278,7 @@ function Tabs({ layout }: { layout: Layout }) {
         label={t("mobile:tabs")}
         arrowKeys="horizontal"
         value={tabs.find((x) => x.active)?.key ?? ""}
-        onValueChange={(key) => useUi.getState().selectInboxTab(tabs.find((x) => x.key === key)!)}
+        onValueChange={(key) => showInboxTab(tabs.find((x) => x.key === key)!)}
         options={tabs.map((tab) => ({
           value: tab.key,
           label: tab.name,
@@ -311,7 +311,7 @@ function InboxDeck({ selecting, actions }: { selecting: boolean; actions: Record
               variant="secondary"
               role="tab"
               aria-selected={tab.active}
-              onClick={() => useUi.getState().selectInboxTab(tab)}
+              onClick={() => showInboxTab(tab)}
               className={cx("h-full", tab.active && "border-accent! bg-chosen!")}
             >
               {tab.color && <span className="size-2 shrink-0 rounded-full" style={{ background: tab.color }} aria-hidden />}
