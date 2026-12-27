@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import i18n, { setLanguage } from "@core/i18n";
 import { setDateFormat } from "@core/lib/dateLocale";
-import { applyAccent } from "@core/lib/accent";
 import { useAccounts, useSettings } from "@core/queries/hooks";
 import { useBackendEvents } from "@core/queries/events";
 import { useUi } from "@core/stores/ui";
@@ -14,6 +13,7 @@ import { Composer } from "./screens/Composer";
 import { Inbox } from "./screens/Inbox";
 import { Plugged } from "./screens/Plugged";
 import { Reader } from "./screens/Reader";
+import { applyAppearance } from "./screens/settings/apply";
 import { useMobile, type PaneId } from "./state/mobile";
 import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
@@ -168,7 +168,7 @@ function useAppearance(): string {
     const apply = () => {
       const next = chosen === "system" ? (dark.matches ? "carbon" : "snow") : chosen;
       document.documentElement.dataset.theme = next;
-      applyAccent(settings?.accentColor ?? "violet", next);
+      if (settings) applyAppearance({ ...settings, theme: next });
       setShown(next);
       try {
         localStorage.setItem("comail:theme", next);
@@ -179,6 +179,6 @@ function useAppearance(): string {
     apply();
     dark.addEventListener("change", apply);
     return () => dark.removeEventListener("change", apply);
-  }, [chosen, settings?.accentColor]);
+  }, [chosen, settings]);
   return shown;
 }

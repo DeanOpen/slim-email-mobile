@@ -136,7 +136,7 @@ export function PeopleInput({
                 setPicked(!picked);
               }
             }}
-            className={cx("h-12 min-w-10 flex-1 bg-transparent", bad && "text-danger")}
+            className={cx("h-12 flex-1 bg-transparent", text ? "min-w-24" : "min-w-4", bad && "text-danger")}
           />
         </div>
         {trailing}
