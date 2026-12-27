@@ -1,7 +1,9 @@
 import { showInboxTab } from "../state/actions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, CloudOff, Pin } from "lucide-react";
+import { serverTrouble } from "@core/lib/server";
+import { useServerStatus } from "@core/queries/server";
 import { useUi } from "@core/stores/ui";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
@@ -14,7 +16,7 @@ import { openSettings } from "../state/mobile";
 import { cx, TextButton } from "../ui/basics";
 import { pictureColumn, pictureSize, type RowLook } from "./RowText";
 
-/** Accounts that were signed out, and no connection: said once, above the list. */
+/** Accounts or this device signed out, a server that stays away, no connection: said once, above the list. */
 export function Alerts() {
   const { t } = useTranslation();
   const statuses = useUi((s) => s.syncStatuses);
@@ -22,7 +24,19 @@ export function Alerts() {
   const { data: accounts } = useAccounts();
   const [waiting, setWaiting] = useState<number | null>(null);
   const out = (accounts ?? []).filter((a) => (statuses[a.id]?.state ?? a.syncState) === "needs_reauth");
-  if (out.length === 0 && !offline) return null;
+  const { data: server } = useServerStatus();
+  const [now, setNow] = useState(Date.now);
+  const away = server?.state === "offline";
+  useEffect(() => {
+    if (!away) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [away]);
+  const found = serverTrouble(server, now);
+  // Without a connection the server can't answer either: one message is enough.
+  const trouble = offline && found === "offline" ? null : found;
+  if (out.length === 0 && !offline && !trouble) return null;
 
   const signIn = async (accountId: number, email: string) => {
     if (waiting === accountId) return void call("cancel_oauth", {}).catch(() => {});
@@ -47,12 +61,22 @@ export function Alerts() {
           {t("mobile:offline")}
         </p>
       )}
+      {trouble && (
+        <div className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl py-1.5 pr-1.5 pl-4", trouble === "offline" ? "bg-bg2" : "bg-danger/10")}>
+          <p className="min-w-40 flex-1 text-sm break-words">
+            {trouble === "offline"
+              ? `${t("server:status.offline")} · ${server?.lastSyncAt == null ? t("server:status.never") : t("server:status.lastSync", { when: relativeTime(server.lastSyncAt) })}`
+              : trouble === "signed_out" ? t("server:status.signed_out") : t(`server:toast.${trouble}`)}
+          </p>
+          <TextButton onClick={() => openSettings("sync")}>{t(trouble === "signed_out" ? "mobile:onboarding.server.signIn" : "server:toast.open")}</TextButton>
+        </div>
+      )}
       {out.map((a) => {
         const provider = t(`settings:accounts.provider.${a.provider}`);
         return (
           <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-danger/10 py-1.5 pr-1.5 pl-4">
             <p className="min-w-40 flex-1 text-sm break-words">{t("common:reauthBanner.message", { email: a.email })}</p>
-            {a.provider === "imap" ? (
+            {a.authKind === "password" ? (
               <TextButton onClick={() => openSettings("accounts")}>{t("common:reauthBanner.openSettings")}</TextButton>
             ) : (
               <TextButton disabled={waiting != null && waiting !== a.id} onClick={() => void signIn(a.id, a.email)}>

@@ -300,7 +300,7 @@
       "nameHint": "Lo ven las personas a quienes escribes.",
       "save": "Guardar",
       "signIn": "Iniciar sesión de nuevo",
-      "refused": "Tu proveedor rechazó la contraseña guardada. Para poner una nueva, quita esta cuenta y vuelve a añadirla. Los borradores y el correo sin enviar de este dispositivo se eliminan con ella, así que copia antes lo que necesites.",
+      "refused": "Tu proveedor rechazó la contraseña guardada. Escribe la nueva.",
       "remove": "Quitar de la app",
       "removeHint": "Tu correo sigue en tu proveedor.",
       "removed": "{{email}} eliminada",

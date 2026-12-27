@@ -297,7 +297,7 @@
       "nameHint": "Hiện với những người bạn viết thư.",
       "save": "Lưu",
       "signIn": "Đăng nhập lại",
-      "refused": "Nhà cung cấp từ chối mật khẩu đã lưu. Để nhập mật khẩu mới, hãy gỡ tài khoản này rồi thêm lại. Bản nháp và thư chưa gửi trên thiết bị này sẽ bị xóa theo, nên hãy sao chép những gì bạn cần trước.",
+      "refused": "Nhà cung cấp từ chối mật khẩu đã lưu. Hãy nhập mật khẩu mới.",
       "remove": "Gỡ khỏi ứng dụng",
       "removeHint": "Thư của bạn vẫn còn ở nhà cung cấp.",
       "removed": "Đã xóa {{email}}",

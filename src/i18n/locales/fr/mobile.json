@@ -300,7 +300,7 @@
       "nameHint": "Visible par les personnes à qui vous écrivez.",
       "save": "Enregistrer",
       "signIn": "Se reconnecter",
-      "refused": "Votre fournisseur a refusé le mot de passe enregistré. Pour en saisir un nouveau, retirez ce compte puis ajoutez-le de nouveau. Les brouillons et les e-mails non envoyés sur cet appareil seront supprimés avec lui : copiez d’abord ce dont vous avez besoin.",
+      "refused": "Votre fournisseur a refusé le mot de passe enregistré. Saisissez le nouveau.",
       "remove": "Retirer de l’app",
       "removeHint": "Vos e-mails restent chez votre fournisseur.",
       "removed": "{{email}} supprimé",

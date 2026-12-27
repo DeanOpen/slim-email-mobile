@@ -300,7 +300,7 @@
       "nameHint": "Shown to people you write to.",
       "save": "Save",
       "signIn": "Sign in again",
-      "refused": "Your provider refused the saved password. To enter a new one, remove this account and add it again. Drafts and unsent mail on this device are deleted with it, so copy what you need first.",
+      "refused": "Your provider refused the saved password. Enter the new one.",
       "remove": "Remove from the app",
       "removeHint": "Your mail stays with your provider.",
       "removed": "Removed {{email}}",

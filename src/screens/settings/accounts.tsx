@@ -115,6 +115,50 @@ function saveFor(key: "accountColors" | "accountShortNames" | "accountThemes", i
   });
 }
 
+/** Stored only after the mail provider has accepted it. Mail and drafts stay. */
+function NewPassword({ account }: { account: Account }) {
+  const { t } = useTranslation(["mobile", "settings"]);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const store = async () => {
+    if (!password || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await call("set_account_password", { accountId: account.id, password });
+      setPassword("");
+      await queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      say(t("settings:accounts.passwordSaved"));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      {account.syncState === "needs_reauth" && <Note>{t("settings.accounts.refused")}</Note>}
+      <div className={css.inline}>
+        <Input
+          label={t("settings:accounts.passwordNew")}
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            void store();
+          }}
+        />
+        <Button type="button" loading={busy} disabled={!password} onClick={() => void store()}>{t("settings.accounts.save")}</Button>
+      </div>
+      {error && <p role="alert" className={css.error}>{error}</p>}
+    </>
+  );
+}
+
 function AccountForm({ s, account, onClose }: { s: Settings; account: Account; onClose: () => void }) {
   const { t } = useTranslation(["mobile", "settings"]);
   const syncing = useManualSyncBusy(account.id);
@@ -149,7 +193,7 @@ function AccountForm({ s, account, onClose }: { s: Settings; account: Account; o
       {account.syncState === "needs_reauth" && account.authKind === "oauth2" && (
         <Button type="button" variant="secondary" onClick={() => void run(() => call("reauth_account", { accountId: account.id }))}>{t("settings.accounts.signIn")}</Button>
       )}
-      {account.syncState === "needs_reauth" && account.authKind === "password" && <Note>{t("settings.accounts.refused")}</Note>}
+      {account.authKind === "password" && <NewPassword account={account} />}
       <div className={css.group}>
         <ActionRow
           label={t("set.accounts.sync")}
