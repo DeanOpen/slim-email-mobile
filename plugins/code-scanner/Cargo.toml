@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-code-scanner"
+version = "0.1.0"
+description = "Reads the QR code that pairs a phone with a mail server."
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+links = "tauri-plugin-code-scanner"
+
+[dependencies]
+tauri = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

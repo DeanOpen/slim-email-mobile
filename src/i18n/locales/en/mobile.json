@@ -857,5 +857,18 @@
     "allDay": "All day",
     "unread": "Unread emails",
     "hidden": "Content is hidden in Slim Email settings"
+  },
+  "scan": {
+    "title": "Scan the code",
+    "why": "The camera reads the code on your computer’s screen, so you don’t have to type your server’s address.",
+    "private": "It is on only while you scan. No picture is saved or sent.",
+    "allow": "Use the camera",
+    "again": "Scan again",
+    "type": "Type the address instead",
+    "denied": "Slim Email may not use the camera. Allow it in your phone’s settings, or type the address.",
+    "settings": "Open settings",
+    "none": "There is no camera to use here. Type the address instead.",
+    "hint": "On your computer: Settings, Sync, Add a device. Hold the code inside the frame.",
+    "light": "Light"
   }
 }

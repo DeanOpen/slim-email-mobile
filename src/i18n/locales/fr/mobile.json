@@ -857,5 +857,18 @@
     "allDay": "Toute la journée",
     "unread": "E-mails non lus",
     "hidden": "Le contenu est masqué dans les réglages de Slim Email"
+  },
+  "scan": {
+    "title": "Scanner le code",
+    "why": "L’appareil photo lit le code affiché sur votre ordinateur, pour vous éviter de saisir l’adresse du serveur.",
+    "private": "Il n’est actif que pendant le scan. Aucune image n’est enregistrée ni envoyée.",
+    "allow": "Utiliser l’appareil photo",
+    "again": "Scanner à nouveau",
+    "type": "Saisir l’adresse",
+    "denied": "Slim Email n’a pas accès à l’appareil photo. Autorisez-le dans les réglages du téléphone ou saisissez l’adresse.",
+    "settings": "Ouvrir les réglages",
+    "none": "Aucun appareil photo disponible ici. Saisissez l’adresse.",
+    "hint": "Sur l’ordinateur : Réglages, Synchronisation, Ajouter un appareil. Gardez le code dans le cadre.",
+    "light": "Lampe"
   }
 }

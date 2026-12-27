@@ -857,5 +857,18 @@
     "allDay": "Todo el día",
     "unread": "Correos sin leer",
     "hidden": "El contenido está oculto en los ajustes de Slim Email"
+  },
+  "scan": {
+    "title": "Escanear el código",
+    "why": "La cámara lee el código en la pantalla del ordenador, para que no tengas que escribir la dirección del servidor.",
+    "private": "Solo está activa mientras escaneas. No se guarda ni se envía ninguna imagen.",
+    "allow": "Usar la cámara",
+    "again": "Escanear de nuevo",
+    "type": "Escribir la dirección",
+    "denied": "Slim Email no puede usar la cámara. Permítelo en los ajustes del teléfono o escribe la dirección.",
+    "settings": "Abrir ajustes",
+    "none": "Aquí no hay ninguna cámara. Escribe la dirección.",
+    "hint": "En el ordenador: Ajustes, Sincronización, Añadir un dispositivo. Mantén el código dentro del marco.",
+    "light": "Luz"
   }
 }

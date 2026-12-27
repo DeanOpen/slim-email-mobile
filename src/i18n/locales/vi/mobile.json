@@ -851,5 +851,18 @@
     "allDay": "Cả ngày",
     "unread": "Thư chưa đọc",
     "hidden": "Nội dung đang ẩn theo cài đặt của Slim Email"
+  },
+  "scan": {
+    "title": "Quét mã",
+    "why": "Máy ảnh đọc mã trên màn hình máy tính, để bạn không phải gõ địa chỉ máy chủ.",
+    "private": "Máy ảnh chỉ bật trong lúc quét. Không lưu hay gửi hình nào.",
+    "allow": "Dùng máy ảnh",
+    "again": "Quét lại",
+    "type": "Tự nhập địa chỉ",
+    "denied": "Slim Email chưa được phép dùng máy ảnh. Hãy cho phép trong cài đặt điện thoại hoặc tự nhập địa chỉ.",
+    "settings": "Mở cài đặt",
+    "none": "Ở đây không có máy ảnh để dùng. Hãy tự nhập địa chỉ.",
+    "hint": "Trên máy tính: Cài đặt, Đồng bộ, Thêm thiết bị. Giữ mã trong khung.",
+    "light": "Đèn"
   }
 }

@@ -19,6 +19,7 @@ tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-picked-files = { path = "../plugins/picked-files" }
+tauri-plugin-code-scanner = { path = "../plugins/code-scanner" }
 tauri-plugin-mail-widgets = { path = "../plugins/mail-widgets" }
 tauri-plugin-window-fold = { path = "../plugins/window-fold" }
 
