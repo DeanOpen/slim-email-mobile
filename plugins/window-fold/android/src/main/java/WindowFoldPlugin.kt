@@ -24,6 +24,7 @@ import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /**
  * Says what the system knows about the window and leaves the conclusion to the
@@ -92,7 +93,7 @@ class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
     out.put("folds", folds)
     // Without the window extensions folds are never reported, so a hinge would prove nothing.
     out.put("hinge", extensions > 0 && hasHinge())
-    out.put("closed", JSObject.NULL)
+    out.put("closed", JSONObject.NULL)
     out.put("builtIn", display()?.displayId == Display.DEFAULT_DISPLAY)
     out.put("view", size((view?.width ?: 0) / density, (view?.height ?: 0) / density))
     out.put("window", size(calculator.computeCurrentWindowMetrics(activity).bounds))
