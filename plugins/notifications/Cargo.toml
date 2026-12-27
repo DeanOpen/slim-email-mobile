@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-notifications"
+version = "0.1.0"
+description = "Holds a connection to the person's own mail server and shows what it announces, also while the app is closed."
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+links = "tauri-plugin-notifications"
+
+[dependencies]
+tauri = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

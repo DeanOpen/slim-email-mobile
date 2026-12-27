@@ -4,11 +4,13 @@ import { Laptop, LogOut, Plus, QrCode, Server, Smartphone, Tablet } from "lucide
 import { Button } from "@kit/button/button";
 import i18n from "@core/i18n";
 import { useUi } from "@core/stores/ui";
+import { serverClient } from "../../state/server";
+import { unsubscribe } from "../../state/subscription";
 import { useConnection } from "../onboarding/connection";
 import { LinkHelp } from "../onboarding/LinkHelp";
 import shown from "../onboarding/onboarding.module.css";
 import { IconButton } from "../../ui/basics";
-import { css, Group, LinkRow, Note, PaneSheet, PickRow } from "./parts";
+import { complain, css, Group, LinkRow, Note, PaneSheet, PickRow } from "./parts";
 
 function undoable(message: string, undo: () => void) {
   useUi.getState().pushToast({ kind: "info", message, actionLabel: i18n.t("mobile:undo"), onAction: undo, durationMs: 6000 });
@@ -116,6 +118,7 @@ export function ServerPage({ onConnect }: { onConnect: () => void }) {
           label={t("settings.server.disconnect")}
           hint={t("settings.server.disconnectHint")}
           onClick={() => {
+            void unsubscribe(serverClient()).catch(complain);
             set({ mode: "direct", server: null });
             undoable(t("settings.server.disconnected"), () => set({ mode: "server", server }));
           }}

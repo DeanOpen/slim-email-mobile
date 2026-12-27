@@ -25,6 +25,15 @@ describe("a tap on a widget", () => {
     expect(useMobile.getState().tab).toBe("calendar");
     expect(useUi.getState().calendarFocusDay).toBeLessThanOrEqual(1700000000000);
   });
+  it("opens the notification settings from the connection's notification", () => {
+    useMobile.setState({ tab: "mail" });
+    openPlace("slimemail://notifications");
+    expect(useMobile.getState().tab).toBe("settings");
+  });
+  it("understands a thread with its server behind it", () => {
+    openPlace("slimemail://thread/7?server=home");
+    expect(useMobile.getState().tab).toBe("mail");
+  });
   it("ignores other addresses", () => {
     for (const x of ["https://example.com/thread/1", "slimemail://thread/x", "slimemail://delete/7", ""]) openPlace(x);
     expect(useMobile.getState().tab).toBe("settings");

@@ -28,6 +28,7 @@ import { SheetRegion } from "./kit/bottom-sheet/region";
 import { PaneDivider } from "./kit/pane-divider/pane-divider";
 import { composeFloats, saveLook, setPane, useLook, shownNav } from "./state/look";
 import { useWidgets } from "./native/widgets";
+import { useSubscription } from "./state/subscription";
 import { DeckContext } from "./ui/deck";
 import { Nav, penBelow, sideNavHeight } from "./ui/Nav";
 import { SideContext } from "./ui/side";
@@ -47,6 +48,7 @@ export default function App() {
   useDesktopInput();
   useShared();
   useWidgets();
+  useSubscription();
   const theme = useAppearance();
   const threadId = useUi((s) => s.openThreadId);
   const composer = useUi((s) => s.composer);

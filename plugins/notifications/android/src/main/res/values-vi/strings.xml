@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sn_connection">Kết nối</string>
+    <string name="sn_connected">Đã kết nối với %1$s</string>
+    <string name="sn_connecting">Đang kết nối với %1$s</string>
+    <string name="sn_offline">Đang chờ mạng</string>
+    <string name="sn_retry">Không kết nối được với %1$s, đang thử lại</string>
+    <string name="sn_subscribe">Mở Slim Email để nhận lại thông báo</string>
+    <string name="sn_other">Một máy chủ khác đang trả lời tại địa chỉ của %1$s. Mở Slim Email để kiểm tra</string>
+    <string name="sn_certificate">Chứng chỉ của %1$s không phải chứng chỉ bạn đã ghép nối</string>
+    <string name="sn_local">Slim Email chưa được dùng mạng trong nhà. Mở ứng dụng để cho phép</string>
+    <string name="sn_off">Ngắt kết nối</string>
+    <string name="sn_mail">Thư mới</string>
+    <string name="sn_others">Tài khoản khác</string>
+    <plurals name="sn_more">
+        <item quantity="other">Thêm %1$d thư mới</item>
+    </plurals>
+    <string name="sn_test_title">Thông báo thử</string>
+    <string name="sn_test">Thông báo từ %1$s đến được thiết bị này</string>
+    <string name="sn_and">%1$s và %2$s</string>
+</resources>

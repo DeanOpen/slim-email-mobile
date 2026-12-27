@@ -1,0 +1,81 @@
+import { DEMO } from "../demo/mode";
+import { STAND_IN } from "../state/server";
+import { isNative } from ".";
+
+/**
+ * The native half is `plugins/notifications`: it holds the connection to the
+ * person's own server while the app is closed. Android only so far.
+ */
+export type LinkState =
+  | "connected" | "connecting" | "offline" | "retrying" | "certificate" | "local"
+  /** Only a new subscription helps. */
+  | "subscribe" | "other" | "replaced"
+  /** No connection is held: it looks every 15 minutes, or not at all. */
+  | "resting";
+export type Show = "full" | "sender" | "none";
+
+export interface Subscribed {
+  id: string;
+  name: string;
+  url: string;
+  certificate?: string;
+  token: string;
+  cursor: number;
+  pingSeconds: number;
+  show: Show;
+  /** Accounts to announce; null for all of them. */
+  announced: number[] | null;
+  accounts: { id: number; name: string }[];
+}
+export interface NotifyStatus {
+  /** The system lets the app notify. */
+  allowed: boolean;
+  /** Hold the connection, or only look every 15 minutes. */
+  stay: boolean;
+  running: boolean;
+  /** Android lets it work while the phone sleeps. */
+  battery: boolean;
+  servers: { id: string; name: string; state: LinkState; lastContact: number; show: Show; announced: number[] | null }[];
+}
+
+const android = /Android/i.test(globalThis.navigator?.userAgent ?? "");
+/** Whether there is something to subscribe for: not in the demo, and not on an iPhone, which has no native half yet. */
+export const HOLDS = !DEMO && (!isNative || android);
+const native = isNative && !STAND_IN && android;
+/** For the browser and the stand-in server: how it looks when all is well. Never in the demo. */
+const preview: NotifyStatus = { allowed: true, stay: true, running: true, battery: false, servers: [] };
+
+async function run<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  if (DEMO) throw new Error("The demo has no notifications");
+  if (native) return (await import("@tauri-apps/api/core")).invoke<T>(`plugin:notifications|${command}`, args);
+  return pretend(command, args) as T;
+}
+
+function pretend(command: string, args: Record<string, unknown> = {}): unknown {
+  const others = (id: unknown) => preview.servers.filter((x) => id != null && x.id !== id);
+  if (command === "set_server") {
+    const { id, name, show, announced } = args as unknown as Subscribed;
+    preview.servers = [...others(id), { id, name, show, announced, state: "connected", lastContact: Date.now() }];
+  } else if (command === "remove_server") preview.servers = others(args.id);
+  else if (command === "set_options" && typeof args.stay === "boolean") preview.stay = args.stay;
+  else if (command === "ask_battery") return { battery: (preview.battery = true) };
+  else if (command === "ask_local_network") return { allowed: true };
+  else if (command === "status") {
+    return { ...preview, servers: preview.servers.map((x) => ({ ...x, state: preview.stay ? x.state : "resting" })) };
+  }
+  return undefined;
+}
+
+export const notify = {
+  status: () => run<NotifyStatus>("status"),
+  setServer: (server: Subscribed) => run<void>("set_server", { ...server }),
+  /** Without an id: all of them. */
+  removeServer: (id?: string) => run<void>("remove_server", { id: id ?? null }),
+  setOptions: (options: { stay?: boolean; language?: string }) => run<void>("set_options", options),
+  /** What is on the screen isn't announced, and what was announced goes. */
+  viewing: (server: string | null, thread: number | null) => run<void>("viewing", { server, thread }),
+  // These show the system's own question, so only from a tap and after saying why.
+  askBattery: () => run<{ battery: boolean }>("ask_battery").then((r) => r.battery),
+  askLocalNetwork: () => run<{ allowed: boolean }>("ask_local_network").then((r) => r.allowed),
+  openSettings: () => run<void>("open_settings"),
+};

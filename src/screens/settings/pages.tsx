@@ -16,6 +16,8 @@ import { useConnection } from "../onboarding/connection";
 import { isDark } from "./apply";
 import { changedColors, ColorsSheet } from "./colors";
 import { Col, Cols, css, Flip, Group, LinkRow, Note, PickRow, save, Segmented, TextRow } from "./parts";
+import { HOLDS } from "../../native/notifications";
+import { ServerNotifications } from "./notify";
 import { useTargets } from "./rules";
 
 function endonym(code: string) {
@@ -195,7 +197,7 @@ export function WritingPage({ s }: { s: Settings }) {
 
 export function Notifications({ s }: { s: Settings }) {
   const { t } = useTranslation(["mobile", "settings"]);
-  const server = useConnection((c) => c.mode === "server");
+  const server = useConnection((c) => c.mode === "server") && HOLDS;
   const [allowed, setAllowed] = useState<"allowed" | "ask" | "blocked">("ask");
   useEffect(() => {
     isPermissionGranted().then((ok) => ok && setAllowed("allowed"), () => {});
@@ -203,7 +205,7 @@ export function Notifications({ s }: { s: Settings }) {
   const targets = useTargets();
   return (
     <>
-      <Note>{t(server ? "mobile:settings.notifications.server" : "mobile:settings.notifications.direct")}</Note>
+      {server ? <ServerNotifications /> : <Note>{t("mobile:settings.notifications.direct")}</Note>}
       <Group title={t("mobile:settings.notifications.new")} scope="shared">
         <Flip s={s} k="notificationsEnabled" label={t("mobile:settings.notifications.enabled")} hint={t("mobile:settings.notifications.enabledHint")} />
         {s.notificationsEnabled && (
@@ -224,7 +226,8 @@ export function Notifications({ s }: { s: Settings }) {
                 <ChipGroup label={t("mobile:set.notify.tabs")} multiple options={targets.map(([value, label]) => ({ value, label }))} value={s.notificationTabs} onValueChange={(notificationTabs) => save({ notificationTabs })} />
               </div>
             )}
-            <Flip s={s} k="notificationBodyExcerpt" label={t("settings:notificationExcerpt.label")} />
+            {/* With a server each device has its own choice, above. */}
+            {!server && <Flip s={s} k="notificationBodyExcerpt" label={t("settings:notificationExcerpt.label")} />}
           </>
         )}
       </Group>

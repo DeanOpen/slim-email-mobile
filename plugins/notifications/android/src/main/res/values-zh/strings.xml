@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sn_connection">连接</string>
+    <string name="sn_connected">已连接到 %1$s</string>
+    <string name="sn_connecting">正在连接 %1$s</string>
+    <string name="sn_offline">正在等待网络</string>
+    <string name="sn_retry">无法连接 %1$s，正在重试</string>
+    <string name="sn_subscribe">打开 Slim Email 以重新接收通知</string>
+    <string name="sn_other">%1$s 的地址上是另一台服务器。请打开 Slim Email 检查</string>
+    <string name="sn_certificate">%1$s 的证书不是你配对时的证书</string>
+    <string name="sn_local">Slim Email 无权使用你的本地网络。请打开应用以允许</string>
+    <string name="sn_off">断开连接</string>
+    <string name="sn_mail">新邮件</string>
+    <string name="sn_others">其他账户</string>
+    <plurals name="sn_more">
+        <item quantity="other">还有 %1$d 封新邮件</item>
+    </plurals>
+    <string name="sn_test_title">测试通知</string>
+    <string name="sn_test">来自 %1$s 的通知可以送达此设备</string>
+    <string name="sn_and">%1$s 和 %2$s</string>
+</resources>

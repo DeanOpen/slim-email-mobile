@@ -2,6 +2,9 @@ import { call } from "@core/ipc/commands";
 import type { Settings } from "@core/ipc/types";
 import { forgetKeys } from "../../ai/gate";
 import { DEMO, leaveDemo } from "../../demo/mode";
+import { notify } from "../../native/notifications";
+import { serverClient } from "../../state/server";
+import { unsubscribe } from "../../state/subscription";
 
 /** What a person wrote or entered in Settings. Plain on and off choices say nothing about them. */
 const PERSONAL: Partial<Settings> = {
@@ -17,6 +20,8 @@ const PERSONAL: Partial<Settings> = {
  */
 export async function eraseEverything() {
   if (DEMO) return leaveDemo();
+  await unsubscribe(serverClient());
+  await notify.removeServer();
   for (const { id } of await call("list_accounts", {})) await call("remove_account", { accountId: id });
   await forgetKeys();
   const settings = await call("get_settings", {});

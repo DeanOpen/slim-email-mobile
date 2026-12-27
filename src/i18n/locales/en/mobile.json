@@ -415,8 +415,7 @@
       "allowed": "Allowed",
       "ask": "Allow",
       "blocked": "Blocked in system settings",
-      "direct": "New mail and reminders show up when the app runs. The system may pause it in the background.",
-      "server": "Your server encrypts each notification for this device. The relay that delivers it can't read it."
+      "direct": "New mail and reminders show up when the app runs. The system may pause it in the background."
     },
     "signatures": {
       "add": "Add signature",
@@ -906,5 +905,49 @@
     "none": "There is no camera to use here. Type the address instead.",
     "hint": "On your computer: Settings, Sync, Add a device. Hold the code inside the frame.",
     "light": "Light"
+  },
+  "notify": {
+    "device": "On this device",
+    "stay": "Stay connected",
+    "stayHint": "A quiet notification shows the connection.",
+    "lateAsleep": "Notifications may be late while the device sleeps.",
+    "lateOff": "The app looks for new mail every 15 minutes, so notifications may be late.",
+    "battery": "Also while asleep",
+    "batteryHint": "Android pauses apps to save battery.",
+    "batteryWhy": "Android cuts the connection to your server when the device has been still for a while. If you allow this, new mail shows up at once, also at night. It uses a little more battery. Android asks you next.",
+    "local": "Home network",
+    "localHint": "Your server is on it, and Android asks first.",
+    "localWhy": "Your server has an address in your home network. Android only lets Slim Email connect to it if you allow nearby devices. It connects to your server and looks for nothing else.",
+    "system": "Sounds and channels",
+    "systemHint": "Each account has its own in the system settings.",
+    "continue": "Continue",
+    "connection": "Connection",
+    "last": "Last contact {{time}}",
+    "show": "What to show",
+    "shows": {
+      "full": "Sender and text",
+      "sender": "Sender only",
+      "none": "Only that mail came"
+    },
+    "accounts": "Accounts",
+    "test": "Send a test notification",
+    "tested": "Sent. It should show up in a moment.",
+    "state": {
+      "connected": "Connected",
+      "connecting": "Connecting",
+      "offline": "Waiting for a network",
+      "retrying": "Not reachable, trying again",
+      "certificate": "Wrong certificate",
+      "local": "Not allowed on this network",
+      "subscribe": "Has to connect again",
+      "other": "Another server answers",
+      "replaced": "Resting",
+      "resting": "Every 15 minutes",
+      "blocked": "Not allowed",
+      "unable": "Not available"
+    },
+    "unableHint": "This server can't send notifications yet.",
+    "asleep": "New mail while your device sleeps",
+    "how": "A quiet notification shows that Slim Email is connected to your server. You can turn it off in Settings."
   }
 }

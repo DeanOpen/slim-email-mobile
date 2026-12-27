@@ -415,8 +415,7 @@
       "allowed": "Autorisé",
       "ask": "Autoriser",
       "blocked": "Bloqué dans les réglages du système",
-      "direct": "Les nouveaux e-mails et les rappels s’affichent quand l’app fonctionne. Le système peut la suspendre en arrière-plan.",
-      "server": "Votre serveur chiffre chaque notification pour cet appareil. Le relais qui la transmet ne peut pas la lire."
+      "direct": "Les nouveaux e-mails et les rappels s’affichent quand l’app fonctionne. Le système peut la suspendre en arrière-plan."
     },
     "signatures": {
       "add": "Ajouter une signature",
@@ -906,5 +905,49 @@
     "none": "Aucun appareil photo disponible ici. Saisissez l’adresse.",
     "hint": "Sur l’ordinateur : Réglages, Synchronisation, Ajouter un appareil. Gardez le code dans le cadre.",
     "light": "Lampe"
+  },
+  "notify": {
+    "device": "Sur cet appareil",
+    "stay": "Rester connecté",
+    "stayHint": "Une notification discrète indique la connexion.",
+    "lateAsleep": "Les notifications peuvent tarder quand l’appareil est en veille.",
+    "lateOff": "L’app cherche les nouveaux e-mails toutes les 15 minutes, les notifications peuvent donc tarder.",
+    "battery": "Même en veille",
+    "batteryHint": "Android suspend les apps pour économiser la batterie.",
+    "batteryWhy": "Android coupe la connexion à votre serveur quand l’appareil est immobile depuis un moment. Si vous l’autorisez, les nouveaux e-mails s’affichent aussitôt, même la nuit. Cela utilise un peu plus de batterie. Android vous posera la question ensuite.",
+    "local": "Réseau local",
+    "localHint": "Votre serveur s’y trouve et Android demande d’abord.",
+    "localWhy": "Votre serveur a une adresse sur votre réseau local. Android ne laisse Slim Email s’y connecter que si vous autorisez les appareils à proximité. L’app se connecte à votre serveur et ne cherche rien d’autre.",
+    "system": "Sons et canaux",
+    "systemHint": "Chaque compte a le sien dans les réglages du système.",
+    "continue": "Continuer",
+    "connection": "Connexion",
+    "last": "Dernier contact : {{time}}",
+    "show": "Contenu affiché",
+    "shows": {
+      "full": "Expéditeur et texte",
+      "sender": "Expéditeur seulement",
+      "none": "Seulement l’arrivée d’un e-mail"
+    },
+    "accounts": "Comptes",
+    "test": "Envoyer une notification de test",
+    "tested": "Envoyée. Elle devrait s’afficher dans un instant.",
+    "state": {
+      "connected": "Connecté",
+      "connecting": "Connexion en cours",
+      "offline": "En attente d’un réseau",
+      "retrying": "Injoignable, nouvel essai",
+      "certificate": "Mauvais certificat",
+      "local": "Non autorisé sur ce réseau",
+      "subscribe": "Doit se reconnecter",
+      "other": "Un autre serveur répond",
+      "replaced": "En pause",
+      "resting": "Toutes les 15 minutes",
+      "blocked": "Non autorisé",
+      "unable": "Indisponible"
+    },
+    "unableHint": "Ce serveur ne peut pas encore envoyer de notifications.",
+    "asleep": "Les nouveaux e-mails, même en veille",
+    "how": "Une notification silencieuse indique que Slim Email est connecté à votre serveur. Vous pouvez la désactiver dans les réglages."
   }
 }

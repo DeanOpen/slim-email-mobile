@@ -11,7 +11,9 @@ import { useFold } from "../../layout/posture";
 import { useLayout } from "../../layout/useLayout";
 import { LINKS } from "../../links";
 import { openLink } from "../../native";
+import { HOLDS, notify } from "../../native/notifications";
 import { askToNotify, mayNotify } from "../../native/permission";
+import { startNotifying } from "../../state/subscription";
 import { IconButton, Logo } from "../../ui/basics";
 import { css as shared, RegionContext } from "../settings/parts";
 import { AddAccount } from "./AddAccount";
@@ -19,7 +21,7 @@ import { ConnectServer } from "./ConnectServer";
 import { SERVER_READY, useConnection } from "./connection";
 import css from "./onboarding.module.css";
 
-type Step = "welcome" | "server" | "account" | "notify" | "done";
+type Step = "welcome" | "server" | "account" | "notify" | "asleep" | "done";
 
 /** First run. Fills the whole window: there is nothing to navigate to yet. */
 export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBack?: () => void }) {
@@ -30,7 +32,7 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   const [first] = useState(!accounts?.length);
   const [step, setStep] = useState<Step>("welcome");
   const [asking, setAsking] = useState(false);
-  const before: Record<Step, Step> = { welcome: "welcome", server: "welcome", account: connection.mode === "server" ? "server" : "welcome", notify: "account", done: "account" };
+  const before: Record<Step, Step> = { welcome: "welcome", server: "welcome", account: connection.mode === "server" ? "server" : "welcome", notify: "account", asleep: "done", done: "account" };
   useBackButton(step === "welcome" ? 0 : 1, () => setStep(before[step]));
 
   const direct = () => {
@@ -39,7 +41,19 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   };
   const allow = async () => {
     setAsking(true);
-    if (await askToNotify()) await updateSettings({ notificationsEnabled: true });
+    let asleep = false;
+    if (await askToNotify()) {
+      await updateSettings({ notificationsEnabled: true });
+      // Without the server for now: the app tries again by itself.
+      asleep = await startNotifying(accounts ?? []).catch(() => false);
+    }
+    setAsking(false);
+    setStep(asleep ? "asleep" : "done");
+  };
+  const allowAsleep = async () => {
+    setAsking(true);
+    // Refused or not there: it only comes later then, and Settings has it too.
+    await notify.askBattery().catch(() => {});
     setAsking(false);
     setStep("done");
   };
@@ -81,10 +95,20 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
     },
     notify: {
       lead: intro(t("onboarding.notify.title"), t("onboarding.notify.body")),
-      body: <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t("settings.notifications.direct")}</span></p>,
+      body: <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t(connection.mode === "server" && HOLDS ? "notify.how" : "settings.notifications.direct")}</span></p>,
       foot: (
         <div className={css.tight}>
           <Button size="lg" loading={asking} onClick={() => void allow()}>{t("onboarding.notify.allow")}</Button>
+          <Button variant="ghost" onClick={() => setStep("done")}>{t("onboarding.notify.skip")}</Button>
+        </div>
+      ),
+    },
+    asleep: {
+      lead: intro(t("notify.asleep"), t("notify.batteryWhy")),
+      body: null,
+      foot: (
+        <div className={css.tight}>
+          <Button size="lg" loading={asking} onClick={() => void allowAsleep()}>{t("notify.continue")}</Button>
           <Button variant="ghost" onClick={() => setStep("done")}>{t("onboarding.notify.skip")}</Button>
         </div>
       ),

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sn_connection">Conexión</string>
+    <string name="sn_connected">Conectado a %1$s</string>
+    <string name="sn_connecting">Conectando con %1$s</string>
+    <string name="sn_offline">Esperando una red</string>
+    <string name="sn_retry">No se puede acceder a %1$s, reintentando</string>
+    <string name="sn_subscribe">Abre Slim Email para volver a recibir notificaciones</string>
+    <string name="sn_other">Otro servidor responde en la dirección de %1$s. Abre Slim Email para comprobarlo</string>
+    <string name="sn_certificate">El certificado de %1$s no es el que vinculaste</string>
+    <string name="sn_local">Slim Email no puede usar tu red local. Ábrela para permitirlo</string>
+    <string name="sn_off">Desconectar</string>
+    <string name="sn_mail">Correo nuevo</string>
+    <string name="sn_others">Otras cuentas</string>
+    <plurals name="sn_more">
+        <item quantity="one">%1$d correo nuevo más</item>
+        <item quantity="many">%1$d correos nuevos más</item>
+        <item quantity="other">%1$d correos nuevos más</item>
+    </plurals>
+    <string name="sn_test_title">Notificación de prueba</string>
+    <string name="sn_test">Las notificaciones de %1$s llegan a este dispositivo</string>
+    <string name="sn_and">%1$s y %2$s</string>
+</resources>

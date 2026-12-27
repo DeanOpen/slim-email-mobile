@@ -8,7 +8,7 @@ import { useAccounts, useSettings, useThreads, useUnreadCounts, useVisibleCalend
 import { useUi } from "@core/stores/ui";
 import { newEvent, newMessage, openRow, searchFor, showDay } from "../state/actions";
 import { useLook } from "../state/look";
-import { useMobile } from "../state/mobile";
+import { openSettings, useMobile } from "../state/mobile";
 import { isNative } from ".";
 
 /** The native half is `plugins/mail-widgets`. */
@@ -42,7 +42,7 @@ export function snapshot({ unread, content, threads, events, own, words, untitle
 /** Where a tap on a widget leads. Other apps can send these too, so they only ever open something. */
 export function openPlace(address: string) {
   if (!address.startsWith(SCHEME)) return;
-  const [place, detail] = address.slice(SCHEME.length).split("/");
+  const [place, detail] = address.slice(SCHEME.length).split("?")[0].split("/");
   const number = /^\d+$/.test(detail ?? "") ? Number(detail) : null;
   const mobile = useMobile.getState();
   mobile.closeSheet();
@@ -53,7 +53,8 @@ export function openPlace(address: string) {
   } else if (place === "compose") {
     mobile.setTab("mail");
     newMessage();
-  } else if (place === "search") searchFor("");
+  } else if (place === "notifications") openSettings("notifications");
+  else if (place === "search") searchFor("");
   else if (place === "event") newEvent();
   else if (place === "calendar") showDay(number ?? Date.now());
   else if (place === "inbox") {

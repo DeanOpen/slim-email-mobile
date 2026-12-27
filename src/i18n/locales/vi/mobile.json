@@ -413,8 +413,7 @@
       "allowed": "Đã cho phép",
       "ask": "Cho phép",
       "blocked": "Bị chặn trong cài đặt hệ thống",
-      "direct": "Thư mới và lời nhắc hiện khi ứng dụng đang chạy. Hệ thống có thể tạm dừng ứng dụng ở chế độ nền.",
-      "server": "Máy chủ của bạn mã hóa từng thông báo cho thiết bị này. Bên chuyển tiếp không đọc được nội dung."
+      "direct": "Thư mới và lời nhắc hiện khi ứng dụng đang chạy. Hệ thống có thể tạm dừng ứng dụng ở chế độ nền."
     },
     "signatures": {
       "add": "Thêm chữ ký",
@@ -900,5 +899,49 @@
     "none": "Ở đây không có máy ảnh để dùng. Hãy tự nhập địa chỉ.",
     "hint": "Trên máy tính: Cài đặt, Đồng bộ, Thêm thiết bị. Giữ mã trong khung.",
     "light": "Đèn"
+  },
+  "notify": {
+    "device": "Trên thiết bị này",
+    "stay": "Giữ kết nối",
+    "stayHint": "Một thông báo im lặng cho biết tình trạng kết nối.",
+    "lateAsleep": "Thông báo có thể đến muộn khi thiết bị ngủ.",
+    "lateOff": "Ứng dụng tìm thư mới mỗi 15 phút nên thông báo có thể đến muộn.",
+    "battery": "Cả khi thiết bị ngủ",
+    "batteryHint": "Android tạm dừng ứng dụng để tiết kiệm pin.",
+    "batteryWhy": "Android ngắt kết nối với máy chủ của bạn khi thiết bị nằm yên một lúc. Nếu bạn cho phép, thư mới hiện ngay, kể cả ban đêm. Việc này tốn thêm một chút pin. Android sẽ hỏi bạn ở bước tiếp theo.",
+    "local": "Mạng trong nhà",
+    "localHint": "Máy chủ của bạn ở trong mạng này và Android cần hỏi trước.",
+    "localWhy": "Máy chủ của bạn có địa chỉ trong mạng nhà. Android chỉ cho Slim Email kết nối nếu bạn cho phép thiết bị ở gần. Ứng dụng kết nối với máy chủ của bạn và không tìm gì khác.",
+    "system": "Âm thanh và kênh",
+    "systemHint": "Mỗi tài khoản có kênh riêng trong cài đặt hệ thống.",
+    "continue": "Tiếp tục",
+    "connection": "Kết nối",
+    "last": "Liên lạc lần cuối: {{time}}",
+    "show": "Nội dung hiển thị",
+    "shows": {
+      "full": "Người gửi và nội dung",
+      "sender": "Chỉ người gửi",
+      "none": "Chỉ báo có thư"
+    },
+    "accounts": "Tài khoản",
+    "test": "Gửi thông báo thử",
+    "tested": "Đã gửi. Thông báo sẽ hiện trong giây lát.",
+    "state": {
+      "connected": "Đã kết nối",
+      "connecting": "Đang kết nối",
+      "offline": "Đang chờ mạng",
+      "retrying": "Không kết nối được, đang thử lại",
+      "certificate": "Sai chứng chỉ",
+      "local": "Chưa được phép trên mạng này",
+      "subscribe": "Cần kết nối lại",
+      "other": "Máy chủ khác trả lời",
+      "replaced": "Đang nghỉ",
+      "resting": "Mỗi 15 phút",
+      "blocked": "Chưa được phép",
+      "unable": "Chưa hỗ trợ"
+    },
+    "unableHint": "Máy chủ này chưa gửi được thông báo.",
+    "asleep": "Nhận thư mới cả khi thiết bị ngủ",
+    "how": "Một thông báo im lặng cho biết Slim Email đang kết nối với máy chủ của bạn. Bạn có thể tắt trong Cài đặt."
   }
 }

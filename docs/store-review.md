@@ -41,10 +41,12 @@ All in `src/links.ts`. An empty one hides its row.
 | Same rule, open question | "Create a free account" leads to Emayler. Both stores count an app that sends people to a sign-up as creating accounts. If Emayler is ours in their eyes, it needs a way to delete that account; leaving only "Sign in" avoids the question |
 | Apple 5.1.2(i), third-party AI | A sheet with the provider's name, what goes there and why, before the first text leaves. One gate for every command, `src/ai/gate.ts`. Withdraw in Settings, AI |
 | Apple 5.1.2(i), no forced permissions | Notifications are asked for after the first account, with the reason, on a tap, and can be skipped |
+| Play, foreground service `specialUse` | Holds the connection to the person's own server. Needs a declaration and a video, see `docs/notifications-android.md`. Only of use with a server |
+| Play, battery exemption | Asked for on a tap, with the reason, during setup and in Settings. The app works without it. A reviewer may refuse it: the way out is in the same document |
 | Apple 4.8, login services | Not needed: the exception for clients of mail services applies, and IMAP is there as another way in |
 | Apple 5.2.1, trademarks | Sample mail uses invented names, checked by `test/demo.test.ts`. The marks of Google, Microsoft and Emayler only appear beside their sign-in |
 | Play, AI-generated content | "Report this answer" under each answer of the assistant opens an email to support |
-| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages; the Android libraries of the plugins (AndroidX, ZXing; Apache 2.0) are still missing |
+| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages; the Android libraries of the plugins (AndroidX, ZXing, OkHttp, Okio; Apache 2.0) are still missing |
 
 ## To fill in at the stores
 

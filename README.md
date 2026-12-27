@@ -22,6 +22,7 @@ The demo people see in the stores is described in `docs/store-review.md`.
 - `src/demo` is the sample mailbox behind "Try the demo"; `src/ai` asks before mail goes to an AI provider.
 - `build/redirects.ts` puts this app's versions in front of three shared modules.
 - `src/layout` picks the layout from the window size and the fold, never from the device name.
+- `plugins/notifications` holds the connection to your own server on Android and shows new mail, without Firebase. See `docs/notifications-android.md`.
 - `plugins/window-fold` is the native part that reports folds, and going back with a swipe on iPhone.
 - `src/screens` holds the screens, `src/ui` the navigation, sheets and small parts.
 - `src/kit` holds kit components adapted for touch. Everything else comes from the shared kit through `@kit`.
