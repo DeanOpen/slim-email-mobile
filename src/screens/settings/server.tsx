@@ -36,6 +36,7 @@ export function ServerPage({ onConnect }: { onConnect: () => void }) {
         </section>
         <div className={css.group}><LinkHelp row /></div>
         <Note>{t("settings.server.preview")}</Note>
+        <Note>{t("set.server.apps")}</Note>
       </>
     );
   }
@@ -96,6 +97,7 @@ export function ServerPage({ onConnect }: { onConnect: () => void }) {
         <LinkRow tone="accent" icon={<Plus size={22} strokeWidth={1.75} />} label={t("settings.server.addDevice")} onClick={() => setAdding(true)} />
         <LinkHelp row />
       </Group>
+      <Note>{t("set.server.apps")}</Note>
       {adding && (
         <PaneSheet title={t("settings.server.addDevice")} onClose={() => setAdding(false)}>
           <p className={shown.plain}>{t("settings.server.addDeviceText")}</p>

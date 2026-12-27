@@ -42,7 +42,7 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `open_logs_dir` | not on a phone | No file manager to show a folder in |
 | `fetch_notice` | missing | App: project notice |
 | `data_location_status` | not on a phone | The system decides where an app keeps its data |
-| `data_location_usage` | not on a phone | The system decides where an app keeps its data |
+| `data_location_usage` | works |  |
 | `data_location_check` | not on a phone | The system decides where an app keeps its data |
 | `data_location_schedule` | not on a phone | The system decides where an app keeps its data |
 | `data_location_cancel` | not on a phone | The system decides where an app keeps its data |
@@ -68,43 +68,43 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `list_contacts` | works |  |
 | `suggest_contacts` | works |  |
 | `cancel_follow_up` | missing | Reader: reminder if nobody replies |
-| `org_photos_status` | in Settings | Settings |
-| `allow_org_photos` | in Settings | Settings |
+| `org_photos_status` | works |  |
+| `allow_org_photos` | works |  |
 | `last_sending_account` | missing | Composer: pick the right From |
 | `search` | works |  |
 | `explain_search` | works |  |
 | `record_search_open` | works |  |
-| `clear_search_history` | in Settings | Settings |
+| `clear_search_history` | works |  |
 | `warm_search_embedding` | missing | Search |
-| `list_snippets` | missing | Composer |
-| `save_snippet` | in Settings | Settings |
-| `delete_snippet` | in Settings | Settings |
+| `list_snippets` | works |  |
+| `save_snippet` | works |  |
+| `delete_snippet` | works |  |
 | `use_snippet` | missing | Composer |
-| `set_split_color` | in Settings | Settings |
+| `set_split_color` | works |  |
 | `list_splits` | works |  |
-| `save_split` | in Settings | Settings |
-| `delete_split` | in Settings | Settings |
+| `save_split` | works |  |
+| `delete_split` | works |  |
 | `find_matching_split` | missing | Inbox: tab for this sender |
 | `move_to_tab` | missing | Inbox: move to a tab |
 | `explain_route` | missing | Inbox: why it is in this tab |
-| `preview_split_condition` | in Settings | Settings |
-| `reorder_tabs` | in Settings | Settings |
+| `preview_split_condition` | works |  |
+| `reorder_tabs` | works |  |
 | `list_labels` | works |  |
-| `save_label` | in Settings | Settings |
-| `delete_label` | in Settings | Settings |
-| `restore_auto_labels` | in Settings | Settings |
+| `save_label` | works |  |
+| `delete_label` | works |  |
+| `restore_auto_labels` | works |  |
 | `sync_now` | works |  |
 | `get_sync_status` | works |  |
 | `unread_counts` | works |  |
 | `tab_totals` | works |  |
-| `relabel_auto` | in Settings | Settings |
-| `reroute_all` | in Settings | Settings |
+| `relabel_auto` | works |  |
+| `reroute_all` | works |  |
 | `get_settings` | works |  |
 | `sender_avatar` | works |  |
 | `set_settings` | works |  |
-| `export_settings` | in Settings | Settings |
-| `inspect_settings_file` | in Settings | Settings |
-| `import_settings` | in Settings | Settings |
+| `export_settings` | works |  |
+| `inspect_settings_file` | works |  |
+| `import_settings` | works |  |
 | `print_page` | missing | Reader: print |
 | `mcp_status` | not on a phone | AI clients run on a computer and connect to the desktop app there |
 | `mcp_get_token` | not on a phone | AI clients run on a computer and connect to the desktop app there |
@@ -119,21 +119,21 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `rsvp_event` | works |  |
 | `update_event` | missing | Calendar: edit an event |
 | `delete_event` | works |  |
-| `connect_calendar` | in Settings | Settings |
-| `disconnect_calendar` | in Settings | Settings |
+| `connect_calendar` | works |  |
+| `disconnect_calendar` | works |  |
 | `create_teams_meeting` | missing | Calendar: event form |
 | `list_calendars` | works |  |
-| `set_calendar_enabled` | in Settings | Settings |
-| `set_calendar_color` | in Settings | Settings |
-| `set_default_calendar` | in Settings | Settings |
-| `calendar_sync_now` | missing | Calendar and availability |
-| `connect_contacts` | in Settings | Settings |
-| `disconnect_contacts` | in Settings | Settings |
-| `list_contact_servers` | in Settings | Settings |
-| `set_address_book_enabled` | in Settings | Settings |
-| `contacts_sync_now` | in Settings | Settings |
+| `set_calendar_enabled` | works |  |
+| `set_calendar_color` | works |  |
+| `set_default_calendar` | works |  |
+| `calendar_sync_now` | works |  |
+| `connect_contacts` | works |  |
+| `disconnect_contacts` | works |  |
+| `list_contact_servers` | works |  |
+| `set_address_book_enabled` | works |  |
+| `contacts_sync_now` | works |  |
 | `get_contact_card` | missing | Reader: contact |
-| `list_calendar_logins` | in Settings | Settings |
+| `list_calendar_logins` | works |  |
 | `take_pending_mailtos` | works |  |
 | `ui_ready` | missing | App start: without it the first sync waits 60 seconds |
 | `open_compose_window` | not on a phone | One window; the composer is a pane beside the email |
@@ -141,17 +141,17 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `cinema_close` | not on a phone | Desktop intro window |
 | `ai_status` | works |  |
 | `latest_verification_code` | missing | Command menu and new mail |
-| `ai_list_models` | in Settings | Settings |
-| `ai_usage_stats` | in Settings | Settings |
-| `email_stats` | in Settings | Settings |
-| `ai_plan_automation` | in Settings | Settings |
-| `set_rule_webhook_token` | in Settings | Settings |
-| `has_rule_webhook_token` | in Settings | Settings |
-| `test_rule_webhook` | in Settings | Settings |
+| `ai_list_models` | works |  |
+| `ai_usage_stats` | works |  |
+| `email_stats` | works |  |
+| `ai_plan_automation` | works |  |
+| `set_rule_webhook_token` | works |  |
+| `has_rule_webhook_token` | works |  |
+| `test_rule_webhook` | works |  |
 | `set_ai_key` | works |  |
-| `set_decision_key` | in Settings | Settings |
-| `test_decision_provider` | in Settings | Settings |
-| `create_category` | in Settings | Settings |
+| `set_decision_key` | works |  |
+| `test_decision_provider` | works |  |
+| `create_category` | works |  |
 | `ai_command` | missing | Command menu |
 | `ai_search_filter` | missing | Search: describe what you want |
 | `ai_summarize` | missing | Reader |
@@ -161,8 +161,8 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `detect_language` | missing | Reader: offer to translate |
 | `ai_draft_actions` | missing | Composer |
 | `ai_proofread` | missing | Composer |
-| `ai_signature` | in Settings | Settings |
-| `ai_learn_voice` | in Settings | Settings |
+| `ai_signature` | works |  |
+| `ai_learn_voice` | works |  |
 | `assistant_send` | works |  |
 | `assistant_stop` | works |  |
 | `assistant_decide` | works |  |
@@ -170,8 +170,8 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `assistant_get` | works |  |
 | `assistant_rename` | works |  |
 | `assistant_delete` | works |  |
-| `embedding_status` | in Settings | Settings |
-| `semantic_reindex` | in Settings | Settings |
+| `embedding_status` | works |  |
+| `semantic_reindex` | works |  |
 
 ## Command menu entries
 
@@ -243,7 +243,7 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `translate-message` | missing |  |
 | `ask-ai` | works |  |
 | `copy-verification-code` | missing |  |
-| `relabel-auto` | in Settings | Settings |
+| `relabel-auto` | works |  |
 | `calendar-today` | works |  |
 | `calendar-week` | works |  |
 | `calendar-day-view` | works |  |
@@ -274,9 +274,9 @@ marked "missing" has been built. A command counts as reached only if a function 
 | `toggle-reading-pane` | not on a phone | The window's width decides, and the divider sets the size |
 | `toggle-beta-full-width` | not on a phone | The divider does this |
 | `toggle-sidebar` | not on a phone | There is no sidebar to toggle |
-| `manage-snippets` | in Settings | Settings |
-| `manage-labels` | in Settings | Settings |
-| `edit-splits` | in Settings | Settings |
+| `manage-snippets` | works |  |
+| `manage-labels` | works |  |
+| `edit-splits` | works |  |
 | `split-by-sender` | missing |  |
 | `print-thread` | missing |  |
 | `print-message` | missing |  |

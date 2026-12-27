@@ -1,6 +1,14 @@
-import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronRight, ChevronsUpDown, Cloud, CloudOff, Info, Smartphone } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, ChevronsUpDown, Cloud, CloudOff, Info, Pipette, Smartphone } from "lucide-react";
+import { Button } from "@kit/button/button";
+import { Input } from "@kit/input/input";
+import { Textarea } from "@kit/textarea/textarea";
+import { errorMessage } from "@core/ipc/errors";
+import type { Settings } from "@core/ipc/types";
+import { LABEL_COLORS } from "@core/lib/labelColors";
+import { updateSettings } from "@core/queries/settings";
+import { useUi } from "@core/stores/ui";
 import { RadioGroup } from "@kit/radio-group/radio-group";
 import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { Switch } from "@kit/switch/switch";
@@ -13,6 +21,7 @@ import { Sheet } from "../../ui/Sheet";
 import { useConnection } from "../onboarding/connection";
 import css from "./parts.module.css";
 import "./strings";
+import "./strings-more";
 
 export { css };
 
@@ -49,11 +58,11 @@ export function useScreen() {
 export const RegionContext = createContext<Rect>({ x: 0, y: 0, width: 0, height: 0 });
 
 export function Page({
-  title, onBack, children, short, keyboard = 0, trailing,
-}: { title: string; onBack?: () => void; children: ReactNode; short?: boolean; keyboard?: number; trailing?: ReactNode }) {
+  title, onBack, children, short, keyboard = 0, trailing, beside,
+}: { /** It sits next to the menu, so it starts at the menu's edge. */ beside?: boolean; title: string; onBack?: () => void; children: ReactNode; short?: boolean; keyboard?: number; trailing?: ReactNode }) {
   const { t } = useTranslation("mobile");
   return (
-    <section aria-label={title} className={css.page}>
+    <section aria-label={title} className={css.page} data-beside={beside || undefined}>
       <header className={css.head} data-short={short || undefined}>
         {onBack && <IconButton icon={ArrowLeft} label={t("back")} onClick={onBack} />}
         <h1 className={css.title} data-sub={onBack ? "" : undefined}>{title}</h1>
@@ -78,6 +87,14 @@ export function ScopeMark({ scope }: { scope: Scope }) {
       {t(scope === "device" ? "settings.device" : direct ? "settings.sharedOff" : "settings.shared")}
     </span>
   );
+}
+
+/** Two columns of groups once the page is wide enough, one below the other until then. */
+export function Cols({ children }: { children: ReactNode }) {
+  return <div className={css.cols}>{children}</div>;
+}
+export function Col({ children }: { children: ReactNode }) {
+  return <div className={css.col}>{children}</div>;
 }
 
 /** A bordered group of settings that all live in the same place, and says which. */
@@ -194,5 +211,142 @@ export function Note({ children }: { children: ReactNode }) {
       <Info size={18} strokeWidth={1.75} aria-hidden />
       <span>{children}</span>
     </p>
+  );
+}
+
+export const save = (patch: Partial<Settings>) => void updateSettings(patch);
+export const say = (message: string) => void useUi.getState().pushToast({ kind: "info", message });
+export const complain = (err: unknown) => void useUi.getState().pushToast({ kind: "error", message: typeof err === "string" ? err : errorMessage(err) });
+
+/** Runs a command and says why when it fails. Resolves to whether it worked. */
+export async function attempt(work: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await work();
+    return true;
+  } catch (err) {
+    complain(err);
+    return false;
+  }
+}
+
+/** `attempt` for a control that shows it is busy. */
+export function useBusy() {
+  const [busy, setBusy] = useState(false);
+  const run = async (work: () => Promise<unknown>) => {
+    setBusy(true);
+    const ok = await attempt(work);
+    setBusy(false);
+    return ok;
+  };
+  return [busy, run] as const;
+}
+
+type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
+
+/** An on/off setting under its shared name. */
+export function Flip({ s, k, label, hint }: { s: Settings; k: Flag; label: string; hint?: string }) {
+  return <ToggleRow label={label} hint={hint} on={s[k]} onChange={(on) => save({ [k]: on })} />;
+}
+
+/** A name and what it is now, with nothing to change. */
+export function Fact({ label, hint, value }: { label: string; hint?: string; value?: ReactNode }) {
+  return (
+    <div className={css.fact}>
+      <Words label={label} hint={hint} />
+      {value != null && <span className={css.factValue}>{value}</span>}
+    </div>
+  );
+}
+
+/** Something to run, with its button at the end of the row. */
+export function ActionRow({
+  label, hint, action, busy, disabled, onClick,
+}: { label: string; hint?: string; action: string; busy?: boolean; disabled?: boolean; onClick: () => void }) {
+  return (
+    <div className={css.row} data-still="">
+      <Words label={label} hint={hint} />
+      <Button size="sm" variant="secondary" loading={busy} disabled={disabled} aria-label={`${action}: ${label}`} onClick={onClick}>{action}</Button>
+    </div>
+  );
+}
+
+/** A text setting: the row shows it, a sheet edits it. */
+export function TextRow({
+  label, hint, about, value, placeholder, detail, long, code, onSave,
+}: {
+  label: string; hint?: string; /** Shown under the field. */ about?: string; value: string; placeholder?: string; detail?: string;
+  long?: boolean; /** Not prose: no capitals, no spelling. */ code?: boolean; onSave: (text: string) => void;
+}) {
+  const { t } = useTranslation("mobile");
+  const [text, setText] = useState<string | null>(null);
+  const field = {
+    label, description: about, placeholder, value: text ?? "",
+    ...(code && { autoCapitalize: "none", autoComplete: "off", spellCheck: false }),
+    onChange: (e: { target: { value: string } }) => setText(e.target.value),
+  };
+  return (
+    <>
+      <LinkRow label={label} hint={hint} detail={detail ?? value} onClick={() => setText(value)} />
+      {text != null && (
+        <PaneSheet title={label} onClose={() => setText(null)}>
+          <form
+            className={css.form}
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSave(text.trim());
+              setText(null);
+            }}
+          >
+            {long ? <Textarea {...field} rows={6} /> : <Input {...field} />}
+            <Button type="submit" size="lg">{t("settings.ai.save")}</Button>
+          </form>
+        </PaneSheet>
+      )}
+    </>
+  );
+}
+
+/** Deletes on the second tap; the first one asks. */
+export function ConfirmButton({ label, confirm, onConfirm }: { label: string; confirm: string; onConfirm: () => void }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(timer);
+  }, [armed]);
+  return (
+    <Button type="button" variant={armed ? "danger" : "secondary"} className={css.wide} onClick={() => (armed ? onConfirm() : setArmed(true))}>
+      {armed ? confirm : label}
+    </Button>
+  );
+}
+
+/** Colours to pick from, any other colour, and optionally none of them. */
+export function Swatches({
+  label, value, colors = LABEL_COLORS, onChange, auto, bare,
+}: { label: string; value: string | null; colors?: readonly string[]; onChange: (color: string | null) => void; /** Name of the choice that clears the colour. */ auto?: string; bare?: boolean }) {
+  const { t } = useTranslation("mobile");
+  const custom = value != null && !colors.some((c) => c.toLowerCase() === value.toLowerCase());
+  return (
+    <div className={bare ? undefined : css.block}>
+      <div className={css.swatchHead}>
+        <p className={css.blockLabel}>{label}</p>
+        {auto && value != null && <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>{auto}</Button>}
+      </div>
+      <div role="group" aria-label={label} className={css.swatches}>
+        {colors.map((c, i) => {
+          const on = value?.toLowerCase() === c.toLowerCase();
+          return (
+            <button key={c} type="button" aria-pressed={on} aria-label={t("set.color", { n: i + 1 })} onClick={() => onChange(c)} className={css.swatch}>
+              <span style={{ background: c }}>{on && <Check size={18} strokeWidth={2} aria-hidden />}</span>
+            </button>
+          );
+        })}
+        <label className={css.swatch} data-on={custom || undefined}>
+          <span style={{ background: custom ? value : "var(--surface-muted)", color: custom ? undefined : "var(--text-secondary)" }}><Pipette size={16} strokeWidth={1.75} aria-hidden /></span>
+          <input type="color" aria-label={t("set.otherColor")} value={/^#[0-9a-f]{6}$/i.test(value ?? "") ? value! : "#7c5cff"} onChange={(e) => onChange(e.target.value)} />
+        </label>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { create } from "zustand";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@kit/button/button";
@@ -9,11 +10,13 @@ import { Input } from "@kit/input/input";
 import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import type { Account, Settings } from "@core/ipc/types";
+import { accountColor, accountShortName } from "@core/lib/format";
+import { syncNowAndRefresh, useManualSyncBusy } from "@core/lib/syncNow";
 import { queryClient } from "@core/queries/client";
 import { useAccounts } from "@core/queries/hooks";
+import { updateSettings } from "@core/queries/settings";
 import { useUi } from "@core/stores/ui";
-import { save } from "./pages";
-import { css, Group, LinkRow, Note, PaneSheet, ToggleRow } from "./parts";
+import { ActionRow, complain, css, Fact, Group, LinkRow, Note, PaneSheet, PickRow, save, say, Segmented, Swatches, TextRow, ToggleRow, useBusy } from "./parts";
 
 const UNDO_MS = 6000;
 
@@ -55,8 +58,17 @@ export function useShownAccounts() {
 
 const PROVIDER: Record<Account["provider"], string> = { imap: "IMAP", gmail: "Google", microsoft: "Microsoft", emayler: "Emayler" };
 
-export function AccountsPage({ s, onAdd }: { s: Settings; onAdd: () => void }) {
+function LinkGroup({ onApps }: { onApps: () => void }) {
   const { t } = useTranslation("mobile");
+  return (
+    <Group title={t("set.accounts.signIn")}>
+      <LinkRow label={t("settings.page.apps")} hint={t("set.accounts.appsHint")} onClick={onApps} />
+    </Group>
+  );
+}
+
+export function AccountsPage({ s, onAdd, onApps }: { s: Settings; onAdd: () => void; onApps: () => void }) {
+  const { t } = useTranslation(["mobile", "settings"]);
   const accounts = useShownAccounts();
   const [open, setOpen] = useState<Account | null>(null);
   const status = (a: Account) => t(`settings.accounts.${a.syncState === "idle" ? "ok" : a.syncState}`);
@@ -74,27 +86,42 @@ export function AccountsPage({ s, onAdd }: { s: Settings; onAdd: () => void }) {
         ))}
         <LinkRow tone="accent" icon={<Plus size={22} strokeWidth={1.75} />} label={t("settings.page.addAccount")} onClick={onAdd} />
       </Group>
-      {(accounts?.length ?? 0) > 1 && (
-        <Group title={t("settings.inbox.list")} scope="shared">
-          <ToggleRow
-            label={t("settings.accounts.markers")}
-            hint={t("settings.accounts.markersHint")}
-            on={s.showAccountBadges}
-            onChange={(showAccountBadges) => save({ showAccountBadges })}
+      <Group title={t("set.accounts.markers")} scope="shared" note={t("set.accounts.markersHint")}>
+        <ToggleRow label={t("settings.accounts.markers")} hint={t("settings.accounts.markersHint")} on={s.showAccountBadges} onChange={(showAccountBadges) => save({ showAccountBadges })} />
+        {s.showAccountBadges && (
+          <Segmented<Settings["accountMarker"]>
+            label={t("settings:accounts.marker")}
+            value={s.accountMarker}
+            options={[["label", t("settings:accounts.markerLabel")], ["ring", t("settings:accounts.markerRing")], ["stripe", t("settings:accounts.markerStripe")]]}
+            onChange={(accountMarker) => save({ accountMarker })}
           />
-        </Group>
-      )}
+        )}
+      </Group>
+      <LinkGroup onApps={onApps} />
       {open && (
         <PaneSheet title={open.email} onClose={() => setOpen(null)}>
-          <AccountForm account={open} onClose={() => setOpen(null)} />
+          <AccountForm s={s} account={open} onClose={() => setOpen(null)} />
         </PaneSheet>
       )}
     </>
   );
 }
 
-function AccountForm({ account, onClose }: { account: Account; onClose: () => void }) {
-  const { t } = useTranslation("mobile");
+/** Stores one account's entry in a per-account setting; an empty one goes away. */
+function saveFor(key: "accountColors" | "accountShortNames" | "accountThemes", id: number, value: string | null) {
+  void updateSettings((cur) => {
+    const { [String(id)]: _old, ...rest } = cur[key] as Record<string, string>;
+    return { [key]: value ? { ...rest, [id]: value } : rest };
+  });
+}
+
+function AccountForm({ s, account, onClose }: { s: Settings; account: Account; onClose: () => void }) {
+  const { t } = useTranslation(["mobile", "settings"]);
+  const syncing = useManualSyncBusy(account.id);
+  const background = useUi((u) => u.syncStatuses[account.id]?.background);
+  const { data: photos } = useQuery({ queryKey: ["orgPhotos", account.id], queryFn: () => call("org_photos_status", { accountId: account.id }), enabled: account.provider === "microsoft" });
+  const [allowing, allow] = useBusy();
+  const id = String(account.id);
   const [name, setName] = useState(account.displayName ?? "");
   const [error, setError] = useState("");
   const run = async (work: () => Promise<unknown>) => {
@@ -123,6 +150,30 @@ function AccountForm({ account, onClose }: { account: Account; onClose: () => vo
         <Button type="button" variant="secondary" onClick={() => void run(() => call("reauth_account", { accountId: account.id }))}>{t("settings.accounts.signIn")}</Button>
       )}
       {account.syncState === "needs_reauth" && account.authKind === "password" && <Note>{t("settings.accounts.refused")}</Note>}
+      <div className={css.group}>
+        <ActionRow
+          label={t("set.accounts.sync")}
+          hint={background ? t("settings:sync.progress", { done: background.done.toLocaleString(), total: background.total.toLocaleString() }) + `, ${t(`settings:sync.phase.${background.phase}`).toLocaleLowerCase()}` : t(`settings.accounts.${account.syncState === "idle" ? "ok" : account.syncState}`)}
+          action={t("settings:sync.syncNow")}
+          busy={syncing}
+          onClick={() => void syncNowAndRefresh(account.id).then(() => say(t("settings:sync.syncComplete", { email: account.email })), (err) => complain(t("settings:sync.syncFailed", { email: account.email, detail: errorMessage(err) })))}
+        />
+        <TextRow label={t("settings:accounts.shortName")} about={t("settings:accounts.nameHint")} placeholder={accountShortName(account)} value={s.accountShortNames[id] ?? ""} detail={accountShortName(account, s.accountShortNames)} onSave={(x) => saveFor("accountShortNames", account.id, x)} />
+        <PickRow
+          label={t("settings:accounts.themeLabel")}
+          hint={t("set.accounts.themeHint")}
+          value={s.accountThemes[id] ?? ""}
+          options={[["", t("settings:accounts.themeInherit")], ["snow", t("settings:theme.light")], ["carbon", t("settings:theme.dark")], ["system", t("settings:theme.system")]]}
+          onChange={(x) => saveFor("accountThemes", account.id, x)}
+        />
+        <Swatches label={t("settings:accounts.colorLabel")} value={s.accountColors[id] ?? accountColor(account)} auto={s.accountColors[id] ? t("settings:accounts.colorAuto") : undefined} onChange={(x) => saveFor("accountColors", account.id, x)} />
+        {photos && photos !== "unavailable" && (photos === "on"
+          ? <Fact label={t("settings:accounts.orgPhotos")} hint={t("settings:accounts.orgPhotosOn")} value={t("settings:accounts.orgPhotosAllowed")} />
+          : <ActionRow label={t("settings:accounts.orgPhotos")} hint={t("settings:accounts.orgPhotosOff")} action={t("settings:accounts.orgPhotosAllow")} busy={allowing} onClick={() => void allow(async () => {
+              await call("allow_org_photos", { accountId: account.id });
+              await queryClient.invalidateQueries({ queryKey: ["orgPhotos", account.id] });
+            })} />)}
+      </div>
       <div>
       <Button
         type="button"

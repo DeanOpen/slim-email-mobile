@@ -4,14 +4,17 @@ import { Bold, Italic, Plus, Trash2 } from "lucide-react";
 import { Button } from "@kit/button/button";
 import i18n from "@core/i18n";
 import { Input } from "@kit/input/input";
+import { Textarea } from "@kit/textarea/textarea";
+import { call } from "@core/ipc/commands";
 import type { Settings, Signature } from "@core/ipc/types";
 import { htmlToText, isHtmlEmpty } from "@core/lib/richtext";
 import { sanitizeSignatureHtml, signaturesForAccount } from "@core/lib/signatures";
+import { useAccounts, useAiStatus } from "@core/queries/hooks";
 import { updateSettings } from "@core/queries/settings";
 import { useUi } from "@core/stores/ui";
 import { useShownAccounts } from "./accounts";
 import { IconButton } from "../../ui/basics";
-import { css, Group, LinkRow, ToggleRow } from "./parts";
+import { css, Group, LinkRow, PaneSheet, ToggleRow, useBusy } from "./parts";
 
 export function SignaturesPage({ s, onOpen }: { s: Settings; onOpen: (id: string) => void }) {
   const { t } = useTranslation(["mobile", "settings"]);
@@ -97,6 +100,11 @@ export function SignatureEditor({ s, id, onClose }: { s: Settings; id: string; o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  const { data: status } = useAiStatus();
+  const { data: accounts } = useAccounts();
+  const [html, setHtml] = useState<string | null>(null);
+  const [writing, write] = useBusy();
+
   if (!sig) return null;
   const uses = s.signatureDefaults[String(sig.accountId)] ?? {};
   const use = (key: "newId" | "replyId", on: boolean) =>
@@ -107,6 +115,12 @@ export function SignatureEditor({ s, id, onClose }: { s: Settings; id: string; o
     const html = editor.current!.innerHTML;
     later({ html: isHtmlEmpty(html) ? "" : html });
   };
+  const replace = (next: string) => {
+    const clean = sanitizeSignatureHtml(next);
+    if (editor.current) editor.current.innerHTML = clean;
+    later({ html: clean });
+  };
+  const account = accounts?.find((a) => a.id === sig.accountId);
   const format = (command: "bold" | "italic") => () => {
     document.execCommand(command);
     typed();
@@ -142,7 +156,28 @@ export function SignatureEditor({ s, id, onClose }: { s: Settings; id: string; o
           </div>
         </div>
         <p className={css.note}>{t("mobile:settings.signatures.saved")}</p>
+        <div className={css.adds} style={{ paddingInline: 0 }}>
+          {status?.configured && account && (
+            <Button size="sm" variant="secondary" loading={writing} onClick={() => void write(async () => replace(await call("ai_signature", { name: account.displayName ?? "", email: account.email })))}>{t("mobile:set.signature.write")}</Button>
+          )}
+          <Button size="sm" variant="ghost" onClick={() => setHtml(editor.current!.innerHTML)}>{t("mobile:set.signature.html")}</Button>
+        </div>
       </div>
+      {html != null && (
+        <PaneSheet title={t("settings:signature.htmlLabel")} onClose={() => setHtml(null)}>
+          <form
+            className={css.form}
+            onSubmit={(e) => {
+              e.preventDefault();
+              replace(html);
+              setHtml(null);
+            }}
+          >
+            <Textarea label={t("settings:signature.htmlLabel")} description={t("settings:signature.htmlHint")} placeholder={t("settings:signature.htmlPlaceholder")} rows={8} autoCapitalize="none" spellCheck={false} value={html} onChange={(e) => setHtml(e.target.value)} />
+            <Button type="submit" size="lg">{t("mobile:set.done")}</Button>
+          </form>
+        </PaneSheet>
+      )}
       <Group title={t("settings:signature.defaultsTitle")} scope="shared">
         <ToggleRow label={t("mobile:settings.signatures.useNew")} on={uses.newId === id} onChange={(on) => use("newId", on)} />
         <ToggleRow label={t("mobile:settings.signatures.useReply")} on={uses.replyId === id} onChange={(on) => use("replyId", on)} />
