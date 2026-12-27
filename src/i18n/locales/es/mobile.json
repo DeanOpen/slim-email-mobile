@@ -842,5 +842,20 @@
     "all": "Todos los idiomas",
     "none": "Ningún idioma con ese nombre",
     "settings": "Ajustes de traducción"
+  },
+  "widgets": {
+    "title": "Widgets de la pantalla de inicio",
+    "content": "Mostrar remitentes, asuntos y eventos",
+    "contentHint": "Si está desactivado, los widgets solo muestran cuántos correos hay sin leer.",
+    "inbox": "Bandeja de entrada",
+    "compose": "Nuevo correo",
+    "search": "Buscar correos",
+    "calendar": "Calendario",
+    "newEvent": "Nuevo evento",
+    "noMail": "No hay correos",
+    "noEvents": "No hay próximos eventos",
+    "allDay": "Todo el día",
+    "unread": "Correos sin leer",
+    "hidden": "El contenido está oculto en los ajustes de Slim Email"
   }
 }

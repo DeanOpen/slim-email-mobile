@@ -1,9 +1,14 @@
 /* Event and grid look follow the kit's week calendar: a tinted block with ink that takes a little of the calendar's colour. */
-.root { --gutter: 56px; --time: 44px; --wc-fill: 12%; --wc-ink: 45%; }
+.root { --gutter: 56px; --time: 52px; --wc-fill: 12%; --wc-ink: 45%; }
 :global(:root[data-theme="carbon"]) .root { --wc-fill: 16%; --wc-ink: 62%; }
 .root[data-clock="12h"] { --gutter: 70px; --time: 68px; }
 .root button { -webkit-tap-highlight-color: transparent; }
 
+/* The one main action: round, and large enough to hit without looking. */
+.create.create { height: 2.75rem; min-width: 3.5rem; border-radius: var(--radius-pill); }
+.more.more { display: flex; margin: 4px auto; color: var(--text-secondary); font-weight: 400; }
+.nowLine { display: grid; grid-template-columns: var(--time) minmax(0, 1fr); align-items: center; gap: 12px; padding: 2px 8px; color: var(--accent); font-size: var(--text-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
+.nowLine::after { height: 2px; border-radius: 1px; background: var(--accent); content: ""; }
 .month { justify-content: flex-start; min-width: 0; padding-inline: 8px; color: var(--foreground); font-size: var(--text-xl); }
 .dock { display: flex; flex: none; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
 .dock > :first-child { min-width: 0; flex: 1; }
@@ -106,15 +111,34 @@
 .person { display: flex; min-height: 44px; align-items: center; gap: 12px; }
 .person > span:nth-child(2) { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .notes { white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
-/* New event */
-.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.switch { display: flex; min-height: 48px; align-items: center; justify-content: space-between; cursor: pointer; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
-.pair[data-single] { grid-template-columns: minmax(0, 1fr); }
-.field { display: grid; gap: 8px; font-size: var(--text-sm); font-weight: 500; }
-.field > button { justify-content: flex-start; padding-inline: 14px; font-size: var(--text-field); font-weight: 400; }
-.fieldIcon { color: var(--text-muted); }
-.wrong { margin: -6px 0 0; color: var(--danger); font-size: var(--text-sm); }
+/* New event: a list of lines, each led by its picture. The fields drop their frames and the picture lights up instead. */
+.form { display: grid; grid-template-columns: minmax(0, 1fr); }
+.titleField, .row { --border: transparent; --border-strong: transparent; --surface: transparent; --focus-ring: transparent; }
+.titleField :is(label), .row > div > div > :is(label), .pair > div > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; margin: 0; clip-path: inset(50%); white-space: nowrap; }
+.titleField input { min-height: 48px; padding: 0; border: 0; font-size: var(--text-xl); font-weight: 500; }
+.row { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; padding: 6px 0; }
+.row::before { position: absolute; top: 0; right: 0; left: 34px; height: 1px; background: var(--border-subtle); content: ""; }
+.row > svg { height: 44px; color: var(--text-secondary); }
+.row:focus-within > svg { color: var(--accent); }
+.row > div { display: grid; min-width: 0; align-content: center; min-height: 44px; }
+.row :is(input, textarea) { padding-inline: 0; border-color: transparent !important; box-shadow: none !important; font-size: var(--text-field); }
+.row textarea { min-height: 44px; padding-block: 10px; field-sizing: content; }
+.row > div > div > div { border-color: transparent !important; box-shadow: none !important; }
+.row > div > div > div > div > span { padding-inline: 0; font-size: var(--text-field); }
+.row [role="combobox"] { padding-inline: 0; font-size: var(--text-field); }
+.switch { display: flex; min-height: 44px; align-items: center; justify-content: space-between; cursor: pointer; }
+.pair { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pair > div { flex: none; min-width: 7.5rem; }
+.pair [role="combobox"] { min-height: 44px; padding-inline: 12px; }
+.pair [role="combobox"] > svg:first-child { display: none; }
+.pair [role="listbox"] { border-color: var(--line) !important; box-shadow: var(--shadow-floating) !important; }
+.form { --line: var(--border); }
+.dayPick.dayPick { min-width: 0; flex: 1; justify-content: flex-start; margin-left: -10px; padding-inline: 10px; font-size: var(--text-field); font-weight: 400; }
+.lengths { display: flex; gap: 6px; overflow-x: auto; margin-left: -4px; padding: 4px 4px 8px; scrollbar-width: none; }
+.lengths > button { min-height: 36px; flex: none; padding-inline: 12px; border-radius: var(--radius-pill); background: var(--surface-muted); font-weight: 400; }
+.lengths > button[aria-pressed="true"] { background: var(--accent-subtle); color: var(--accent); font-weight: 500; }
+.teams { justify-self: start; margin-block: 4px; }
+.wrong { margin: 0 0 6px; color: var(--danger); font-size: var(--text-sm); }
 /* Save stays in reach however long the form is. */
 .save { position: sticky; bottom: calc(var(--space-6) * -1); margin-bottom: calc(var(--space-6) * -1); padding: 10px 0 16px; background: var(--surface-raised); }
 .confirm { display: flex; justify-content: flex-end; gap: 8px; }
@@ -145,9 +169,7 @@
 .calendar { display: flex; min-width: 0; align-items: center; gap: 12px; }
 .calendar i { width: 12px; height: 12px; flex: none; border-radius: 50%; }
 .calendar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.linkRow { display: grid; gap: 8px; justify-items: start; }
-.linkRow > :first-child { width: 100%; }
-.heard.heard { justify-self: start; margin-top: -8px; border-radius: var(--radius-pill); }
+.heard.heard { justify-self: start; margin-bottom: 10px; border-radius: var(--radius-pill); }
 
 :global(:root:not([data-pointer="mouse"])) .form { --control-height-md: 2.75rem; }
 /* On a half-open book the header parts at the hinge too: what the left page shows, then what the right page shows. */

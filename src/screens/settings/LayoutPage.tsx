@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, MoreHorizontal, PenLine, Reply, type LucideIcon 
 import { Button } from "@kit/button/button";
 import { Switch } from "@kit/switch/switch";
 import { useUi } from "@core/stores/ui";
+import { isNative } from "../../native";
 import { useFold } from "../../layout/posture";
 import { ChipGroup } from "../../kit/chip-group/chip-group";
 import { ReorderableList } from "../../kit/reorderable-list/reorderable-list";
@@ -133,6 +134,11 @@ export function LayoutPage({ short, wide }: { short: boolean; wide: boolean }) {
           />
         </div>
       </Group>
+      {isNative && (
+        <Group title={t("widgets.title")} scope="device">
+          <ToggleRow label={t("widgets.content")} hint={t("widgets.contentHint")} on={look.widgetContent} onChange={(widgetContent) => setLook({ widgetContent })} />
+        </Group>
+      )}
       <Group title={t("settings.inbox.swipes")} scope="device" note={t("settings.inbox.swipeHint")}>
         <div aria-hidden className={css.swipes}>
           <span style={{ "--tint": SWIPE_TINT[swipe.right] } as CSSProperties}><ArrowRight size={20} strokeWidth={1.75} />{swipeName(swipe.right)}</span>

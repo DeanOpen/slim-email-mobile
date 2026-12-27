@@ -836,5 +836,20 @@
     "all": "Tất cả ngôn ngữ",
     "none": "Không có ngôn ngữ nào tên như vậy",
     "settings": "Cài đặt dịch"
+  },
+  "widgets": {
+    "title": "Tiện ích màn hình chính",
+    "content": "Hiện người gửi, tiêu đề và sự kiện",
+    "contentHint": "Khi tắt, tiện ích chỉ hiện số thư chưa đọc.",
+    "inbox": "Hộp thư đến",
+    "compose": "Thư mới",
+    "search": "Tìm thư",
+    "calendar": "Lịch",
+    "newEvent": "Sự kiện mới",
+    "noMail": "Không có thư nào",
+    "noEvents": "Không có sự kiện sắp tới",
+    "allDay": "Cả ngày",
+    "unread": "Thư chưa đọc",
+    "hidden": "Nội dung đang ẩn theo cài đặt của Slim Email"
   }
 }

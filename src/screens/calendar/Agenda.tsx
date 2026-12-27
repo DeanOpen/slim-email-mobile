@@ -1,6 +1,6 @@
-import { useMemo, type CSSProperties } from "react";
+import { Fragment, useMemo, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { MapPin, Repeat, Video } from "lucide-react";
+import { ChevronDown, ChevronUp, MapPin, Repeat, Video } from "lucide-react";
 import type { CalendarEvent } from "@core/ipc/types";
 import { startOfDayMs } from "@core/lib/calendarGrid";
 import { Badge } from "@kit/badge/badge";
@@ -30,9 +30,11 @@ export function Agenda({ events, days, today, now, loading, onOpen, onEarlier, o
   const busy = days.filter((d) => d === today || byDay.get(d)!.length > 0);
   return (
     <div className={c.agenda}>
-      <Button type="button" variant="ghost" className={s.wide} onClick={onEarlier}>{t("calendarScreen.earlier")}</Button>
+      <Button type="button" variant="ghost" size="sm" className={c.more} onClick={onEarlier}><ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />{t("calendarScreen.earlier")}</Button>
       {busy.map((day) => {
         const list = byDay.get(day)!;
+        // Between what is over and what is still to come.
+        const next = day === today ? list.findIndex((ev) => !ev.allDay && ev.startsAt > now) : -1;
         return (
           <section key={day} data-day={day} aria-label={shortDate(day)}>
             <h2 className={c.agendaHead} data-today={day === today || undefined}>
@@ -42,12 +44,17 @@ export function Agenda({ events, days, today, now, loading, onOpen, onEarlier, o
             </h2>
             {loading && <Skeleton lines={4} label={t("nav.calendar")} />}
             {list.length === 0 && !loading && <p className={c.nothing}>{t("calendar:board.nothingPlanned")}</p>}
-            {list.map((ev) => <Item key={`${ev.id}-${ev.startsAt}`} ev={ev} day={day} now={now} onOpen={onOpen} />)}
+            {list.map((ev, i) => (
+              <Fragment key={`${ev.id}-${ev.startsAt}`}>
+                {i === next && <div className={c.nowLine} aria-hidden="true">{clock(now)}</div>}
+                <Item ev={ev} day={day} now={now} onOpen={onOpen} />
+              </Fragment>
+            ))}
           </section>
         );
       })}
       {!loading && events.length === 0 && <p className={c.nothing}>{t("calendarScreen.nothingAhead", { count: days.length })}</p>}
-      <Button type="button" variant="secondary" className={s.wide} onClick={onLater}>{t("calendarScreen.later")}</Button>
+      <Button type="button" variant="ghost" size="sm" className={c.more} onClick={onLater}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />{t("calendarScreen.later")}</Button>
     </div>
   );
 }

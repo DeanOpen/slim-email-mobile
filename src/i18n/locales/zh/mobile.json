@@ -836,5 +836,20 @@
     "all": "所有语言",
     "none": "没有这个名称的语言",
     "settings": "翻译设置"
+  },
+  "widgets": {
+    "title": "主屏幕小组件",
+    "content": "显示发件人、主题和日程",
+    "contentHint": "关闭后，小组件只显示未读邮件数量。",
+    "inbox": "收件箱",
+    "compose": "写邮件",
+    "search": "搜索邮件",
+    "calendar": "日历",
+    "newEvent": "新建日程",
+    "noMail": "没有邮件",
+    "noEvents": "没有即将到来的日程",
+    "allDay": "全天",
+    "unread": "未读邮件",
+    "hidden": "内容已在 Slim Email 设置中隐藏"
   }
 }

@@ -842,5 +842,20 @@
     "all": "Toutes les langues",
     "none": "Aucune langue de ce nom",
     "settings": "Réglages de traduction"
+  },
+  "widgets": {
+    "title": "Widgets de l’écran d’accueil",
+    "content": "Afficher expéditeurs, objets et événements",
+    "contentHint": "Sinon, les widgets affichent seulement le nombre d’e-mails non lus.",
+    "inbox": "Boîte de réception",
+    "compose": "Nouvel e-mail",
+    "search": "Rechercher",
+    "calendar": "Calendrier",
+    "newEvent": "Nouvel événement",
+    "noMail": "Aucun e-mail",
+    "noEvents": "Aucun événement à venir",
+    "allDay": "Toute la journée",
+    "unread": "E-mails non lus",
+    "hidden": "Le contenu est masqué dans les réglages de Slim Email"
   }
 }

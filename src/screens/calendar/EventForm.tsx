@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Sparkles, Video } from "lucide-react";
+import { AlignLeft, CalendarDays, Clock, MapPin, Sparkles, Users, Video, type LucideIcon } from "lucide-react";
 import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
 import { Select } from "@kit/select/select";
@@ -18,12 +18,13 @@ import { useAccounts, useCalendars, useCreateEvent, useUpdateEvent } from "@core
 import { useUi } from "@core/stores/ui";
 import type { Rect } from "../../layout/layout";
 import { DatePicker } from "./DatePicker";
-import { clock, clockStyle, shortDate } from "./dates";
+import { clock, clockStyle, lengthName, shortDate } from "./dates";
 import { guestsOf, isEmail, textOf, type EventDraft } from "./draft";
 import { PaneSheet } from "./PaneSheet";
 import c from "./calendar.module.css";
 import s from "./screen.module.css";
 
+const LENGTHS = [15, 30, 45, 60, 120];
 const noon = (date: string) => new Date(`${date}T12:00`).getTime();
 
 export function EventForm({
@@ -116,54 +117,71 @@ export function EventForm({
   };
 
   const day = (field: "date" | "endDate", label: string) => (
-    <div className={c.field}>
-      <span id={`event-${field}`}>{label}</span>
-      <Button type="button" variant="secondary" aria-haspopup="dialog" aria-describedby={`event-${field}`} onClick={() => setPicking(field)}>
-        <CalendarDays size={16} strokeWidth={1.75} className={c.fieldIcon} aria-hidden="true" />
-        {shortDate(noon(when[field]))}
-      </Button>
-    </div>
+    <Button type="button" variant="ghost" className={c.dayPick} aria-haspopup="dialog" aria-label={`${label}, ${shortDate(noon(when[field]))}`} onClick={() => setPicking(field)}>
+      {shortDate(noon(when[field]))}
+    </Button>
   );
+  const minutes = range ? Math.round((range.endsAt - range.startsAt) / 60_000) : 0;
+  // A length that isn't one of the usual ones is still shown.
+  const lengths = !minutes || LENGTHS.includes(minutes) || minutes > 1440 ? LENGTHS : [...LENGTHS, minutes].sort((a, b) => a - b);
 
   return (
     <PaneSheet title={t(edit ? (edit.series ? "calendar:edit.seriesTitle" : "calendar:edit.title") : "calendar:create.title")} region={region} onClose={leave}>
       {(close) => (
         <form className={c.form} onSubmit={(e) => { e.preventDefault(); save(close); }}>
-          <Input label={t("calendar:create.summary")} placeholder={t("calendar:create.summaryPlaceholder")} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoComplete="off" enterKeyHint="done" />
+          <div className={c.titleField}><Input label={t("calendar:create.summary")} placeholder={t("calendar:create.summaryPlaceholder")} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoComplete="off" enterKeyHint="done" /></div>
           {heard && (
             <Button type="button" variant="secondary" className={c.heard} onClick={() => set({ title: heard.summary, when: eventTimeFields(heard.startsAt, heard.endsAt, heard.allDay) })}>
               <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("calendarScreen.useWhen", { when: heard.allDay ? shortDate(heard.startsAt) : `${shortDate(heard.startsAt)}, ${clock(heard.startsAt)}` })}
             </Button>
           )}
-          <label className={c.switch}>
-            <span>{t("calendar:allDay")}</span>
-            <Switch aria-label={t("calendar:allDay")} checked={when.allDay} onCheckedChange={(on) => set({ when: changeAllDay(when, on) })} />
-          </label>
-          <div className={c.pair} data-single={when.allDay || undefined}>
-            {day("date", t("calendar:create.startDate"))}
-            {!when.allDay && <TimePicker label={t("calendar:create.start")} value={when.time} format={clockStyle()} onChange={(time) => set({ when: moveEventStartTime(when, time) })} />}
-          </div>
-          <div className={c.pair} data-single={when.allDay || undefined}>
-            {day("endDate", t("calendar:create.endDate"))}
-            {!when.allDay && <TimePicker label={t("calendar:create.end")} value={when.endTime} format={clockStyle()} onChange={(time) => set({ when: changeEventEndTime(when, time) })} />}
-          </div>
-          {!range && <p role="alert" className={c.wrong}>{t("calendarScreen.endsEarly")}</p>}
-          <TagInput label={t("calendar:create.attendees")} placeholder={t("calendarScreen.addEmail")} description={t("calendar:create.attendeesHint")} value={draft.people} onValueChange={(people) => set({ people })} />
-          {wrong.length > 0 && <p role="alert" className={c.wrong}>{t("calendar:create.attendeesInvalid", { count: wrong.length, list: wrong.join(", ") })}</p>}
-          <Input label={t("calendar:create.location")} placeholder={t("calendar:create.locationPlaceholder")} value={draft.place} onChange={(e) => set({ place: e.target.value })} />
-          <div className={c.linkRow}>
-            <Input label={t("calendar:create.joinUrl")} type="url" inputMode="url" placeholder="https://" value={draft.link} onChange={(e) => set({ link: e.target.value })} />
+          <Row icon={Clock}>
+            <label className={c.switch}>
+              <span>{t("calendar:allDay")}</span>
+              <Switch aria-label={t("calendar:allDay")} checked={when.allDay} onCheckedChange={(on) => set({ when: changeAllDay(when, on) })} />
+            </label>
+            <div className={c.pair}>
+              {day("date", t("calendar:create.startDate"))}
+              {!when.allDay && <TimePicker label={t("calendar:create.start")} value={when.time} format={clockStyle()} onChange={(time) => set({ when: moveEventStartTime(when, time) })} />}
+            </div>
+            <div className={c.pair}>
+              {day("endDate", t("calendar:create.endDate"))}
+              {!when.allDay && <TimePicker label={t("calendar:create.end")} value={when.endTime} format={clockStyle()} onChange={(time) => set({ when: changeEventEndTime(when, time) })} />}
+            </div>
+            {!range && <p role="alert" className={c.wrong}>{t("calendarScreen.endsEarly")}</p>}
+            {!when.allDay && range && (
+              <div className={c.lengths} role="group" aria-label={t("calendar:create.duration")}>
+                {lengths.map((n) => (
+                  <Button key={n} type="button" size="sm" variant="ghost" aria-pressed={n === minutes} onClick={() => set({ when: eventTimeFields(range.startsAt, range.startsAt + n * 60_000) })}>
+                    {lengthName(n)}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </Row>
+          <Row icon={Users}>
+            <TagInput label={t("calendar:create.attendees")} placeholder={t("calendar:create.attendees")} description={draft.people.length > 0 ? t("calendar:create.attendeesHint") : undefined} value={draft.people} onValueChange={(people) => set({ people })} />
+            {wrong.length > 0 && <p role="alert" className={c.wrong}>{t("calendar:create.attendeesInvalid", { count: wrong.length, list: wrong.join(", ") })}</p>}
+          </Row>
+          <Row icon={Video}>
             {microsoft && !draft.link && (
-              <Button type="button" variant="secondary" loading={meeting} disabled={!range} onClick={() => void addMeeting()}>
-                <Video size={18} strokeWidth={1.75} aria-hidden="true" />
+              <Button type="button" variant="secondary" size="sm" className={c.teams} loading={meeting} disabled={!range} onClick={() => void addMeeting()}>
                 {t("calendarScreen.teamsMade")}
               </Button>
             )}
-          </div>
-          <Textarea label={t("calendar:create.section.notes")} rows={3} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
+            <Input label={t("calendar:create.joinUrl")} type="url" inputMode="url" placeholder={t("calendar:create.joinUrl")} value={draft.link} onChange={(e) => set({ link: e.target.value })} />
+          </Row>
+          <Row icon={MapPin}>
+            <Input label={t("calendar:create.location")} placeholder={t("calendar:create.location")} value={draft.place} onChange={(e) => set({ place: e.target.value })} />
+          </Row>
+          <Row icon={AlignLeft}>
+            <Textarea label={t("calendar:create.section.notes")} placeholder={t("calendar:create.section.notes")} rows={2} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
+          </Row>
           {!edit && targets.length > 1 && target && (
-            <Select label={t("calendar:create.calendar")} value={target.value} onValueChange={(value) => set({ target: value })} options={targets} />
+            <Row icon={CalendarDays}>
+              <Select label={t("calendar:create.calendar")} value={target.value} onValueChange={(value) => set({ target: value })} options={targets} />
+            </Row>
           )}
           <div className={c.save}>
             <Button type="submit" size="lg" className={s.wide} loading={saving} disabled={!draft.title.trim() || !range || accountId == null}>
@@ -184,5 +202,15 @@ export function EventForm({
         </form>
       )}
     </PaneSheet>
+  );
+}
+
+/** One line of the form. The picture says what it is for; the field keeps its name for a screen reader. */
+function Row({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <div className={c.row}>
+      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+      <div>{children}</div>
+    </div>
   );
 }

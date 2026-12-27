@@ -842,5 +842,20 @@
     "all": "All languages",
     "none": "No language with that name",
     "settings": "Translation settings"
+  },
+  "widgets": {
+    "title": "Home screen widgets",
+    "content": "Show senders, subjects and events",
+    "contentHint": "When off, widgets show only the number of unread emails.",
+    "inbox": "Inbox",
+    "compose": "New email",
+    "search": "Search mail",
+    "calendar": "Calendar",
+    "newEvent": "New event",
+    "noMail": "No email here",
+    "noEvents": "No upcoming events",
+    "allDay": "All day",
+    "unread": "Unread emails",
+    "hidden": "Content is hidden in Slim Email settings"
   }
 }

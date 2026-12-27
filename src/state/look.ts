@@ -21,6 +21,8 @@ export interface Look {
   size: (typeof SIZES)[number];
   /** Names with the icons of the side bar, the toolbars and the main buttons. */
   names: boolean;
+  /** Senders, subjects and events on the home screen, not only the count. */
+  widgetContent: boolean;
   density: (typeof DENSITIES)[number];
   /** Lines of message text per row. Null follows the shared "message previews" setting. */
   lines: 0 | 1 | 2 | null;
@@ -41,6 +43,7 @@ export interface Look {
 export const DEFAULT_LOOK: Look = {
   size: 100,
   names: false,
+  widgetContent: true,
   density: "comfortable",
   lines: null,
   pictures: true,
@@ -78,6 +81,7 @@ export function readLook(raw: string | null): Look {
   return {
     size: one(saved.size, SIZES, DEFAULT_LOOK.size),
     names: one(saved.names, [true, false], DEFAULT_LOOK.names),
+    widgetContent: one(saved.widgetContent, [true, false], DEFAULT_LOOK.widgetContent),
     density: one(saved.density, DENSITIES, DEFAULT_LOOK.density),
     lines: one(saved.lines, [0, 1, 2, null] as const, null),
     pictures: one(saved.pictures, [true, false], true),

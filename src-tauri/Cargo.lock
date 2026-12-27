@@ -2918,6 +2918,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+ "tauri-plugin-mail-widgets",
  "tauri-plugin-notification",
  "tauri-plugin-opener",
  "tauri-plugin-picked-files",
@@ -3310,6 +3311,15 @@ dependencies = [
  "thiserror 2.0.24",
  "toml",
  "url",
+]
+
+[[package]]
+name = "tauri-plugin-mail-widgets"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tauri",
+ "tauri-plugin",
 ]
 
 [[package]]

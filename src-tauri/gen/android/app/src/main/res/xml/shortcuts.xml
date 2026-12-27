@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Held on the app icon. The words and pictures come from plugins/mail-widgets. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="compose"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_compose"
+        android:shortcutShortLabel="@string/mw_compose">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="slimmail://compose"
+            android:targetClass="com.deanoss.slimmail.MainActivity"
+            android:targetPackage="com.deanoss.slimmail" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_search"
+        android:shortcutShortLabel="@string/mw_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="slimmail://search"
+            android:targetClass="com.deanoss.slimmail.MainActivity"
+            android:targetPackage="com.deanoss.slimmail" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="calendar"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_calendar"
+        android:shortcutShortLabel="@string/mw_calendar">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="slimmail://calendar"
+            android:targetClass="com.deanoss.slimmail.MainActivity"
+            android:targetPackage="com.deanoss.slimmail" />
+    </shortcut>
+</shortcuts>
