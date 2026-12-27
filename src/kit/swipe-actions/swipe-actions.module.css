@@ -1,0 +1,30 @@
+/* The surface clips every row, so revealed actions never spill past its rounded corners. It hides once the last row has left. */
+.surface { overflow: hidden; background: var(--background); transition: border-color var(--duration-standard) var(--ease-standard), background-color var(--duration-standard) var(--ease-standard); }
+.surface:has(> .list:empty) { display: none; }
+/* Pulled down one pixel so the last separator tucks under the frame, instead of toggling with :last-child while rows leave. */
+.list { margin: 0 0 -1px; padding: 0; list-style: none; }
+.list:focus-visible { outline: none; }
+/* Rows far off screen are skipped until they come near, which keeps a long inbox quick. */
+.row { position: relative; isolation: isolate; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 5.5rem; }
+/* The content follows the finger by transform only; vertical pans stay with the page. */
+.content { position: relative; z-index: 10; display: flex; background: var(--background); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--space-4)); height: 1px; background: var(--border-subtle); content: ""; pointer-events: none; }
+.content img { -webkit-user-drag: none; }
+.body { min-width: 0; flex: 1 1 auto; }
+
+/* Each action spans the full row from the edge it hides behind and slides in by transform. Outer actions stack above inner ones. */
+.layer { position: absolute; top: 0; bottom: 0; width: 100%; padding: 0; border: 0; background: color-mix(in oklab, var(--foreground) 20%, var(--surface)); color: var(--foreground); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.layer[data-side="trailing"] { left: 100%; }
+.layer[data-side="leading"] { right: 100%; }
+.layer[data-tone="accent"] { background: var(--accent); color: var(--accent-foreground); }
+.layer[data-tone="danger"] { background: var(--danger); color: var(--background); }
+.layer:focus { outline: none; }
+.anchor { position: absolute; top: 0; bottom: 0; width: 0; }
+.layer[data-side="trailing"] .anchor { left: 0; }
+.layer[data-side="leading"] .anchor { right: 0; }
+.glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.icon { display: grid; place-items: center; }
+.icon svg { width: 20px; height: 20px; }
+.label { font-size: var(--text-xs); font-weight: 500; letter-spacing: var(--tracking-body); line-height: var(--leading-body); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .surface { transition: none; } }

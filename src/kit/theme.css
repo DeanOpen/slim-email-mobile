@@ -1,0 +1,44 @@
+/* What a phone changes in the kit. Everything else is the shared foundation
+   and the shared violet palette, imported in styles/app.css. */
+:root[data-ui="beta"] {
+  /* Controls keep the kit's proportions; the rule at the end gives each one
+     the 48px a finger needs without drawing it. */
+  --control-height-sm: 2.25rem;
+  --control-height-md: 2.5rem;
+  --control-height-lg: 2.75rem;
+
+  /* One step up from the desktop ramp: read at arm's length, in rem so the
+     system's text size scales it. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+  --text-field: 1rem;
+  --text-field-floor: 1rem;
+
+  /* Grey behind the bars, white under the mail (light); one step up (dark). */
+  --chrome: #f5f6f8;
+  /* Names the shared code still asks for. */
+  --star: #e8a91c;
+  --ok: var(--success);
+  --iframe-scheme: light;
+}
+:root[data-ui="beta"][data-theme="carbon"] {
+  --chrome: #18181a;
+  --star: #ffbf47;
+  --iframe-scheme: dark;
+}
+
+/* The one place for touch size: an invisible 48px area around every kit button
+   and picker, centred on it. Leave 8px between neighbours. */
+:root[data-ui="beta"] :is(button[class*="_button_"], button[class*="_trigger_"]) { position: relative; }
+:root[data-ui="beta"] :is(button[class*="_button_"], button[class*="_trigger_"])::after {
+  position: absolute;
+  inset: min(0px, (100% - 3rem) / 2);
+  content: "";
+}
+/* A row of segments scrolls sideways, which clips that area: give it room without changing the look. */
+:root[data-ui="beta"] div[class*="_root_"] > [class*="_track_"]:has(> button) { padding-block: 6px; margin-block: -3px; }

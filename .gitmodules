@@ -1,0 +1,3 @@
+[submodule "vendor/comail"]
+	path = vendor/comail
+	url = git@github.com:NextOSP/comail.git

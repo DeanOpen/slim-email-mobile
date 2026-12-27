@@ -1,0 +1,437 @@
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useTranslation } from "react-i18next";
+import { Check, CheckCheck, ChevronDown, CloudOff, Inbox as InboxIcon, MoreHorizontal, Paperclip, PenLine, RefreshCw, Star, X } from "lucide-react";
+import type { Address, ThreadSummary } from "@core/ipc/types";
+import { accountLabel, addressName, dateGroup, participantSummary, relativeTime } from "@core/lib/format";
+import { activeInboxTabKey, inboxNavTab, inboxTabOrder } from "@core/lib/splitOrder";
+import { displaySubject } from "@core/lib/subject";
+import { syncNowAndRefresh } from "@core/lib/syncNow";
+import {
+  flattenThreads, prefetchThread, tabCount, useAccounts, useGmailLabelFolders, useLabels, useSettings, useSplits,
+  useTabTotals, useThreads, useUnreadCounts,
+} from "@core/queries/hooks";
+import { useUi } from "@core/stores/ui";
+import { Button } from "@kit/button/button";
+import { motionTokens } from "@kit/lib/motion-tokens";
+import SegmentedControl from "@kit/segmented-control/segmented-control";
+import { Skeleton } from "@kit/skeleton/skeleton";
+import { StretchRefresh } from "../kit/stretch-refresh/stretch-refresh";
+import { SwipeActions, SwipeActionsRow, type SwipeAction as RowAction } from "../kit/swipe-actions/swipe-actions";
+import type { Layout } from "../layout/layout";
+import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction } from "../state/actions";
+import { useMobile, type SwipeAction } from "../state/mobile";
+import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
+import { InDeck } from "../ui/deck";
+
+export function Inbox({ layout }: { layout: Layout }) {
+  const { t } = useTranslation();
+  const view = useUi((s) => s.view);
+  const splitId = useUi((s) => s.splitId);
+  const accountId = useUi((s) => s.accountFilter);
+  const labelId = useUi((s) => s.labelFilter);
+  const folderId = useUi((s) => s.folderFilter);
+  const selection = useUi((s) => s.selection);
+  const openId = useUi((s) => s.openThreadId);
+  const cursor = useUi((s) => s.selectedThreadId);
+  const query = useThreads(view, splitId, accountId, labelId, folderId);
+  const threads = useMemo(() => flattenThreads(query.data), [query.data]);
+  const { data: accounts } = useAccounts();
+  const self = useMemo(() => new Set((accounts ?? []).map((a) => a.email.toLowerCase())), [accounts]);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  useEffect(() => {
+    useUi.getState().set({ visibleThreadIds: threads.map((x) => x.id) });
+  }, [threads]);
+  // A different list starts at its top; a resize or a closed email does not.
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [view, splitId, accountId, labelId, folderId]);
+  // Shortcuts move the cursor off screen; follow it.
+  useEffect(() => {
+    if (document.documentElement.dataset.keys == null) return;
+    scroller.current?.querySelector(`[data-thread="${cursor}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [cursor]);
+
+  const refresh = useCallback(async () => {
+    setSyncing(true);
+    try {
+      await syncNowAndRefresh(useUi.getState().accountFilter);
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  const selecting = selection.length > 0;
+  const deck = layout.posture === "tabletop";
+  const selectionActions = threadActions(selection, "list");
+  const swipe = useMobile((s) => s.swipe);
+  const list = `${view}/${splitId}/${accountId}/${labelId}/${folderId}`;
+  // New mail grows into place. A further page, or another list, is simply there.
+  const known = useRef({ list, last: -1 });
+  const before = known.current.list === list ? threads.findIndex((x) => x.id === known.current.last) : -1;
+  useEffect(() => {
+    known.current = { list, last: threads.at(-1)?.id ?? -1 };
+  }, [list, threads]);
+  let group = "";
+  return (
+    <>
+      <Header layout={layout} selecting={selecting} syncing={syncing} onRefresh={refresh} ids={threads.map((x) => x.id)} />
+      {/* Kept in place while selecting, so rows never move under the finger. */}
+      {view === "inbox" && !deck && <div inert={selecting} className={cx("shrink-0", selecting && "opacity-40")}><Tabs layout={layout} /></div>}
+      <StretchRefresh viewportRef={scroller} busy={syncing} onRefresh={refresh}>
+        {query.isError ? (
+          <Empty title={t("mobile:loadFailed")} icon={<CloudOff size={26} strokeWidth={1.75} />}>
+            <TextButton onClick={() => void query.refetch()}>{t("mobile:retry")}</TextButton>
+          </Empty>
+        ) : query.isPending ? (
+          <div className="flex flex-col gap-6 px-4 pt-5">
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} avatar lines={2} label={t("common:loading")} />)}
+          </div>
+        ) : threads.length === 0 ? (
+          <Empty icon={<InboxIcon size={26} strokeWidth={1.75} />} title={t("mobile:emptyTitle")} body={view === "inbox" ? t("mobile:emptyBody") : undefined} />
+        ) : (
+          <div className="pb-6">
+            <SwipeActions key={list} className="[--swipe-actions-inset:4.875rem]" label={t("mobile:conversations")}>
+              {threads.flatMap((thread, i) => {
+                const g = dateGroup(thread.lastMessageAt);
+                const row = (
+                  <Row
+                    key={thread.id}
+                    thread={thread}
+                    self={self}
+                    swipe={swipe}
+                    grow={i < before}
+                    selecting={selecting}
+                    selected={selection.includes(thread.id)}
+                    current={openId === thread.id && layout.panes > 1}
+                    cursor={cursor === thread.id}
+                  />
+                );
+                if (g.key === group) return [row];
+                group = g.key;
+                return [<li key={`day-${g.key}`} className="px-5 pt-4 pb-1"><h2 className="text-sm font-medium text-muted">{g.label}</h2></li>, row];
+              })}
+            </SwipeActions>
+          </div>
+        )}
+        <LoadMore more={query.hasNextPage} onMore={() => void query.fetchNextPage()} />
+      </StretchRefresh>
+
+      {selecting && !deck && (
+        <div
+          role="toolbar"
+          aria-label={t("mobile:selected", { count: selection.length })}
+          className="flex shrink-0 border-t border-line-soft bg-bg1 px-1 py-1"
+          style={{ paddingBottom: "calc(var(--safe-bottom) + 4px)" }}
+        >
+          <SelectionButtons actions={selectionActions} bare={layout.short} />
+        </div>
+      )}
+      {!openId && (
+        <InDeck>
+          <InboxDeck selecting={selecting} actions={selectionActions} />
+        </InDeck>
+      )}
+    </>
+  );
+}
+
+function SelectionButtons({ actions, bare }: { actions: Record<string, ThreadAction>; bare: boolean }) {
+  return ["archive", "snooze", "read", "star", "trash"].map((id) => (
+    <BarButton key={id} action={actions[id]} bare={bare} />
+  ));
+}
+
+function Header({
+  layout, selecting, syncing, onRefresh, ids,
+}: { layout: Layout; selecting: boolean; syncing: boolean; onRefresh: () => void; ids: number[] }) {
+  const { t } = useTranslation();
+  const view = useUi((s) => s.view);
+  const accountId = useUi((s) => s.accountFilter);
+  const count = useUi((s) => s.selection.length);
+  const { data: accounts } = useAccounts();
+  const account = accounts?.find((a) => a.id === accountId);
+  const openSheet = useMobile((s) => s.openSheet);
+  const style: CSSProperties = { paddingTop: `calc(var(--safe-top) + ${layout.short ? 4 : 8}px)` };
+
+  if (selecting) {
+    return (
+      <header className="flex shrink-0 items-center gap-2 bg-chosen px-3 pb-1" style={style}>
+        <IconButton icon={X} label={t("mobile:clearSelection")} onClick={() => useUi.getState().clearSelection()} />
+        <h1 className="min-w-0 flex-1 truncate text-lg font-medium">{t("mobile:selected", { count })}</h1>
+        <IconButton icon={CheckCheck} label={t("mobile:selectAll")} onClick={() => useUi.getState().setSelection(ids)} />
+      </header>
+    );
+  }
+  return (
+    <header className="@container flex shrink-0 items-center gap-2 px-3 pb-1" style={style}>
+      <Button
+        variant="ghost"
+        aria-haspopup="dialog"
+        onClick={() => openSheet({ kind: "mailboxes" }, "list")}
+        className="-ml-1 min-w-0 shrink! px-3! text-ink!"
+      >
+        <h1 className={cx("min-w-0 truncate font-display font-medium tracking-tight", layout.short ? "text-lg" : "text-2xl")}>{t(`common:view.${view}`)}</h1>
+        <ChevronDown size={20} strokeWidth={1.75} className="mt-0.5 text-muted" aria-hidden />
+      </Button>
+      <span className="flex-1" />
+      <Button
+        variant="ghost"
+        aria-label={t(syncing ? "mobile:refreshing" : "mobile:refresh")}
+        title={t("mobile:refresh")}
+        aria-disabled={syncing || undefined}
+        onClick={() => !syncing && onRefresh()}
+        className="w-10 rounded-full! p-0!"
+      >
+        <RefreshCw size={20} strokeWidth={1.75} aria-hidden style={syncing ? { animation: "spin 900ms linear infinite" } : undefined} />
+      </Button>
+      {/* Beside the rail there is room up here; phones have the pen in the bottom bar. */}
+      {layout.nav !== "bottom" && layout.posture !== "tabletop" && (
+        <Button aria-label={t("mobile:compose")} title={t("mobile:compose")} onClick={() => newMessage()} className="w-10 shrink-0 p-0! @min-[22rem]:w-auto @min-[22rem]:px-3!">
+          <PenLine size={18} strokeWidth={1.75} aria-hidden />
+          <span className="hidden @min-[22rem]:inline">{t("mobile:compose")}</span>
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        aria-haspopup="dialog"
+        aria-label={t("mobile:account")}
+        title={account ? accountLabel(account) : t("common:topbar.allAccounts")}
+        onClick={() => openSheet({ kind: "account" }, "list")}
+        className="w-10 rounded-full! p-0!"
+      >
+        <Avatar person={{ name: (account ?? accounts?.[0])?.displayName ?? null, email: (account ?? accounts?.[0])?.email ?? "" }} size={32} />
+      </Button>
+    </header>
+  );
+}
+
+function useInboxTabs() {
+  const { t } = useTranslation();
+  const accountId = useUi((s) => s.accountFilter);
+  const splitId = useUi((s) => s.splitId);
+  const labelId = useUi((s) => s.labelFilter);
+  const folderId = useUi((s) => s.folderFilter);
+  const { data: splits } = useSplits();
+  const { data: labels } = useLabels();
+  const { data: settings } = useSettings();
+  const folders = useGmailLabelFolders(accountId);
+  const { data: counts } = useUnreadCounts(accountId);
+  const mode = settings?.tabCounts ?? "unread";
+  const { data: totals } = useTabTotals(accountId, mode === "all");
+  const active = activeInboxTabKey(splitId, labelId, folderId);
+  return inboxTabOrder(splits, labels, settings?.autoLabelsEnabled !== false, folders)
+    .map((item) => inboxNavTab(item, { important: t("inbox:split.important"), other: t("inbox:split.other") }))
+    .map((tab) => ({ ...tab, color: tab.color ?? labels?.find((l) => l.id === tab.labelId)?.color, count: tabCount(mode, tab, counts, totals), active: tab.key === active }));
+}
+
+function Tabs({ layout }: { layout: Layout }) {
+  const { t } = useTranslation();
+  const tabs = useInboxTabs();
+  return (
+    <div className={cx("shrink-0 px-3", layout.short ? "pb-1" : "pb-2")}>
+      <SegmentedControl
+        className="inbox-tabs"
+        label={t("mobile:tabs")}
+        arrowKeys="horizontal"
+        value={tabs.find((x) => x.active)?.key ?? ""}
+        onValueChange={(key) => useUi.getState().selectInboxTab(tabs.find((x) => x.key === key)!)}
+        options={tabs.map((tab) => ({
+          value: tab.key,
+          label: tab.name,
+          icon: tab.color ? <span className="size-2 shrink-0 rounded-full" style={{ background: tab.color }} aria-hidden /> : undefined,
+          accessory: tab.count ? <span className={cx("tabular-nums", !tab.active && "text-muted")}>{tab.count}</span> : undefined,
+        }))}
+      />
+    </div>
+  );
+}
+
+function InboxDeck({ selecting, actions }: { selecting: boolean; actions: Record<string, ThreadAction> }) {
+  const { t } = useTranslation();
+  const view = useUi((s) => s.view);
+  const tabs = useInboxTabs();
+  if (selecting) {
+    return (
+      <div className="grid h-full auto-rows-fr grid-cols-3 gap-2 p-3">
+        {["archive", "snooze", "trash", "read", "star", "spam"].map((id) => <DeckButton key={id} action={actions[id]} />)}
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-full flex-col gap-3 p-3">
+      {view === "inbox" && (
+        <div role="tablist" aria-label={t("mobile:tabs")} className="scroll grid min-h-0 flex-1 auto-rows-[minmax(3.5rem,1fr)] grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
+          {tabs.map((tab) => (
+            <Button
+              key={tab.key}
+              variant="secondary"
+              role="tab"
+              aria-selected={tab.active}
+              onClick={() => useUi.getState().selectInboxTab(tab)}
+              className={cx("h-full", tab.active && "border-accent! bg-chosen!")}
+            >
+              {tab.color && <span className="size-2 shrink-0 rounded-full" style={{ background: tab.color }} aria-hidden />}
+              {tab.name}
+              {!!tab.count && <span className="text-muted tabular-nums">{tab.count}</span>}
+            </Button>
+          ))}
+        </div>
+      )}
+      <TextButton primary className="h-14" onClick={newMessage}>
+        <PenLine size={22} aria-hidden />
+        {t("mobile:compose")}
+      </TextButton>
+    </div>
+  );
+}
+
+interface RowProps {
+  thread: ThreadSummary;
+  self: Set<string>;
+  swipe: { left: SwipeAction; right: SwipeAction };
+  /** Opens its height on arrival. */
+  grow: boolean;
+  selecting: boolean;
+  selected: boolean;
+  /** Shown in the reader beside the list. */
+  current: boolean;
+  cursor: boolean;
+}
+
+function rowActions(action: SwipeAction, id: number): RowAction[] {
+  const target = swipeTarget(action, id);
+  if (!target) return [];
+  const leaves = target.id === "archive" || target.id === "trash";
+  return [{
+    label: target.label,
+    icon: <target.icon strokeWidth={1.75} />,
+    tone: target.id === "trash" ? "danger" : target.id === "archive" ? "accent" : "neutral",
+    onSelect: target.run,
+    keepRow: !leaves,
+  }];
+}
+
+const Row = memo(function Row({ thread, self, swipe, grow, selecting, selected, current, cursor }: RowProps) {
+  const { t } = useTranslation();
+  const still = useReducedMotion();
+  const unread = thread.unreadCount > 0;
+  const who = thread.participants.find((p) => !self.has(p.email.toLowerCase())) ?? thread.participants[0] ?? EMPTY;
+  const name = participantSummary(thread.participants, self) || addressName(who);
+  const id = thread.id;
+  const actions = threadActions([id], "list");
+  const toggle = () => useUi.getState().toggleSelect(id);
+  const menu = (x: number, y: number) => useMobile.getState().openSheet({ kind: "thread", ids: [id], at: { x, y } }, "list");
+  const spoken = [
+    unread && t("mobile:unreadMark"), name, displaySubject(thread.subject) || t("thread:noSubject"),
+    relativeTime(thread.lastMessageAt), thread.isStarred && t("mobile:starredMark"), thread.hasAttachments && t("mobile:filesMark"),
+  ].filter(Boolean).join(", ");
+
+  return (
+    <SwipeActionsRow leading={rowActions(swipe.right, id)} trailing={rowActions(swipe.left, id)} disabled={selecting} grow={grow} onLongPress={toggle}>
+      <div
+        data-thread={id}
+        className={cx("group relative flex items-stretch", selected || current ? "bg-chosen" : "over:bg-over", cursor && "keys:shadow-[inset_3px_0_0_var(--accent)]")}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          menu(e.clientX, e.clientY);
+        }}
+        onPointerEnter={(e) => e.pointerType === "mouse" && void prefetchThread(id)}
+      >
+        {/* The dot has a gutter of its own, clear of the avatar. */}
+        {unread && <span aria-hidden className="absolute top-1/2 left-1.5 -mt-1 size-2 rounded-full bg-accent" />}
+        <button
+          type="button"
+          aria-pressed={selected}
+          aria-label={t(selected ? "mobile:deselect" : "mobile:select", { name })}
+          onClick={toggle}
+          className="grid w-[4.875rem] shrink-0 items-center justify-end pr-3"
+        >
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={selected ? "on" : selecting ? "off" : "face"}
+              className="grid"
+              initial={{ opacity: 0, scale: still ? 1 : 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
+              transition={still ? { duration: 0 } : motionTokens.spring.snappy}
+            >
+              {selected ? (
+                <span className="grid size-11 place-items-center rounded-full bg-accent text-on-accent"><Check size={22} strokeWidth={2} aria-hidden /></span>
+              ) : selecting ? (
+                <span className="size-11 rounded-full border-2 border-line-strong" />
+              ) : (
+                <Avatar person={who} />
+              )}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+        <button
+          type="button"
+          aria-label={spoken}
+          aria-current={current || undefined}
+          onClick={(e) => {
+            const ui = useUi.getState();
+            if (e.shiftKey) ui.selectRange(id, true);
+            else if (ui.selection.length > 0 || e.metaKey || e.ctrlKey) ui.toggleSelect(id);
+            else void openRow(id);
+          }}
+          className="min-w-0 flex-1 py-3 pr-4 text-left"
+        >
+          <span className={cx("flex items-baseline gap-2", !selecting && "mouse:group-hover:pr-30")}>
+            <span className={cx("min-w-0 truncate", unread ? "font-medium" : "text-soft")}>{name}</span>
+            {thread.messageCount > 1 && <span className="shrink-0 text-xs text-muted tabular-nums">{thread.messageCount}</span>}
+            <span className={cx("ml-auto shrink-0 text-xs tabular-nums", !selecting && "mouse:group-hover:hidden", unread ? "font-medium text-accent" : "text-muted")}>
+              {relativeTime(thread.lastMessageAt)}
+            </span>
+          </span>
+          <span className={cx("block truncate text-sm", unread ? "font-medium" : "text-soft")}>
+            {displaySubject(thread.subject) || t("thread:noSubject")}
+          </span>
+          <span className="flex items-center gap-1.5 text-sm text-muted">
+            <span className="min-w-0 flex-1 truncate">{thread.snippet}</span>
+            {thread.hasAttachments && <Paperclip size={16} strokeWidth={1.75} className="shrink-0" aria-hidden />}
+            {thread.isStarred && <Star size={16} strokeWidth={1.75} className="shrink-0 fill-star text-star" aria-hidden />}
+          </span>
+        </button>
+        {/* With a mouse there is no swipe: the same actions appear on hover. */}
+        {!selecting && (
+          <div className="absolute top-2.5 right-3 hidden mouse:group-hover:flex">
+            {[actions.archive, actions.snooze, actions.trash].map((a) => (
+              <button key={a.id} type="button" tabIndex={-1} aria-label={a.label} title={a.label} onClick={a.run} className="grid size-7 place-items-center rounded-lg text-soft over:bg-bg3 over:text-ink">
+                <a.icon size={18} strokeWidth={1.75} aria-hidden />
+              </button>
+            ))}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={t("mobile:more")}
+              title={t("mobile:more")}
+              onClick={(e) => menu(e.clientX, e.clientY)}
+              className="grid size-7 place-items-center rounded-lg text-soft over:bg-bg3 over:text-ink"
+            >
+              <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
+    </SwipeActionsRow>
+  );
+});
+
+const EMPTY: Address = { name: null, email: "" };
+
+function LoadMore({ more, onMore }: { more: boolean; onMore: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const latest = useRef(onMore);
+  latest.current = onMore;
+  useEffect(() => {
+    if (!more) return;
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && latest.current(), { rootMargin: "600px" });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, [more]);
+  return <div ref={ref} className="h-px" />;
+}

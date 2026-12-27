@@ -1,0 +1,184 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import i18n, { setLanguage } from "@core/i18n";
+import { setDateFormat } from "@core/lib/dateLocale";
+import { applyAccent } from "@core/lib/accent";
+import { useAccounts, useSettings } from "@core/queries/hooks";
+import { useBackendEvents } from "@core/queries/events";
+import { useUi } from "@core/stores/ui";
+import { useDesktopInput } from "./input/desktop";
+import { useBackButton } from "./input/useBackButton";
+import type { Rect } from "./layout/layout";
+import { useFold } from "./layout/posture";
+import { useLayout } from "./layout/useLayout";
+import { Composer } from "./screens/Composer";
+import { Inbox } from "./screens/Inbox";
+import { Plugged } from "./screens/Plugged";
+import { Reader } from "./screens/Reader";
+import { useMobile, type PaneId } from "./state/mobile";
+import { cx } from "./ui/basics";
+import { SheetRegion } from "./kit/bottom-sheet/region";
+import { DeckContext } from "./ui/deck";
+import { Nav } from "./ui/Nav";
+import { Sheets } from "./ui/Sheets";
+import { Snackbar } from "./ui/Snackbar";
+
+export default function App() {
+  useBackendEvents();
+  useDesktopInput();
+  const theme = useAppearance();
+  const threadId = useUi((s) => s.openThreadId);
+  const composer = useUi((s) => s.composer);
+  const session = useUi((s) => s.composerSession);
+  const selecting = useUi((s) => s.selection.length > 0);
+  const tab = useMobile((s) => s.tab);
+  const sheet = useMobile((s) => s.sheet);
+  const [deck, setDeck] = useState<HTMLElement | null>(null);
+  const { hinge } = useFold();
+
+  const { layout, rects, win } = useLayout({
+    thread: threadId != null,
+    composer: composer ? (composer.replyTo ? "reply" : "new") : "none",
+  });
+  const { data: accounts } = useAccounts();
+  const noAccount = accounts?.length === 0;
+  useEffect(() => {
+    if (noAccount) useMobile.getState().setTab("onboarding");
+  }, [noAccount]);
+  const single = layout.panes === 1;
+  const mail = tab === "mail";
+  // On one pane, what is on top covers the rest.
+  const top: PaneId = composer ? "composer" : threadId != null ? "reader" : "list";
+  const bottomNav = layout.nav === "bottom";
+  const navHidden = bottomNav && layout.posture !== "tabletop" && mail && (top !== "list" || selecting);
+  // A selection swaps the bottom bar for its own.
+  const list = rects.list && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
+
+  useBackButton([sheet, composer, threadId, selecting || null, mail ? null : tab].filter((x) => x != null).length, () => {
+    const ui = useUi.getState();
+    const m = useMobile.getState();
+    if (m.sheet) m.closeSheet();
+    else if (m.tab !== "mail") m.setTab("mail");
+    else if (ui.composer) ui.closeComposer();
+    else if (ui.openThreadId != null) ui.openThread(null);
+    else ui.clearSelection();
+  });
+
+  const lifted = (r: Rect | null) => r && win.keyboard > 0 ? { ...r, height: Math.min(r.height, win.height - win.keyboard - r.y) } : r;
+  const area: Rect = bottomNav || layout.posture === "tabletop"
+    ? { x: 0, y: 0, width: win.width, height: layout.posture === "tabletop" ? (rects.deck?.y ?? 0) - (hinge?.height ?? 0) : win.height - rects.nav.height }
+    : { x: rects.nav.width, y: 0, width: win.width - rects.nav.width, height: win.height };
+  const region = (from: PaneId, wide?: Rect): Rect => {
+    if (layout.posture === "tabletop") {
+      const y = rects.deck!.y;
+      return { x: 0, y, width: win.width, height: win.height - y };
+    }
+    if (single && bottomNav) return { x: 0, y: 0, width: win.width, height: win.height };
+    if (single || wide) return area;
+    return rects[from] ?? rects.reader ?? rects.list ?? area;
+  };
+  const toastPane = single ? rects[top] ?? area : rects.list ?? rects.reader ?? area;
+  const barBelow = !mail || layout.posture === "tabletop" || (top === "list" && !selecting) ? 12 : 76;
+  const toastBottom = !mail
+    ? win.height - area.height + 12
+    : win.height - toastPane.y - toastPane.height + (single || selecting ? barBelow : 12) + win.keyboard;
+
+  return (
+    <DeckContext.Provider value={mail && layout.posture === "tabletop" ? deck : null}>
+      <Pane rect={mail ? list : null} covered={single && top !== "list"} divided={!single}>
+        <Inbox layout={layout} />
+      </Pane>
+      <Pane rect={mail ? rects.reader : null} covered={single && top === "composer"} stacked={single} divided={!single && composer != null}>
+        <Reader layout={layout} hidden={!rects.reader} theme={theme} />
+      </Pane>
+      {composer && (
+        <Pane rect={mail ? lifted(rects.composer) : null} rise={single}>
+          <Composer key={session} state={composer} layout={layout} />
+        </Pane>
+      )}
+      {!mail && (
+        <Pane rect={area}>
+          <SheetRegion.Provider value={region("list", area)}>
+            <DeckContext.Provider value={layout.posture === "tabletop" ? deck : null}>
+              <Plugged tab={tab} />
+            </DeckContext.Provider>
+          </SheetRegion.Provider>
+        </Pane>
+      )}
+      {rects.deck && (
+        <div
+          ref={setDeck}
+          className="absolute overflow-hidden bg-bg0"
+          style={{ left: rects.deck.x, top: rects.deck.y, width: rects.deck.width, height: rects.deck.height }}
+        />
+      )}
+      <Nav rect={rects.nav} layout={layout} hidden={navHidden} />
+      {hinge && <div aria-hidden className="absolute bg-black" style={{ left: hinge.x, top: hinge.y, width: hinge.width, height: hinge.height }} />}
+      <Snackbar left={toastPane.x} width={toastPane.width} bottom={toastBottom} />
+      <Sheets regionFor={region} />
+    </DeckContext.Provider>
+  );
+}
+
+/**
+ * One area of the window. It stays mounted while hidden and is only ever moved
+ * and resized, which is why scroll, selection and a half-written email survive
+ * folding, rotating and dragging the window edge.
+ */
+function Pane({
+  rect, covered, stacked, divided, rise, children,
+}: { rect: Rect | null; covered?: boolean; stacked?: boolean; divided?: boolean; rise?: boolean; children: ReactNode }) {
+  const last = useRef<Rect>({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
+  if (rect) last.current = rect;
+  const r = last.current;
+  const [rises] = useState(rise);
+  return (
+    <section
+      className={cx("pane", divided && "border-r border-line-soft")}
+      data-off={rect ? undefined : ""}
+      data-stacked={stacked ? "" : undefined}
+      data-rise={rises ? "" : undefined}
+      inert={!rect || covered}
+      style={{ left: r.x, top: r.y, width: r.width, height: r.height }}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** Theme, accent and language from the shared settings. Returns the theme shown. */
+function useAppearance(): string {
+  const { data: settings } = useSettings();
+  const chosen = useUi((s) => s.theme);
+  const [shown, setShown] = useState(() => document.documentElement.dataset.theme ?? "snow");
+
+  useEffect(() => {
+    if (settings?.theme) useUi.getState().set({ theme: settings.theme });
+  }, [settings?.theme]);
+  useEffect(() => {
+    if (settings?.language) void setLanguage(settings.language);
+  }, [settings?.language]);
+  // Dates are formatted while rendering, so a new format redraws every translated screen.
+  const region = settings?.dateRegion;
+  const cycle = settings?.hourCycle;
+  useEffect(() => {
+    if (setDateFormat({ region, hourCycle: cycle })) i18n.emit("languageChanged", i18n.language);
+  }, [region, cycle]);
+  useLayoutEffect(() => {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const next = chosen === "system" ? (dark.matches ? "carbon" : "snow") : chosen;
+      document.documentElement.dataset.theme = next;
+      applyAccent(settings?.accentColor ?? "violet", next);
+      setShown(next);
+      try {
+        localStorage.setItem("comail:theme", next);
+      } catch {
+        /* the next start just reads the system theme */
+      }
+    };
+    apply();
+    dark.addEventListener("change", apply);
+    return () => dark.removeEventListener("change", apply);
+  }, [chosen, settings?.accentColor]);
+  return shown;
+}

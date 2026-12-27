@@ -1,0 +1,29 @@
+/* The track is quiet and the lens carries the same violet tint as the inbox tabs, so the one solid violet shape on the screen stays Compose.
+   Its geometry lives in the component: keep these sizes in step with it. */
+.bar {
+  --liquid-track: var(--surface-muted);
+  --liquid-lens: color-mix(in oklab, var(--accent) 24%, var(--surface));
+  position: relative; display: block; max-width: 100%; height: calc(var(--liquid-height) + var(--liquid-pad) * 2); flex: none;
+  border-radius: var(--radius-pill); background: var(--liquid-track); box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--text-secondary); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: var(--tracking-body); line-height: 1;
+  isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.row { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--liquid-gap); padding: var(--liquid-pad); }
+.tab { position: relative; display: flex; height: var(--liquid-height); min-width: var(--liquid-slot); flex: none; align-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; --focus-outline-offset: -2px; transition: color var(--duration-fast) var(--ease-standard); }
+.tab::after { position: absolute; inset: calc(var(--liquid-pad) * -1) 0; content: ""; }
+.tab[data-selected] { cursor: grab; }
+.bar[data-held] .tab { cursor: grabbing; }
+.clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.icon { position: absolute; top: 50%; left: var(--liquid-inset); display: grid; width: 22px; height: 22px; margin-top: -11px; place-items: center; }
+.icon svg { width: 22px; height: 22px; stroke-width: 1.75; }
+.label { position: absolute; top: 50%; left: calc(var(--liquid-inset) + 30px); margin-top: -.5em; line-height: 1; white-space: nowrap; }
+.label[data-badged] { left: calc(var(--liquid-inset) + 46px); }
+.lens { position: absolute; inset: 0; background: var(--liquid-lens); color: var(--foreground); pointer-events: none; will-change: clip-path; }
+.badgeAnchor { position: absolute; z-index: 2; top: 2px; left: calc(var(--liquid-inset) + 13px); display: flex; pointer-events: none; }
+.badge { display: inline-flex; height: 18px; min-width: 18px; align-items: center; justify-content: center; padding: 0 5px; border-radius: var(--radius-pill); background: var(--accent); box-shadow: 0 0 0 2px var(--liquid-track); color: var(--accent-foreground); font-size: .75rem; font-variant-numeric: tabular-nums; line-height: 1; }
+/* While selected, the label tells where you are; the count moves nothing. */
+.badge[data-inverted] { box-shadow: none; }
+.measure { position: absolute; top: 0; left: 0; display: flex; visibility: hidden; pointer-events: none; }
+.measure .label { position: static; margin: 0; }
+@media (hover: hover) and (pointer: fine) { .row > .tab:not([data-selected]):hover { color: var(--foreground); } }
+@media (prefers-contrast: more) { .bar { box-shadow: inset 0 0 0 1px var(--border-strong); } }

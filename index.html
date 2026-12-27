@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-ui="beta">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Slim Email</title>
+    <script>
+      // Right colours on the first paint, before any module loads.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("comail:theme"); } catch (e) {}
+        document.documentElement.dataset.theme =
+          saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "carbon" : "snow");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

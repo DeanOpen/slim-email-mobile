@@ -1,0 +1,59 @@
+import { useEffect, useRef } from "react";
+
+/**
+ * The system back gesture closes the top layer (sheet, composer, email, a page
+ * inside a tab) before it leaves the app. Any component may call this: they
+ * share one history entry, which stands guard while anything is open, and back
+ * goes to whichever opened last.
+ */
+type Layer = { current: { depth: number; closeTop: () => void } };
+const layers: Layer[] = [];
+let up = false;
+let leaving = false;
+let listening = false;
+
+function raise() {
+  history.pushState({ guard: true }, "");
+  up = true;
+}
+
+function settle() {
+  if (leaving) return;
+  if (layers.length > 0 && !up) raise();
+  else if (layers.length === 0 && up) {
+    leaving = true;
+    history.back();
+  }
+}
+
+function onPop() {
+  up = false;
+  if (leaving) {
+    leaving = false;
+    settle();
+    return;
+  }
+  const top = layers[layers.length - 1];
+  if (!top) return;
+  const open = layers.reduce((n, layer) => n + layer.current.depth, 0);
+  top.current.closeTop();
+  if (open > 1) raise();
+}
+
+export function useBackButton(depth: number, closeTop: () => void) {
+  const now = useRef({ depth, closeTop });
+  now.current = { depth, closeTop };
+  const open = depth > 0;
+  useEffect(() => {
+    if (!open) return;
+    if (!listening) window.addEventListener("popstate", onPop);
+    listening = true;
+    layers.push(now);
+    // Later, so one layer closing as another opens leaves the entry alone.
+    queueMicrotask(settle);
+    return () => {
+      layers.splice(layers.indexOf(now), 1);
+      queueMicrotask(settle);
+    };
+  }, [open]);
+}

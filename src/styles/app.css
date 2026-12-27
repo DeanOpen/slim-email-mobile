@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "@kit/foundation.css";
+@import "@core/themes/beta.css";
+@import "../kit/theme.css";
+
+@custom-variant mouse ([data-pointer="mouse"] &);
+@custom-variant over ([data-pointer="mouse"] &:hover);
+@custom-variant keys ([data-keys] &);
+
+/* Utilities for the kit's tokens; the values live in the foundation and kit/theme.css. */
+@theme inline {
+  --color-bg0: var(--chrome);
+  --color-bg1: var(--background);
+  --color-bg2: var(--surface-muted);
+  --color-bg3: var(--bg3);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--foreground);
+  --color-soft: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-info: var(--info);
+  --color-star: var(--star);
+  --color-danger: var(--danger);
+  --color-ok: var(--success);
+  --color-line: var(--border);
+  --color-line-soft: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-over: var(--row-hover);
+  --color-chosen: color-mix(in oklab, var(--accent) 14%, transparent);
+  --shadow-float: var(--shadow-floating);
+
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --ease-out: var(--ease-enter);
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+@property --safe-top { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --safe-bottom { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --safe-left { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --safe-right { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  button,
+  select,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  ::placeholder { color: var(--text-muted); opacity: 1; }
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar { display: none; }
+[data-pointer="mouse"] .scroll { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+.scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* The inbox tabs: the same tinted pills as the desktop, grown to touch size. */
+.inbox-tabs {
+  --segmented-selection-surface: color-mix(in oklab, var(--accent) 24%, var(--surface));
+  --segmented-selection-border: color-mix(in oklab, var(--accent) 58%, var(--border));
+  position: relative;
+  isolation: isolate;
+  border-color: transparent !important;
+  border-radius: var(--radius-pill) !important;
+  background: none !important;
+}
+/* 48px to touch, 42px to look at. */
+.inbox-tabs::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px -1px;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  background: var(--surface-muted);
+  content: "";
+}
+.inbox-tabs [class*="_selection_"] { inset-block: 3px !important; }
+.inbox-tabs button[data-value] {
+  min-height: 2.5rem;
+  padding-inline: 0.875rem;
+  border-radius: var(--radius-pill);
+  --focus-outline-offset: -2px;
+}
+
+/* Panes: placed in pixels by the layout, so a resize never remounts them. */
+.pane {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--background);
+}
+.pane[data-off] { visibility: hidden; }
+.pane[data-stacked] {
+  transition: transform var(--duration-spring) var(--ease-spring), visibility 0s;
+}
+.pane[data-stacked][data-off] {
+  transform: translateX(100%);
+  transition: transform 220ms var(--ease-standard), visibility 0s 220ms;
+}
+.pane[data-rise] { animation: rise var(--duration-considered) var(--ease-enter); }
+@keyframes rise { from { transform: translateY(40%); } }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* The From row names itself; the picker sits flat in it like the fields around it. */
+.from-account > div { flex: 1; min-width: 0; }
+.from-account label { display: none; }
+.from-account button[role="combobox"] { border-color: transparent; background: transparent; padding-left: 0; }
+
+.editor { min-height: 9rem; overflow-wrap: anywhere; }
+.editor:empty::before { content: attr(data-placeholder); color: var(--text-muted); }
+.editor ul { list-style: disc; padding-left: 1.4em; }
+.editor ol { list-style: decimal; padding-left: 1.6em; }
+.editor blockquote { border-left: 3px solid var(--border-strong); padding-left: 0.8em; color: var(--text-muted); }
+.editor a { color: var(--accent); text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
