@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Ask whether the camera may be used, read one QR code with it, and open the app's page in the system settings."
+permissions = ["allow-camera", "allow-scan", "allow-settings"]

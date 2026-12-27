@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarCheck, CalendarX2, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
+import { CalendarX2, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
 import type { CalendarEvent } from "@core/ipc/types";
 import { addDays, startOfDayMs, startOfWeekMs } from "@core/lib/calendarGrid";
 import { useSettings, useVisibleCalendarEvents } from "@core/queries/hooks";
@@ -16,7 +16,8 @@ import { PaneDivider } from "../../kit/pane-divider/pane-divider";
 import { useControls } from "../../state/controls";
 import { saveLook, setPane, useLook } from "../../state/look";
 import { Agenda } from "./Agenda";
-import { IconAction } from "./bits";
+import { IconAction, TodayIcon } from "./bits";
+import { MainButton } from "../../ui/basics";
 import { Calendars } from "./Calendars";
 import { DatePicker } from "./DatePicker";
 import { addMonths, clockStyle, fullDate, monthYear } from "./dates";
@@ -82,6 +83,7 @@ export function CalendarScreen() {
   const grid = split && mode === "agenda" ? "week" : mode;
   const modes = split ? MODES.slice(1) : MODES;
   const wanted = useLook((l) => l.panes[layout.spot]?.agenda) ?? AGENDA;
+  const names = useLook((l) => l.names);
   const agendaMax = box.width - GRID_MIN;
   const agendaWidth = fold?.left ?? Math.max(AGENDA_MIN, Math.min(agendaMax, wanted));
   const gridWidth = split ? box.width - agendaWidth - (fold?.gap ?? 0) : box.width;
@@ -175,15 +177,7 @@ export function CalendarScreen() {
   }, [dock]);
   // Beside the rail it sits at the right of the header, like Compose over the inbox; without one, under the thumb.
   const rail = layout.nav !== "bottom" && layout.posture !== "tabletop";
-  const roomy = box.width >= (dock ? 560 : 820);
-  const create = rail && roomy ? (
-    <Button type="button" aria-haspopup="dialog" onClick={add}>
-      <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-      {t("calendarScreen.newEvent")}
-    </Button>
-  ) : (
-    <IconAction icon={Plus} variant="primary" label={t("calendarScreen.newEvent")} aria-haspopup="dialog" onClick={add} />
-  );
+  const create = <MainButton icon={Plus} label={t("calendarScreen.newEvent")} names={names && rail && box.width >= 820} className={c.create} aria-haspopup="dialog" onClick={add} />;
   const book = split && !!fold;
   const switcher = (fullWidth: boolean) => (
     <SegmentedControl
@@ -262,7 +256,9 @@ export function CalendarScreen() {
         <span className={s.space} />
         {!book && !deck && !dock && switcher(false)}
         <IconAction icon={ListChecks} label={t("calendar:calendars")} aria-haspopup="dialog" onClick={() => setChoosing(true)} />
-        <IconAction icon={CalendarCheck} label={t("calendar:today")} onClick={() => goTo(Date.now())} />
+        <Button type="button" variant="ghost" aria-label={t("calendar:today")} title={t("calendar:today")} className={s.icon} onClick={() => goTo(Date.now())}>
+          <TodayIcon day={new Date(today).getDate()} />
+        </Button>
         {!book && !deck && grid !== "agenda" && steps}
         {!deck && (rail || !dock) && create}
         </Half>

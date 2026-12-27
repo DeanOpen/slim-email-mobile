@@ -769,11 +769,7 @@
       "change": "Usar otro servidor",
       "wrong": "El nombre y la contraseña no coinciden. Revísalos e inténtalo de nuevo.",
       "missing": "Rellena los dos campos para iniciar sesión.",
-      "scanTitle": "Escanear el código",
-      "scanBody": "En tu ordenador, abre Slim Email y ve a Ajustes, Sincronización, Añadir un dispositivo.",
-      "badCode": "Este código no es de Slim Email o no tiene un certificado que comprobar. Muestra uno nuevo en tu ordenador.",
-      "scanPreview": "La cámara no está conectada en esta vista previa.",
-      "sample": "Usar un código de ejemplo"
+      "badCode": "Este código no es de Slim Email o no tiene un certificado que comprobar. Muestra uno nuevo en tu ordenador."
     },
     "link": {
       "title": "¿Reinstalaste o no puedes escanear?",
@@ -882,5 +878,33 @@
     "withdrawn": "{{name}} ya no recibe tu correo",
     "waiting": "Sin aceptar todavía, así que no se envía nada",
     "review": "Revisar"
+  },
+  "widgets": {
+    "title": "Widgets de la pantalla de inicio",
+    "content": "Mostrar remitentes, asuntos y eventos",
+    "contentHint": "Si está desactivado, los widgets solo muestran cuántos correos hay sin leer.",
+    "inbox": "Bandeja de entrada",
+    "compose": "Nuevo correo",
+    "search": "Buscar correos",
+    "calendar": "Calendario",
+    "newEvent": "Nuevo evento",
+    "noMail": "No hay correos",
+    "noEvents": "No hay próximos eventos",
+    "allDay": "Todo el día",
+    "unread": "Correos sin leer",
+    "hidden": "El contenido está oculto en los ajustes de Slim Email"
+  },
+  "scan": {
+    "title": "Escanear el código",
+    "why": "La cámara lee el código en la pantalla del ordenador, para que no tengas que escribir la dirección del servidor.",
+    "private": "Solo está activa mientras escaneas. No se guarda ni se envía ninguna imagen.",
+    "allow": "Usar la cámara",
+    "again": "Escanear de nuevo",
+    "type": "Escribir la dirección",
+    "denied": "Slim Email no puede usar la cámara. Permítelo en los ajustes del teléfono o escribe la dirección.",
+    "settings": "Abrir ajustes",
+    "none": "Aquí no hay ninguna cámara. Escribe la dirección.",
+    "hint": "En el ordenador: Ajustes, Sincronización, Añadir un dispositivo. Mantén el código dentro del marco.",
+    "light": "Luz"
   }
 }

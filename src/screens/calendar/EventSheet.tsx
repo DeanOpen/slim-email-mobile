@@ -15,6 +15,7 @@ import { Badge } from "@kit/badge/badge";
 import { Button } from "@kit/button/button";
 import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { whenLines } from "./dates";
+import { IconAction } from "./bits";
 import { PaneSheet } from "./PaneSheet";
 import c from "./calendar.module.css";
 import s from "./screen.module.css";
@@ -72,9 +73,29 @@ export function EventSheet({ event, region, onEdit, onClose }: { event: Calendar
   };
 
   return (
-    <PaneSheet title={title} region={region} onClose={onClose}>
+    <PaneSheet
+      title={title}
+      region={region}
+      onClose={onClose}
+      actions={(close) => !calendar?.readOnly && (
+        <>
+          {ev.isLocal && !cancelled && <IconAction icon={Pencil} label={t(series ? "calendar:detail.editSeries" : "calendar:detail.edit")} onClick={() => onEdit(ev)} />}
+          {/* Undo covers a plain delete; ask first only when others or a whole series are affected. */}
+          <IconAction icon={Trash2} label={deleteLabel} aria-expanded={guests > 0 || series ? asking : undefined} onClick={() => (guests > 0 || series ? setAsking(!asking) : drop(close))} />
+        </>
+      )}
+    >
       {(close) => (
         <div className={c.details}>
+          {asking && (
+            <div className={c.answer} role="alert">
+              <p>{confirmText()}</p>
+              <div className={c.confirm}>
+                <Button type="button" variant="ghost" onClick={() => setAsking(false)}>{t("cancel")}</Button>
+                <Button type="button" variant="danger" onClick={() => drop(close)}>{deleteLabel}</Button>
+              </div>
+            </div>
+          )}
           {cancelled && <span><Badge tone="danger">{t("calendar:cancelled")}</Badge></span>}
           <Line icon={Clock}>
             <p>{date}</p>
@@ -136,29 +157,6 @@ export function EventSheet({ event, region, onEdit, onClose }: { event: Calendar
             <p>{calendar ? (calendar.displayName ?? calendar.url) : t("calendar:localCalendar")}</p>
             {account && <p className={c.sub}>{account.email}</p>}
           </Line>
-          {ev.isLocal && !cancelled && !calendar?.readOnly && !asking && (
-            <Button type="button" variant="secondary" className={s.wide} onClick={() => onEdit(ev)}>
-              <Pencil size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t(series ? "calendar:detail.editSeries" : "calendar:detail.edit")}
-            </Button>
-          )}
-          {!calendar?.readOnly && (
-            asking ? (
-              <div className={c.answer}>
-                <p>{confirmText()}</p>
-                <div className={c.confirm}>
-                  <Button type="button" variant="ghost" onClick={() => setAsking(false)}>{t("cancel")}</Button>
-                  <Button type="button" variant="danger" onClick={() => drop(close)}>{deleteLabel}</Button>
-                </div>
-              </div>
-            ) : (
-              // Undo covers a plain delete; ask first only when others or a whole series are affected.
-              <Button type="button" variant="danger" className={s.wide} onClick={() => (guests > 0 || series ? setAsking(true) : drop(close))}>
-                <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
-                {deleteLabel}
-              </Button>
-            )
-          )}
         </div>
       )}
     </PaneSheet>

@@ -8,7 +8,7 @@ describe("saved layout", () => {
 
   it("comes back as it was saved", () => {
     const look = {
-      ...DEFAULT_LOOK, size: 90, names: true, density: "compact", lines: 2, pictures: false, labels: false, nav: ["calendar", "mail", "settings", "search"], hidden: ["search"],
+      ...DEFAULT_LOOK, size: 90, names: true, widgetContent: false, density: "compact", lines: 2, pictures: false, labels: false, nav: ["calendar", "mail", "settings", "search"], hidden: ["search"],
       toolbar: ["archive", "forward"], composeWide: "rail", composePhone: "floating", sideBySide: false, panes: { expanded: { list: 360, agenda: 300 }, "inner-medium": { list: 310 } },
     };
     expect(readLook(JSON.stringify(look))).toEqual(look);

@@ -14,7 +14,9 @@ These stop a release, whatever else is ready.
 3. **The privacy policy describes the desktop app.** It says "your computer" throughout and that the app checks GitHub
    for new versions. It has to cover phones, notifications and the keychain or keystore there, and say how to erase
    everything: Settings, Storage and backup. "Gemini", "OpenAI" and the other AI providers are only covered in general.
-4. **The words and links below need Dean's yes.**
+4. **The camera is asked for in the manifest but not used.** It only reads the code of one's own server, and that entry is
+   hidden in store builds. Leave the permission and the scanner out of the build until the server is real.
+5. **The words and links below need Dean's yes.**
 
 ## Links and addresses to confirm
 
@@ -42,7 +44,7 @@ All in `src/links.ts`. An empty one hides its row.
 | Apple 4.8, login services | Not needed: the exception for clients of mail services applies, and IMAP is there as another way in |
 | Apple 5.2.1, trademarks | Sample mail uses invented names, checked by `test/demo.test.ts`. The marks of Google, Microsoft and Emayler only appear beside their sign-in |
 | Play, AI-generated content | "Report this answer" under each answer of the assistant opens an email to support |
-| Licences | Settings, About, Open source licences. `pnpm licences` makes the list |
+| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages; the Android libraries of the plugins (AndroidX, ZXing; Apache 2.0) are still missing |
 
 ## To fill in at the stores
 

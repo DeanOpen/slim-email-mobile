@@ -763,11 +763,7 @@
       "change": "Dùng máy chủ khác",
       "wrong": "Tên và mật khẩu không khớp. Hãy kiểm tra cả hai rồi thử lại.",
       "missing": "Hãy điền cả hai ô để đăng nhập.",
-      "scanTitle": "Quét mã",
-      "scanBody": "Trên máy tính, mở Slim Email, rồi vào Cài đặt, Đồng bộ, Thêm thiết bị.",
-      "badCode": "Mã này không phải của Slim Email, hoặc không có chứng chỉ để kiểm tra. Hãy hiện mã mới trên máy tính.",
-      "scanPreview": "Máy ảnh chưa được kết nối trong bản xem trước này.",
-      "sample": "Dùng mã mẫu"
+      "badCode": "Mã này không phải của Slim Email, hoặc không có chứng chỉ để kiểm tra. Hãy hiện mã mới trên máy tính."
     },
     "link": {
       "title": "Vừa cài lại, hoặc không quét được?",
@@ -876,5 +872,33 @@
     "withdrawn": "{{name}} không còn nhận thư của bạn",
     "waiting": "Chưa đồng ý nên chưa gửi gì",
     "review": "Xem lại"
+  },
+  "widgets": {
+    "title": "Tiện ích màn hình chính",
+    "content": "Hiện người gửi, tiêu đề và sự kiện",
+    "contentHint": "Khi tắt, tiện ích chỉ hiện số thư chưa đọc.",
+    "inbox": "Hộp thư đến",
+    "compose": "Thư mới",
+    "search": "Tìm thư",
+    "calendar": "Lịch",
+    "newEvent": "Sự kiện mới",
+    "noMail": "Không có thư nào",
+    "noEvents": "Không có sự kiện sắp tới",
+    "allDay": "Cả ngày",
+    "unread": "Thư chưa đọc",
+    "hidden": "Nội dung đang ẩn theo cài đặt của Slim Email"
+  },
+  "scan": {
+    "title": "Quét mã",
+    "why": "Máy ảnh đọc mã trên màn hình máy tính, để bạn không phải gõ địa chỉ máy chủ.",
+    "private": "Máy ảnh chỉ bật trong lúc quét. Không lưu hay gửi hình nào.",
+    "allow": "Dùng máy ảnh",
+    "again": "Quét lại",
+    "type": "Tự nhập địa chỉ",
+    "denied": "Slim Email chưa được phép dùng máy ảnh. Hãy cho phép trong cài đặt điện thoại hoặc tự nhập địa chỉ.",
+    "settings": "Mở cài đặt",
+    "none": "Ở đây không có máy ảnh để dùng. Hãy tự nhập địa chỉ.",
+    "hint": "Trên máy tính: Cài đặt, Đồng bộ, Thêm thiết bị. Giữ mã trong khung.",
+    "light": "Đèn"
   }
 }

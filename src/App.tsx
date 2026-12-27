@@ -27,6 +27,7 @@ import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
 import { PaneDivider } from "./kit/pane-divider/pane-divider";
 import { composeFloats, saveLook, setPane, useLook } from "./state/look";
+import { useWidgets } from "./native/widgets";
 import { DeckContext } from "./ui/deck";
 import { Nav } from "./ui/Nav";
 import { CommandMenu, ShortcutHelp } from "./ui/CommandMenu";
@@ -44,6 +45,7 @@ export default function App() {
   useBackendEvents();
   useDesktopInput();
   useShared();
+  useWidgets();
   const theme = useAppearance();
   const threadId = useUi((s) => s.openThreadId);
   const composer = useUi((s) => s.composer);

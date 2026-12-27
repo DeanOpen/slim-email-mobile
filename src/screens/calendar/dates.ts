@@ -15,7 +15,14 @@ export const clock = (ms: number) =>
     : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 export const clockRange = (ev: CalendarEvent) => `${clock(ev.startsAt)} – ${clock(eventEnd(ev))}`;
 export const weekday = (ms: number) => format(ms, { weekday: "short" });
-export const monthYear = (ms: number, short = false) => format(ms, { month: short ? "short" : "long", year: "numeric" });
+/** The year only when it isn't this one. */
+export function monthYear(ms: number, short = false) {
+  const other = new Date(ms).getFullYear() !== new Date().getFullYear();
+  const text = format(ms, other ? { month: short ? "short" : "long", year: "numeric" } : { month: "long" });
+  return text.charAt(0).toLocaleUpperCase(dateLocale()) + text.slice(1);
+}
+const unit = (n: number, of: "minute" | "hour") => new Intl.NumberFormat(dateLocale(), { style: "unit", unit: of, unitDisplay: "short" }).format(n);
+export const lengthName = (minutes: number) => (minutes % 60 ? unit(minutes, "minute") : unit(minutes / 60, "hour"));
 export const shortDate = (ms: number) => format(ms, { weekday: "short", month: "short", day: "numeric" });
 export const fullDate = (ms: number) => format(ms, { weekday: "long", month: "long", day: "numeric" });
 

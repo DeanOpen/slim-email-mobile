@@ -769,11 +769,7 @@
       "change": "Use another server",
       "wrong": "That name and password don't match. Check both and try again.",
       "missing": "Fill in both fields to sign in.",
-      "scanTitle": "Scan the code",
-      "scanBody": "On your computer, open Slim Email, then Settings, Sync, Add a device.",
-      "badCode": "This code isn't from Slim Email, or it has no certificate to check. Show a new one on your computer.",
-      "scanPreview": "The camera isn't connected in this preview.",
-      "sample": "Use a sample code"
+      "badCode": "This code isn't from Slim Email, or it has no certificate to check. Show a new one on your computer."
     },
     "link": {
       "title": "Reinstalled, or can't scan?",
@@ -882,5 +878,33 @@
     "withdrawn": "{{name}} no longer gets your mail",
     "waiting": "Not agreed yet, so nothing is sent",
     "review": "Review"
+  },
+  "widgets": {
+    "title": "Home screen widgets",
+    "content": "Show senders, subjects and events",
+    "contentHint": "When off, widgets show only the number of unread emails.",
+    "inbox": "Inbox",
+    "compose": "New email",
+    "search": "Search mail",
+    "calendar": "Calendar",
+    "newEvent": "New event",
+    "noMail": "No email here",
+    "noEvents": "No upcoming events",
+    "allDay": "All day",
+    "unread": "Unread emails",
+    "hidden": "Content is hidden in Slim Email settings"
+  },
+  "scan": {
+    "title": "Scan the code",
+    "why": "The camera reads the code on your computer’s screen, so you don’t have to type your server’s address.",
+    "private": "It is on only while you scan. No picture is saved or sent.",
+    "allow": "Use the camera",
+    "again": "Scan again",
+    "type": "Type the address instead",
+    "denied": "Slim Email may not use the camera. Allow it in your phone’s settings, or type the address.",
+    "settings": "Open settings",
+    "none": "There is no camera to use here. Type the address instead.",
+    "hint": "On your computer: Settings, Sync, Add a device. Hold the code inside the frame.",
+    "light": "Light"
   }
 }

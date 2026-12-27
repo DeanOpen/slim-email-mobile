@@ -769,11 +769,7 @@
       "change": "Utiliser un autre serveur",
       "wrong": "Le nom et le mot de passe ne correspondent pas. Vérifiez-les et réessayez.",
       "missing": "Remplissez les deux champs pour vous connecter.",
-      "scanTitle": "Scanner le code",
-      "scanBody": "Sur votre ordinateur, ouvrez Slim Email, puis Réglages, Synchronisation, Ajouter un appareil.",
-      "badCode": "Ce code ne vient pas de Slim Email, ou il n’a pas de certificat à vérifier. Affichez-en un nouveau sur votre ordinateur.",
-      "scanPreview": "La caméra n’est pas connectée dans cet aperçu.",
-      "sample": "Utiliser un code d’exemple"
+      "badCode": "Ce code ne vient pas de Slim Email, ou il n’a pas de certificat à vérifier. Affichez-en un nouveau sur votre ordinateur."
     },
     "link": {
       "title": "Réinstallé, ou impossible de scanner ?",
@@ -882,5 +878,33 @@
     "withdrawn": "{{name}} ne reçoit plus vos e-mails",
     "waiting": "Pas encore accepté, donc rien n’est envoyé",
     "review": "Examiner"
+  },
+  "widgets": {
+    "title": "Widgets de l’écran d’accueil",
+    "content": "Afficher expéditeurs, objets et événements",
+    "contentHint": "Sinon, les widgets affichent seulement le nombre d’e-mails non lus.",
+    "inbox": "Boîte de réception",
+    "compose": "Nouvel e-mail",
+    "search": "Rechercher",
+    "calendar": "Calendrier",
+    "newEvent": "Nouvel événement",
+    "noMail": "Aucun e-mail",
+    "noEvents": "Aucun événement à venir",
+    "allDay": "Toute la journée",
+    "unread": "E-mails non lus",
+    "hidden": "Le contenu est masqué dans les réglages de Slim Email"
+  },
+  "scan": {
+    "title": "Scanner le code",
+    "why": "L’appareil photo lit le code affiché sur votre ordinateur, pour vous éviter de saisir l’adresse du serveur.",
+    "private": "Il n’est actif que pendant le scan. Aucune image n’est enregistrée ni envoyée.",
+    "allow": "Utiliser l’appareil photo",
+    "again": "Scanner à nouveau",
+    "type": "Saisir l’adresse",
+    "denied": "Slim Email n’a pas accès à l’appareil photo. Autorisez-le dans les réglages du téléphone ou saisissez l’adresse.",
+    "settings": "Ouvrir les réglages",
+    "none": "Aucun appareil photo disponible ici. Saisissez l’adresse.",
+    "hint": "Sur l’ordinateur : Réglages, Synchronisation, Ajouter un appareil. Gardez le code dans le cadre.",
+    "light": "Lampe"
   }
 }

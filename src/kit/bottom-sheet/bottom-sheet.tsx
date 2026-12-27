@@ -33,6 +33,8 @@ export interface BottomSheetProps {
   onDetentChange?: (index: number) => void;
   closeLabel?: string;
   className?: string;
+  /** Icon buttons beside the close button, for what can be done with the thing the sheet shows. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -85,7 +87,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
   </DialogPrimitive.Root>;
 }
 
-function Sheet({ title, description, region: ownRegion, detents, initialDetent = 0, onDetentChange, closeLabel, className, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
+function Sheet({ title, description, region: ownRegion, detents, initialDetent = 0, onDetentChange, closeLabel, actions, className, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
   const { t } = useTranslation("mobile");
   const [isPresent, safeToRemove] = usePresence();
   const areaNow = useSheetRegion();
@@ -381,6 +383,7 @@ function Sheet({ title, description, region: ownRegion, detents, initialDetent =
               <DialogPrimitive.Title className={styles.title}>{title}</DialogPrimitive.Title>
               {description ? <DialogPrimitive.Description className={styles.description}>{description}</DialogPrimitive.Description> : null}
             </div>
+            {actions ? <div className={styles.actions}>{actions}</div> : null}
             <DialogPrimitive.Close asChild><Button variant="ghost" size="sm" type="button" className={styles.close} aria-label={closeLabel ?? t("close")}>
               <X size={20} strokeWidth={1.75} aria-hidden="true" />
             </Button></DialogPrimitive.Close>

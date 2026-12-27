@@ -4,8 +4,8 @@ import type { Rect } from "../../layout/layout";
 
 /** The kit's bottom sheet, mounted while open. `children` gets the function that closes it. */
 export function PaneSheet({
-  title, region, detents, onClose, children,
-}: { title: string; region: Rect; detents?: number[]; onClose: () => void; children: (close: () => void) => ReactNode }) {
+  title, region, detents, actions, onClose, children,
+}: { title: string; actions?: (close: () => void) => ReactNode; region: Rect; detents?: number[]; onClose: () => void; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(true);
   const close = () => {
     setOpen(false);
@@ -13,7 +13,7 @@ export function PaneSheet({
     setTimeout(onClose, 320);
   };
   return (
-    <BottomSheet title={title} open={open} onOpenChange={(next) => !next && close()} region={region} detents={detents}>
+    <BottomSheet title={title} open={open} onOpenChange={(next) => !next && close()} region={region} detents={detents} actions={actions?.(close)}>
       {children(close)}
     </BottomSheet>
   );

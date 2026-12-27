@@ -5,6 +5,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_picked_files::init())
+        .plugin(tauri_plugin_code_scanner::init())
+        .plugin(tauri_plugin_mail_widgets::init())
         .plugin(tauri_plugin_window_fold::init())
         .run(tauri::generate_context!())
         .expect("error while running Slim Email");
