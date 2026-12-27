@@ -40,6 +40,8 @@ export function ConnectServer({ onConnected, again, onStep }: { onConnected: (st
       ? { at: "enter", found: { url: again.url, name: hostOf(again.url), fingerprint: again.fingerprint, way: "login" } }
       : { at: "start" });
   const [address, setAddress] = useState("");
+  // Kept here: a wrong password shouldn't cost the name as well.
+  const [user, setUser] = useState(again?.login ?? "");
   const [problem, setProblem] = useState("");
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -138,7 +140,7 @@ export function ConnectServer({ onConnected, again, onStep }: { onConnected: (st
     );
   }
   if (step.at === "check") return <Compare step={step} busy={busy} failed={failed} onSame={() => void look(step.url, step.seen)} onScan={() => { start(); setScanning(true); }} onBack={start} />;
-  if (step.at === "enter") return <Enter key={step.found.way} found={step.found} login={again?.login ?? ""} failed={failed} onBack={start} onEnter={(work) => void enter(work)} />;
+  if (step.at === "enter") return <Enter key={step.found.way} found={step.found} user={user} setUser={setUser} failed={failed} onBack={start} onEnter={(work) => void enter(work)} />;
 
   return (
     <form
@@ -217,9 +219,8 @@ export function Fingerprint({ hex, label }: { hex: string; label?: string }) {
   );
 }
 
-function Enter({ found, login, failed, onBack, onEnter }: { found: Found; login: string; failed: ReactNode; onBack: () => void; onEnter: (work: () => Promise<ServerStatus>) => void }) {
+function Enter({ found, user, setUser, failed, onBack, onEnter }: { found: Found; user: string; setUser: (name: string) => void; failed: ReactNode; onBack: () => void; onEnter: (work: () => Promise<ServerStatus>) => void }) {
   const { t } = useTranslation(["mobile", "server"]);
-  const [user, setUser] = useState(login);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState(found.setupCode ?? "");
   const [missing, setMissing] = useState("");

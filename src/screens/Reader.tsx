@@ -385,7 +385,7 @@ function Draft({ message, replyTo }: { message: MessageDetail; replyTo?: Message
   const failed = state === "failed" || state === "unconfirmed";
   const badge = failed ? t("thread:sendFailedBadge")
     : state === "queued" && sendAt && sendAt > Date.now() + 60_000 ? t("mobile:scheduled", { when: dayAndTime(sendAt) })
-      : state ? t("thread:sendingBadge") : t("thread:draftBadge");
+      : state ? message.sendFrom === "waiting" ? t("mobile:outboxScreen.waitingGroup") : t("thread:sendingBadge") : t("thread:draftBadge");
   return (
     <section className="flex items-center gap-3 border-t border-line-soft py-3">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bg2 text-danger" aria-hidden><PenLine size={18} /></span>
