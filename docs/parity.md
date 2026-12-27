@@ -140,7 +140,7 @@ dot on a narrow list. The Layout page switches them off.
 | `disconnect_zoom` | works |  |
 | `open_tracking_status` | works |  |
 | `server_opens_check` | works |  |
-| `set_account_password` | missing | The desktop has no page for it either |
+| `set_account_password` | works |  |
 | `list_calendars` | works |  |
 | `set_calendar_enabled` | works |  |
 | `set_calendar_color` | works |  |
