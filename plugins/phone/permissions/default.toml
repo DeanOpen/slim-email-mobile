@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Nothing: only the app's own Rust side uses this."
+permissions = []

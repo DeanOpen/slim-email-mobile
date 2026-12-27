@@ -1,6 +1,6 @@
 import i18n from "@core/i18n";
 import { call } from "@core/ipc/commands";
-import { errorMessage } from "@core/ipc/errors";
+import { errorMessage, parseError } from "@core/ipc/errors";
 import type { AttachmentMeta, DraftAttachment, Settings } from "@core/ipc/types";
 import { printThread } from "@core/lib/print";
 import { queryClient } from "@core/queries/client";
@@ -8,6 +8,7 @@ import { useUi } from "@core/stores/ui";
 import { DEMO } from "../demo/mode";
 import { LINKS } from "../links";
 import { bytesOf } from "./bytes";
+import { REAL, shell } from "./shell";
 
 export { haptic } from "./haptic";
 
@@ -121,8 +122,9 @@ const nameOf = (path: string) => decodeURIComponent(path.split(/[\\/]/).at(-1) ?
 /** Another app opens the file; in a browser it lands in the downloads. */
 export async function openFile(file: AttachmentMeta) {
   if (!isNative) return saveFile(file);
-  await call("open_attachment", { attachmentId: file.id }).catch((err) =>
-    say("error", i18n.t("thread:attachment.openFailed", { detail: errorMessage(err) })));
+  // The name and type tell the other app what it gets; the shell refuses files that would run something.
+  await invokeOpen(file).catch((err) =>
+    say("error", parseError(err).code === "no_app" ? i18n.t("mobile:attachment.noApp") : i18n.t("thread:attachment.openFailed", { detail: errorMessage(err) })));
 }
 
 export async function saveFile(file: AttachmentMeta) {
@@ -130,6 +132,8 @@ export async function saveFile(file: AttachmentMeta) {
   if (DEMO) return say("info", i18n.t("mobile:demo.file"));
   try {
     if (isNative) {
+      // The iPhone's own sheet has "Save to Files", and there is no picker for a new file.
+      if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return await shareFile(file);
       const { save } = await import("@tauri-apps/plugin-dialog");
       const dest = await save({ defaultPath: name });
       if (!dest) return;
@@ -149,9 +153,12 @@ export async function saveFile(file: AttachmentMeta) {
   }
 }
 
+const invokeOpen = (file: AttachmentMeta) => call("open_attachment", { attachmentId: file.id, filename: file.filename, mimeType: file.mimeType } as { attachmentId: number });
+
 /** Share the file itself where the system can take one, else save it. */
 export async function shareFile(file: AttachmentMeta) {
   const name = file.filename || i18n.t("thread:attachment.fallbackName");
+  if (isNative && REAL) return shell("share_attachment", { attachmentId: file.id, filename: name, mimeType: file.mimeType ?? null }).then(() => {}, (err) => say("error", errorMessage(err)));
   const blob = await contentOf(file).catch(() => null);
   if (blob && navigator.canShare) {
     const shared = new File([blob], name, { type: file.mimeType ?? blob.type });

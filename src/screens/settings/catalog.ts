@@ -1,5 +1,4 @@
 import type { Settings } from "@core/ipc/types";
-import { SERVER_READY } from "../onboarding/connection";
 
 /** Every page, in menu order. */
 export const PAGES = {
@@ -41,7 +40,7 @@ export const ENTRIES: Entry[] = [
   e("notifications", "mobile:settings.notifications.enabled", "alerts push", "notificationsEnabled"),
   e("notifications", "settings:notificationScope.label", "important all tabs which", "notificationScope", "notificationTabs"),
   e("notifications", "settings:notificationExcerpt.label", "preview lock screen privacy", "notificationBodyExcerpt"),
-  ...(SERVER_READY ? [e("notifications", "mobile:notify.stay", "background battery late connection server test google firebase relay this phone tabs accounts")] : []),
+  e("notifications", "mobile:notify.stay", "background battery late connection server test this phone tabs accounts"),
   e("notifications", "settings:sound.label", "ring chime", "soundEnabled"),
   e("notifications", "settings:sendSound.label", "swoosh", "sendSoundEnabled"),
   e("notifications", "settings:verificationCodes.label", "otp one-time 2fa clipboard", "copyVerificationCodes"),
@@ -144,7 +143,7 @@ export const LEFT_OUT: Partial<Record<Key, string>> = {
 
 /** The desktop's names for these pages, for links from other screens. */
 export const FROM_DESKTOP: Record<string, Top> = {
-  accounts: "accounts", sync: "accounts", appearance: "appearance", theme: "appearance", notifications: "notifications", reading: "reading", compose: "writing",
+  accounts: "accounts", sync: "server", appearance: "appearance", theme: "appearance", notifications: "notifications", reading: "reading", compose: "writing",
   calendar: "calendar", shortcuts: "shortcuts", splits: "tabs", snippets: "snippets", labels: "labels", ai: "ai", ai_automation: "rules", rag: "search",
   mcp: "server", stats: "stats", storage: "storage", about: "about",
 };

@@ -1,8 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Google's libraries for the relay aren't all free software: docs/notifications-android.md, "Licences".
-// `slimEmailGoogle=false` in gradle.properties builds without them, and the relay is then never offered.
-val google = providers.gradleProperty("slimEmailGoogle").orNull != "false"
+// So they are left out, and the relay is never offered, unless a build asks for them with -PslimEmailGoogle=true.
+val withGoogle = providers.gradleProperty("slimEmailGoogle").orNull == "true"
 
 plugins {
     id("com.android.library")
@@ -18,7 +18,7 @@ android {
         consumerProguardFiles("consumer-rules.pro")
     }
 
-    sourceSets.getByName("main").java.srcDir(if (google) "src/google/java" else "src/nogoogle/java")
+    sourceSets.getByName("main").java.srcDir(if (withGoogle) "src/google/java" else "src/nogoogle/java")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -35,7 +35,7 @@ kotlin {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    if (google) {
+    if (withGoogle) {
         implementation("com.google.firebase:firebase-messaging:26.0.3")
         implementation("com.google.firebase:firebase-common:23.0.0")
         implementation("com.google.firebase:firebase-installations:20.0.0")

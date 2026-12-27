@@ -9,14 +9,19 @@ type Catalog = Record<string, unknown>;
 
 const LOADERS = import.meta.glob(["./locales/*/mobile.json", "!./locales/en/mobile.json"], { import: "default" }) as Record<string, () => Promise<Catalog>>;
 
-i18n.addResourceBundle("en", "mobile", en, true, true);
+/** Texts of the shared catalogs that speak of "this computer", said for a phone. */
+function say(lng: string, words: Catalog) {
+  i18n.addResourceBundle(lng, "mobile", words, true, true);
+  i18n.addResourceBundle(lng, "server", words.serverWords, true, true);
+}
+say("en", en);
 
 async function load(lng: string | undefined) {
   const base = lng?.split("-")[0];
   const loader = LOADERS[`./locales/${base}/mobile.json`];
   if (!base || !loader || i18n.hasResourceBundle(base, "mobile")) return;
   try {
-    i18n.addResourceBundle(base, "mobile", await loader(), true, true);
+    say(base, await loader());
   } catch (error) {
     // English stands in, and the next change tries again.
     console.warn(`Couldn't load the ${base} words`, error);

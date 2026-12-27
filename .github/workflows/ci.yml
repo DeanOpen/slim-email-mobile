@@ -33,8 +33,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm vite build
-        env:
-          VITE_MOCK: "1"
 
   # A release builds its own, signed.
   android:

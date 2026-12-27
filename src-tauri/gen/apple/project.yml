@@ -61,6 +61,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         CFBundleDisplayName: Slim Email
         NSCameraUsageDescription: "The camera reads the code on your computer’s screen, so you don’t have to type your server’s address. It is on only while you scan. No picture is saved or sent."
+        NSLocalNetworkUsageDescription: "Your own server may be in this network. Slim Email only talks to that server."
         CFBundleLocalizations: [en, vi, es, fr, zh-Hans]
         CFBundleURLTypes:
           - CFBundleURLName: email.slim.app

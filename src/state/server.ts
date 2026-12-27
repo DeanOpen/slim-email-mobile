@@ -1,35 +1,40 @@
-import { SERVER_READY, useConnection } from "../screens/onboarding/connection";
+import type { ServerStatus } from "@core/ipc/types";
+import { queryClient } from "@core/queries/client";
+import { REAL, shell } from "../native/shell";
+import { connectionOf } from "../screens/onboarding/connection";
 
-/** The person's own server, signed in to: what the parts of the app that talk to it need. */
+/**
+ * The connected server, for the parts that talk to it themselves. Every request
+ * runs in the app's Rust side, which holds the sign-in and checks the
+ * certificate; the page never sees the token.
+ */
 export interface ServerClient {
-  /** The server's own, from connecting. It tells servers apart when an address changes hands. */
+  /** The server's own id. It stays when the address changes. */
   id: string;
+  /** Its public key, 64 lowercase hex digits. Not a secret. */
+  key?: string;
   name: string;
   url: string;
-  /** SHA-256 of its certificate, when it was paired by code. */
+  /** SHA-256 of its certificate, 64 lowercase hex digits, only where it is pinned. */
   certificate?: string;
-  /** Its public key, 64 hex digits. A relay binds this device's address to it; without it the relay isn't offered. */
-  key?: string;
-  /** Whether it is still the same server (`/v1/prove`). Before any secret goes there. */
+  /** Whether the server at this address still proves to be the known one. Throws when it doesn't answer. */
   prove(): Promise<boolean>;
-  /** Signed in as this device. Rejects with the server's own words. */
+  /** Only paths under /v1/notifications. Fails with `{ code, message }` as JSON text; an empty reply is null. */
   request<T>(method: "GET" | "PUT" | "POST" | "DELETE", path: string, body?: unknown): Promise<T>;
 }
 
-/**
- * No real connection exists yet: `connection.ts` is a stand-in, so this one
- * is too, and nothing of it may reach the native side. Whoever writes the real
- * client returns it from `serverClient` and removes STAND_IN.
- */
-export const STAND_IN = true;
-
+/** null in the demo, before connecting and after disconnecting. */
 export function serverClient(): ServerClient | null {
-  const { mode, server } = useConnection.getState();
-  if (!SERVER_READY || mode !== "server" || !server) return null;
+  if (!REAL) return null;
+  const { server } = connectionOf(queryClient.getQueryData<ServerStatus>(["server", "status"]));
+  if (!server) return null;
   return {
-    id: server.url, name: server.name, url: server.url, certificate: server.fingerprint, key: "0".repeat(64),
-    prove: () => Promise.resolve(true),
-    request: <T,>(_method: string, path: string) =>
-      Promise.resolve((path.endsWith("/subscription") ? { id: "preview", token: "preview", cursor: Date.now(), pingSeconds: 240 } : undefined) as T),
+    id: server.id,
+    ...(server.key && { key: server.key }),
+    name: server.name,
+    url: server.url,
+    ...(server.fingerprint && { certificate: server.fingerprint }),
+    prove: () => shell("server_prove", {}),
+    request: <T,>(method: string, path: string, body?: unknown) => shell("server_request", { method, path, body }) as Promise<T>,
   };
 }

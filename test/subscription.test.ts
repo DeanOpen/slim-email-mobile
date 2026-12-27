@@ -4,7 +4,7 @@ import "../src/i18n/mobile";
 
 const native = vi.hoisted(() => ({ order: [] as string[], server: null as Record<string, unknown> | null, client: null as unknown, battery: false }));
 // Whichever connection the app has: only its shape matters here.
-vi.mock("../src/state/server", () => ({ STAND_IN: false, serverClient: () => native.client }));
+vi.mock("../src/state/server", () => ({ serverClient: () => native.client }));
 vi.mock("../src/native/notifications", () => ({
   HOLDS: true,
   NATIVE: false,

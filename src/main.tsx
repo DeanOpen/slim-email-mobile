@@ -9,6 +9,7 @@ import "@fontsource-variable/inter";
 import "./styles/app.css";
 import App from "./App";
 import { DemoBar } from "./demo/DemoBar";
+import { StartGate } from "./screens/StartGate";
 
 // Shared code takes the look off again where storage is blocked.
 document.documentElement.dataset.ui = "beta";
@@ -16,7 +17,7 @@ document.documentElement.dataset.ui = "beta";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <StartGate><App /></StartGate>
       <DemoBar />
     </QueryClientProvider>
   </React.StrictMode>,

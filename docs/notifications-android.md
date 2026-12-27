@@ -41,7 +41,8 @@ Google Play services or without the server's key (`ServerClient.key`).
 - When Google changes the token while the app is closed, a notification asks to open it: only the app is signed in.
 - When the relay or Google fails, Settings says what is wrong with "Go direct" beside it. It never changes by itself.
 - No service, no permanent notification and no battery question for this way.
-- Without Google's libraries: `slimEmailGoogle=false` in `gradle.properties`. The choice then never shows.
+- **Off for now.** Builds leave Google's libraries out, and the choice never shows, until the licence question below is
+  settled. A test build with them: `ORG_GRADLE_PROJECT_slimEmailGoogle=true` before `pnpm tauri android build`.
 
 ### Licences
 
@@ -53,7 +54,8 @@ terms][sdk-terms], which forbid changing and passing on what isn't open source (
 **They don't fit the AGPL-3.0**, which asks for the source of everything linked into the app under its own terms. Ways out:
 an additional permission under section 7 from everyone who holds copyright in the app and the engine; a build without
 them (F-Droid would need that one anyway); or a free client for Play services, as UnifiedPush [has one][up]. This isn't
-legal advice. Until it is decided, publish no build that contains them. Their own third-party notices would have to be
+legal advice. Until it is decided, no published build contains them:
+the switch is off, and the release workflow sets it off too. Their own third-party notices would have to be
 shown in the app too.
 
 ## Which mail this phone announces
@@ -135,16 +137,12 @@ for it too, with `ask_local_network`. A server with a public address, or reached
 out of the manifest and open `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` instead, which needs none. If `specialUse` is
 refused, the 15 minute check still works without the service.
 
-## When the real server connection comes
-
-`src/state/server.ts` says what this needs from it: `ServerClient`. Then `STAND_IN` goes, there and in
-`src/native/notifications.ts`. Until then the app never uses the native side.
-
 ## Trying it
 
 ```sh
 cd plugins/notifications/test-app
 ./gradlew testDebugUnitTest assembleDebug        # needs ANDROID_HOME and Java 21, no Rust
+./gradlew compileDebugKotlin -PslimEmailGoogle=true   # the relay's part, which is left out otherwise
 cd ../../..
 node plugins/notifications/test-emulator.mjs emulator-5590
 ```

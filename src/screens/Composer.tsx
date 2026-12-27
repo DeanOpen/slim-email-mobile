@@ -31,6 +31,7 @@ import type { Layout } from "../layout/layout";
 import { dayAndTime } from "../lib/when";
 import { leave, newEvent, type ThreadAction } from "../state/actions";
 import { closeSheet, openPanel, useMobile } from "../state/mobile";
+import { forgetDraft, noteDraft, onLeaving } from "../state/openDraft";
 import { fromFiles, pickFiles } from "../native";
 import { ActionRows } from "../ui/Sheet";
 import { Switch } from "@kit/switch/switch";
@@ -138,6 +139,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   const saves = useRef<DraftSaves>(undefined);
   saves.current ??= new DraftSaves(state.draftId ?? null);
   const finished = useRef(false);
+  const mounted = useRef(true);
   const latest = useRef(fields);
   latest.current = fields;
   const planned = useRef(plan);
@@ -167,8 +169,12 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
     };
   }, [quote, state.mode, source]);
   const write = useCallback(
-    () => saves.current!.save(async (id) => (await call("save_draft", { args: args(id) })).draftId),
-    [args],
+    () => saves.current!.save(async (id) => {
+      const { draftId } = await call("save_draft", { args: args(id) });
+      if (mounted.current && !finished.current) noteDraft(draftId, source);
+      return draftId;
+    }),
+    [args, source],
   );
 
   const timer = useRef(0);
@@ -239,7 +245,6 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
   }, [firstTo, accounts]);
 
   // A forward takes the original's files along.
-  const mounted = useRef(true);
   const copyFiles = (files: AttachmentMeta[]) => {
     if (files.length === 0) return;
     setCopying({ left: files.length, failed: [] });
@@ -322,6 +327,17 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
     };
   }, [args, write, state]);
 
+  // The system may end the app as soon as it is out of sight, so nothing waits for the timer then.
+  useEffect(() => onLeaving(() => {
+    if (finished.current || !saves.current!.dirty) return;
+    clearTimeout(timer.current);
+    write().then(() => setStatus("saved"), () => {});
+  }), [write]);
+  useEffect(() => {
+    if (state.draftId != null) noteDraft(state.draftId, source);
+    return forgetDraft;
+  }, [state, source]);
+
   const close = () => useUi.getState().closeComposer();
 
   const discard = async () => {
@@ -353,7 +369,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
     playSound("send");
     try {
       const draftId = await write();
-      const { actionId, dispatchAt } = await call("queue_send", { args: { draftId, sendAt, followUpAt: remindAt ?? undefined } });
+      forgetDraft();
+      const { actionId, dispatchAt, sendFrom } = await call("queue_send", { args: { draftId, sendAt, followUpAt: remindAt ?? undefined } });
       finished.current = true;
       close();
       refreshLists();
@@ -373,7 +390,8 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       } else if (scheduled) {
         ui.pushToast({
           kind: "info",
-          message: t("mobile:scheduled", { when: dayAndTime(sendAt) }),
+          // Said at once when the server doesn't have it yet: a phone that stays offline sends nothing.
+          message: sendFrom === "waiting" ? t("server:waitingToast", { date: dayAndTime(sendAt) }) : t("mobile:scheduled", { when: dayAndTime(sendAt) }),
           actionLabel: t("mobile:undo"), onAction: undo, durationMs: 8000,
         });
       } else {
@@ -389,6 +407,7 @@ function Editor({ state, layout }: { state: ComposerState; layout: Layout }) {
       const raw = errorMessage(err);
       const why = describeSendFailure(raw);
       setSending(false);
+      if (saves.current!.id != null) noteDraft(saves.current!.id, source);
       setError(why.kind === "adminDisabledSmtp" ? t("thread:sendError.smtpDisabled") : t("compose:couldntSend", { error: why.reason || raw }));
     }
   };

@@ -231,7 +231,10 @@
     "emptyTitle": "没有等待发送的邮件",
     "emptyBody": "定时发送的邮件会留在这里，直到发出。",
     "loadFailed": "无法加载发件箱",
-    "loadFailedHint": "请稍后再试。"
+    "loadFailedHint": "请稍后再试。",
+    "waitingGroup": "尚未到达服务器",
+    "waitsHere": "这封邮件只在此设备上。服务器收到后才会发送，因此请在联网时再次打开 Slim Email。",
+    "changes_other": "{{count}} 项更改尚未到达你的服务器。"
   },
   "settings": {
     "shared": "你的所有设备",
@@ -277,7 +280,7 @@
       "about": "关于"
     },
     "detail": {
-      "direct": "直连",
+      "direct": "未连接",
       "server": "已连接",
       "ai": "已就绪",
       "aiOff": "未设置",
@@ -446,43 +449,35 @@
       "retentionHint": "请只使用不存储你的邮件、也不用其训练的服务商。"
     },
     "server": {
-      "preview": "设计预览。目前还没有服务器，因此任何内容都不会离开此设备。",
-      "directTitle": "直连",
-      "directBody": "此设备直接与你的邮件服务商通信。",
-      "fact1": "定时发送要等到下次运行应用。应用关闭时无法发送。",
-      "fact2": "打开应用时才会收到新邮件。",
-      "fact3": "设置、暂停的邮件和草稿只保留在此设备上。",
       "connect": "连接到你的服务器",
       "connected": "已连接到 {{name}}",
       "signedIn": "已登录为 {{user}}",
       "lastSync": "上次同步",
-      "justNow": "刚刚",
       "waiting": "等待上传",
       "nothing": "无",
       "syncNow": "立即同步",
-      "synced": "一切都是最新的",
       "safety": "连接和服务器磁盘均已加密。但控制那台机器的人仍可能读取你的邮件。",
       "identity": "服务器身份",
-      "byCode": "已通过代码核对",
+      "byCode": "自有证书，已核对",
       "byHttps": "受信任的证书",
       "devices": "设备",
       "thisDevice": "此设备",
-      "desktop": "Mac 上的 Slim Email",
-      "desktopSeen": "2 小时前活跃",
-      "tablet": "平板电脑",
-      "tabletSeen": "昨天活跃",
       "addDevice": "添加设备",
       "addDeviceText": "在新设备上打开 Slim Email，选择“你自己的服务器”，然后扫描此代码。",
-      "addDevicePreview": "有服务器后，代码会显示在这里。",
       "signOutDevice": "让 {{name}} 退出登录",
       "signedOut": "{{name}} 已退出登录",
       "offline": "保留在此设备上的邮件",
-      "offlineHint": "更早的邮件在打开时加载。所有主题和发件人始终可以搜索。",
-      "days": "{{n}} 天",
-      "year": "1 年",
-      "disconnect": "断开连接",
-      "disconnectHint": "此设备会恢复为直连。服务器上的邮件仍保留在那里。",
-      "disconnected": "已与服务器断开连接"
+      "disconnect": "断开此设备",
+      "disconnectHint": "从此设备移除邮件和设置。它们仍保留在你的服务器和其他设备上。",
+      "offTitle": "未连接",
+      "offBody": "你的邮件来自你自己的服务器。连接后即可在此查看。",
+      "changes_other": "{{count}} 项更改",
+      "never": "尚未",
+      "offlineText": "最近 90 天的完整邮件，已加密。更早的邮件在打开时加载。",
+      "disconnectConfirm": "再次点按以断开连接",
+      "leaving": "正在断开连接",
+      "revokeConfirm": "再次点按以让 {{name}} 退出登录",
+      "newLink": "使用新的代码或链接连接"
     }
   },
   "set": {
@@ -736,34 +731,43 @@
   "onboarding": {
     "welcome": {
       "text": "邮件和日历，尽在一个快速的应用。你的邮件从不经过我们。",
-      "add": "添加邮件账户",
-      "server": "使用自己的服务器",
-      "demo": "试用演示"
+      "server": "连接到你的服务器",
+      "demo": "试用演示",
+      "needs": "在手机上，Slim Email 从你自己的服务器获取邮件。你可以在电脑上的 Slim Email 中启动服务器。"
     },
     "server": {
       "title": "连接到你的服务器",
       "body": "扫描电脑上 Slim Email 显示的代码。它会登录此设备，并确认服务器确实属于你。",
-      "address": "服务器地址",
+      "address": "服务器地址或链接",
       "placeholder": "mail.example.com",
       "find": "继续",
       "scan": "扫描代码",
-      "orType": "或输入地址并登录",
-      "empty": "请输入服务器地址。",
-      "invalid": "这看起来不像地址。请尝试类似 mail.example.com 的格式。",
-      "insecure": "此地址未加密。请使用以 https 开头的地址，或扫描代码。",
-      "notFound": "该地址没有服务器以此设备信任的证书回应。请检查地址，或扫描代码。",
-      "preview": "设计预览。目前还没有服务器，因此你在此输入的内容不会被发送。",
+      "orType": "或输入地址",
+      "empty": "请输入服务器地址，或扫描代码。",
       "signInTitle": "登录 {{name}}",
       "safety": "连接和服务器磁盘均已加密。但控制那台机器的人仍可能读取你的邮件。",
-      "user": "邮箱或用户名",
+      "user": "用户名",
       "password": "密码",
       "show": "显示密码",
       "hide": "隐藏密码",
       "signIn": "登录",
       "change": "使用其他服务器",
-      "wrong": "用户名和密码不匹配。请检查后重试。",
       "missing": "请填写两个字段以登录。",
-      "badCode": "此代码不是来自 Slim Email，或没有可核对的证书。请在电脑上显示新的代码。"
+      "badCode": "这不是 Slim Email 的代码。请在电脑上显示新的代码。",
+      "confirmTitle": "连接到 {{name}}？",
+      "confirmBody": "此设备将登录该服务器。仅当代码或链接来自你自己的服务器时才继续。",
+      "matched": "其证书与代码中的一致。",
+      "trusted": "其证书受信任。",
+      "fingerprint": "证书",
+      "connect": "连接",
+      "connecting": "正在连接。先同步账户和设置，然后是邮件。",
+      "checkTitle": "确认这是你的服务器",
+      "checkBody": "{{name}} 使用自己生成的证书，仅凭地址无法证明它属于你。扫描代码最安全。你也可以在电脑上的 Slim Email 中，将下面的内容与“设置、同步、服务器证书”进行比较。",
+      "checkSame": "我已比较，每个字符都相同",
+      "homeTitle": "允许访问家庭网络",
+      "homeBody": "此服务器位于你自己的网络中。应用访问其中的设备前，Android 会先询问。Slim Email 只与你的服务器通信。",
+      "homeOff": "没有此权限，Slim Email 无法访问家庭网络中的服务器。请在手机设置的“权限”中允许。",
+      "setupTitle": "设置 {{name}}"
     },
     "link": {
       "title": "重新安装了，或无法扫描？",
@@ -851,7 +855,7 @@
   },
   "erase": {
     "title": "清除所有内容",
-    "about": "从此设备移除所有账户及其邮件、文件和登录信息、未发送的草稿、AI 密钥，以及你在设置中填写的内容。邮件仍保留在你的服务商处。",
+    "about": "让此设备退出登录并移除其中的所有内容：邮件、文件、草稿和设置。尚未到达服务器的内容将会丢失。你的邮件和账户仍保留在服务器上。",
     "action": "清除此设备上的所有内容",
     "confirm": "再次点按以清除",
     "busy": "正在清除"
@@ -990,5 +994,45 @@
     "notYet": "请先在设置中允许通知。",
     "everywhere": "所有设备上的新邮件",
     "everywhereNote": "仅当你在上方选择“与我的其他设备相同”时，此手机才会遵循它。"
+  },
+  "start": {
+    "lostTitle": "无法打开此手机上的邮件",
+    "lostBody": "保护它的密钥已丢失，例如在维修之后。你的邮件仍在服务器上。请重新开始并再次连接。",
+    "failedTitle": "Slim Email 无法启动",
+    "failedBody": "没有删除任何内容。请重试，或重启手机。",
+    "over": "重新开始",
+    "overConfirm": "再次点按以清除此设备上的副本"
+  },
+  "attachment": {
+    "noApp": "此手机上没有应用可以打开该文件。你可以保存或分享它。"
+  },
+  "serverWords": {
+    "connect": {
+      "setupCodeHint": "服务器首次启动时会显示。"
+    },
+    "recovery": {
+      "once": "它只显示这一次。请保存在这部手机和服务器以外的地方，例如密码管理器，或写在纸上。"
+    },
+    "devices": {
+      "oldCopy": "可能是重装之前的此设备。上次在线 {{when}}。如果不再使用，请让它退出登录。",
+      "oldCopyToast": "此设备的旧副本仍登录在你的服务器上。"
+    },
+    "disconnect": {
+      "waiting_other": "{{count}} 项更改尚未到达服务器，将会丢失。"
+    },
+    "sendLater": {
+      "server": "由你的服务器发送，即使这部手机关机。"
+    },
+    "toast": {
+      "signed_out": "你的服务器已让此设备退出登录。"
+    },
+    "errors": {
+      "unreachable": "此服务器没有响应。请检查它是否正在运行，以及此设备是否在同一网络中。",
+      "signed_out": "服务器已让此设备退出登录。请重新登录。",
+      "other_server": "这不是此设备所连接的服务器。请使用正确服务器的代码或链接，或先断开连接。"
+    },
+    "otherServer": {
+      "body": "{{url}} 上的服务器不是此设备之前连接的那台。同步已停止，没有向它发送任何内容。尚未到达你服务器的更改会保留在此设备上。"
+    }
   }
 }

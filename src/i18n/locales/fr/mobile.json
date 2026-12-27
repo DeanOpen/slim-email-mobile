@@ -233,7 +233,11 @@
     "emptyTitle": "Rien en attente",
     "emptyBody": "Les e-mails programmés restent ici jusqu’à leur envoi.",
     "loadFailed": "Impossible de charger la boîte d’envoi",
-    "loadFailedHint": "Réessayez dans un instant."
+    "loadFailedHint": "Réessayez dans un instant.",
+    "waitingGroup": "Pas encore sur votre serveur",
+    "waitsHere": "Cet e-mail n’est que sur cet appareil. Votre serveur l’envoie dès qu’il l’a, donc rouvrez Slim Email une fois en ligne.",
+    "changes_one": "{{count}} modification n’a pas encore atteint votre serveur.",
+    "changes_other": "{{count}} modifications n’ont pas encore atteint votre serveur."
   },
   "settings": {
     "shared": "Tous vos appareils",
@@ -279,7 +283,7 @@
       "about": "À propos"
     },
     "detail": {
-      "direct": "Direct",
+      "direct": "Non connecté",
       "server": "Connecté",
       "ai": "Prêt",
       "aiOff": "Non configuré",
@@ -448,43 +452,36 @@
       "retentionHint": "N’utilisez que des fournisseurs qui ne conservent pas vos e-mails et ne s’entraînent pas dessus."
     },
     "server": {
-      "preview": "Aperçu du design. Il n’y a pas encore de serveur, donc rien ne quitte cet appareil.",
-      "directTitle": "Direct",
-      "directBody": "Cet appareil communique lui-même avec votre fournisseur.",
-      "fact1": "L’envoi différé attend la prochaine ouverture de l’app. Rien ne part quand elle est fermée.",
-      "fact2": "Les nouveaux e-mails arrivent à l’ouverture de l’app.",
-      "fact3": "Les réglages, reports et brouillons restent sur cet appareil.",
       "connect": "Se connecter à votre serveur",
       "connected": "Connecté à {{name}}",
       "signedIn": "Connecté en tant que {{user}}",
       "lastSync": "Dernière synchronisation",
-      "justNow": "À l’instant",
       "waiting": "En attente d’envoi",
       "nothing": "Rien",
       "syncNow": "Synchroniser maintenant",
-      "synced": "Tout est à jour",
       "safety": "La connexion et le disque du serveur sont chiffrés. Toute personne contrôlant cette machine pourrait quand même lire vos e-mails.",
       "identity": "Identité du serveur",
-      "byCode": "Vérifiée par code",
+      "byCode": "Son propre certificat, vérifié",
       "byHttps": "Certificat de confiance",
       "devices": "Appareils",
       "thisDevice": "Cet appareil",
-      "desktop": "Slim Email sur Mac",
-      "desktopSeen": "Actif il y a 2 heures",
-      "tablet": "Tablette",
-      "tabletSeen": "Active hier",
       "addDevice": "Ajouter un appareil",
       "addDeviceText": "Sur le nouvel appareil, ouvrez Slim Email, choisissez Votre propre serveur et scannez ce code.",
-      "addDevicePreview": "Le code s’affichera ici dès qu’il y aura un serveur.",
       "signOutDevice": "Déconnecter {{name}}",
       "signedOut": "{{name}} déconnecté",
       "offline": "E-mails gardés sur cet appareil",
-      "offlineHint": "Les e-mails plus anciens se chargent à l’ouverture. Tous les objets et expéditeurs restent trouvables.",
-      "days": "{{n}} jours",
-      "year": "1 an",
-      "disconnect": "Déconnecter",
-      "disconnectHint": "Cet appareil revient au mode Direct. Les e-mails du serveur y restent.",
-      "disconnected": "Déconnecté du serveur"
+      "disconnect": "Déconnecter cet appareil",
+      "disconnectHint": "Retire vos e-mails et réglages de cet appareil. Ils restent sur votre serveur et vos autres appareils.",
+      "offTitle": "Non connecté",
+      "offBody": "Vos e-mails viennent de votre propre serveur. Connectez-vous pour les voir ici.",
+      "changes_one": "{{count}} modification",
+      "changes_other": "{{count}} modifications",
+      "never": "Pas encore",
+      "offlineText": "Les e-mails complets des 90 derniers jours, chiffrés. Les plus anciens se chargent à l’ouverture.",
+      "disconnectConfirm": "Touchez encore pour déconnecter",
+      "leaving": "Déconnexion",
+      "revokeConfirm": "Touchez encore pour déconnecter {{name}}",
+      "newLink": "Se connecter avec un nouveau code ou lien"
     }
   },
   "set": {
@@ -742,34 +739,43 @@
   "onboarding": {
     "welcome": {
       "text": "E-mail et calendrier dans une app rapide. Vos e-mails ne passent jamais par nous.",
-      "add": "Ajouter votre compte e-mail",
-      "server": "Utiliser votre propre serveur",
-      "demo": "Essayer la démo"
+      "server": "Se connecter à votre serveur",
+      "demo": "Essayer la démo",
+      "needs": "Sur un téléphone, Slim Email reçoit vos e-mails de votre propre serveur. Vous pouvez en démarrer un depuis Slim Email sur un ordinateur."
     },
     "server": {
       "title": "Se connecter à votre serveur",
       "body": "Scannez le code affiché dans Slim Email sur votre ordinateur. Il connecte cet appareil et vérifie que le serveur est bien le vôtre.",
-      "address": "Adresse du serveur",
+      "address": "Adresse ou lien du serveur",
       "placeholder": "mail.example.com",
       "find": "Continuer",
       "scan": "Scanner le code",
-      "orType": "Ou saisissez l’adresse et connectez-vous",
-      "empty": "Saisissez l’adresse de votre serveur.",
-      "invalid": "Cela ne ressemble pas à une adresse. Essayez par exemple mail.example.com.",
-      "insecure": "Cette adresse n’est pas chiffrée. Utilisez-en une qui commence par https, ou scannez le code.",
-      "notFound": "Aucun serveur n’a répondu avec un certificat reconnu par cet appareil. Vérifiez l’adresse, ou scannez le code.",
-      "preview": "Aperçu du design. Il n’y a pas encore de serveur, donc rien de ce que vous saisissez ici n’est envoyé.",
+      "orType": "Ou saisissez son adresse",
+      "empty": "Saisissez l’adresse de votre serveur, ou scannez le code.",
       "signInTitle": "Se connecter à {{name}}",
       "safety": "La connexion et le disque du serveur sont chiffrés. Toute personne contrôlant cette machine pourrait quand même lire vos e-mails.",
-      "user": "E-mail ou nom d’utilisateur",
+      "user": "Nom d’utilisateur",
       "password": "Mot de passe",
       "show": "Afficher le mot de passe",
       "hide": "Masquer le mot de passe",
       "signIn": "Se connecter",
       "change": "Utiliser un autre serveur",
-      "wrong": "Le nom et le mot de passe ne correspondent pas. Vérifiez-les et réessayez.",
       "missing": "Remplissez les deux champs pour vous connecter.",
-      "badCode": "Ce code ne vient pas de Slim Email, ou il n’a pas de certificat à vérifier. Affichez-en un nouveau sur votre ordinateur."
+      "badCode": "Ce code ne vient pas de Slim Email. Affichez-en un nouveau sur votre ordinateur.",
+      "confirmTitle": "Se connecter à {{name}} ?",
+      "confirmBody": "Cet appareil va se connecter à ce serveur. Continuez seulement si le code ou le lien vient de votre propre serveur.",
+      "matched": "Son certificat est celui du code.",
+      "trusted": "Son certificat est de confiance.",
+      "fingerprint": "Certificat",
+      "connect": "Se connecter",
+      "connecting": "Connexion en cours. Vos comptes et réglages arrivent d’abord, puis vos e-mails.",
+      "checkTitle": "Vérifiez que c’est votre serveur",
+      "checkBody": "{{name}} a créé son propre certificat, donc son adresse seule ne prouve pas que c’est le vôtre. Scanner le code est le plus sûr. Ou comparez ceci avec Réglages, Synchronisation, Certificat du serveur dans Slim Email sur votre ordinateur.",
+      "checkSame": "J’ai comparé, et tous les caractères sont identiques",
+      "homeTitle": "Autorisez votre réseau domestique",
+      "homeBody": "Ce serveur est sur votre propre réseau. Android demande avant qu’une app puisse joindre les appareils qui s’y trouvent. Slim Email ne parle qu’à votre serveur.",
+      "homeOff": "Sans cela, Slim Email ne peut pas joindre un serveur de votre réseau domestique. Autorisez-le dans les réglages du téléphone, sous Autorisations.",
+      "setupTitle": "Configurer {{name}}"
     },
     "link": {
       "title": "Réinstallé, ou impossible de scanner ?",
@@ -857,7 +863,7 @@
   },
   "erase": {
     "title": "Tout effacer",
-    "about": "Retire de cet appareil tous les comptes avec leurs e-mails, fichiers et connexions, les brouillons non envoyés, les clés d’IA et ce que vous avez écrit dans Réglages. Vos e-mails restent chez votre fournisseur.",
+    "about": "Déconnecte cet appareil et en retire tout : e-mails, fichiers, brouillons et réglages. Ce qui n’a pas encore atteint votre serveur est perdu. Vos e-mails et comptes restent sur votre serveur.",
     "action": "Tout effacer sur cet appareil",
     "confirm": "Touchez encore pour effacer",
     "busy": "Effacement"
@@ -996,5 +1002,46 @@
     "notYet": "Autorisez d’abord les notifications dans les réglages.",
     "everywhere": "Nouveaux e-mails sur tous les appareils",
     "everywhereNote": "Ce téléphone ne le suit que si vous avez choisi « Comme mes autres appareils » ci-dessus."
+  },
+  "start": {
+    "lostTitle": "Les e-mails de ce téléphone ne peuvent pas être ouverts",
+    "lostBody": "La clé qui les protège a disparu, par exemple après une réparation. Vos e-mails sont toujours sur votre serveur. Recommencez et reconnectez-vous.",
+    "failedTitle": "Slim Email n’a pas pu démarrer",
+    "failedBody": "Rien n’a été supprimé. Réessayez, ou redémarrez le téléphone.",
+    "over": "Recommencer",
+    "overConfirm": "Touchez encore pour effacer la copie de cet appareil"
+  },
+  "attachment": {
+    "noApp": "Aucune app de ce téléphone ne peut ouvrir ce fichier. Vous pouvez l’enregistrer ou le partager."
+  },
+  "serverWords": {
+    "connect": {
+      "setupCodeHint": "Le serveur l’affiche à son premier démarrage."
+    },
+    "recovery": {
+      "once": "Elle n’est affichée que cette fois. Gardez-la ailleurs que sur ce téléphone et le serveur, par exemple dans un gestionnaire de mots de passe ou sur papier."
+    },
+    "devices": {
+      "oldCopy": "Probablement cet appareil avant la réinstallation. Vu pour la dernière fois : {{when}}. Déconnectez-le si vous ne l’utilisez plus.",
+      "oldCopyToast": "Une ancienne copie de cet appareil est toujours connectée à votre serveur."
+    },
+    "disconnect": {
+      "waiting_one": "{{count}} modification n’a pas atteint le serveur et sera perdue.",
+      "waiting_other": "{{count}} modifications n’ont pas atteint le serveur et seront perdues."
+    },
+    "sendLater": {
+      "server": "Votre serveur l’envoie, même si ce téléphone est éteint."
+    },
+    "toast": {
+      "signed_out": "Votre serveur a déconnecté cet appareil."
+    },
+    "errors": {
+      "unreachable": "Ce serveur ne répond pas. Vérifiez qu’il fonctionne et que cet appareil est sur le même réseau.",
+      "signed_out": "Le serveur a déconnecté cet appareil. Connectez-vous de nouveau.",
+      "other_server": "Ce n’est pas le serveur auquel cet appareil est connecté. Utilisez un code ou un lien du bon serveur, ou déconnectez-vous d’abord."
+    },
+    "otherServer": {
+      "body": "Le serveur à l’adresse {{url}} n’est pas celui auquel cet appareil était connecté. La synchronisation est arrêtée et rien ne lui a été envoyé. Les modifications qui n’ont pas atteint votre serveur sont gardées sur cet appareil."
+    }
   }
 }

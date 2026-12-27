@@ -7,15 +7,15 @@ the App Store guidelines of October 16, 2026 and Google Play's help pages, on De
 
 These stop a release, whatever else is ready.
 
-1. **The phone build has no mail backend yet.** `src-tauri/src/lib.rs` registers plugins and no commands, so adding a
-   real account can't work. Apple 2.1(a) refuses incomplete apps. The demo doesn't replace that.
+1. **The app needs the person's own server.** Without one there is only the demo, so the reviewer needs a test server
+   with a test mailbox and its login. The first screen says so.
 2. **Google and Microsoft sign-in need client IDs in the build.** Without them those two rows end in "not set up in
    this version". Google also has to verify the app for full mail access (its restricted scopes).
 3. **The privacy policy describes the desktop app.** It says "your computer" throughout and that the app checks GitHub
    for new versions. It has to cover phones, notifications and the keychain or keystore there, and say how to erase
    everything: Settings, Storage and backup. "Gemini", "OpenAI" and the other AI providers are only covered in general.
-4. **The camera is asked for in the manifest but not used.** It only reads the code of one's own server, and that entry is
-   hidden in store builds. Leave the permission and the scanner out of the build until the server is real.
+4. **The camera only reads the code of one's own server.** The app says so before the system asks. Typing the address
+   works too.
 5. **The words and links below need Dean's yes.**
 
 ## Links and addresses to confirm
@@ -35,9 +35,9 @@ All in `src/links.ts`. An empty one hides its row.
 | Rule | In the app |
 |---|---|
 | Apple 2.1(a), full access for the reviewer; Play, sign-in details | "Try the demo" on the first screen, one tap, no network. Apple accepts a built-in demo in place of an account only with prior approval, so also give the reviewer a real test mailbox, or ask for that approval first |
-| Apple 2.1(a), no placeholders | The connection to your own server is a stand-in. `VITE_SERVER=1` shows it; no store build sets that |
+| Apple 2.1(a), no placeholders | The connection to your own server is real. Sample mail shows only in the demo |
 | Apple 5.1.1(i), privacy policy inside the app | First screen, and Settings, About |
-| Apple 5.1.1(v) and Play, account deletion | The app has no accounts of its own. Removing a mail account: Settings, Accounts. Everything at once: Settings, Storage and backup, Erase everything |
+| Apple 5.1.1(v) and Play, account deletion | The app has no accounts of its own. Removing a mail account, from the server too: Settings, Accounts. Everything on this device: Settings, Storage and backup, Erase everything |
 | Same rule, open question | "Create a free account" leads to Emayler. Both stores count an app that sends people to a sign-up as creating accounts. If Emayler is ours in their eyes, it needs a way to delete that account; leaving only "Sign in" avoids the question |
 | Apple 5.1.2(i), third-party AI | A sheet with the provider's name, what goes there and why, before the first text leaves. One gate for every command, `src/ai/gate.ts`. Withdraw in Settings, AI |
 | Apple 5.1.2(i), no forced permissions | Notifications are asked for after the first account, with the reason, on a tap, and can be skipped |
@@ -46,13 +46,14 @@ All in `src/links.ts`. An empty one hides its row.
 | Apple 4.8, login services | Not needed: the exception for clients of mail services applies, and IMAP is there as another way in |
 | Apple 5.2.1, trademarks | Sample mail uses invented names, checked by `test/demo.test.ts`. The marks of Google, Microsoft and Emayler only appear beside their sign-in |
 | Play, AI-generated content | "Report this answer" under each answer of the assistant opens an email to support |
-| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages and `build/licences-android.json`. **Open:** seven of Google's libraries for the relay aren't free software and don't fit the AGPL-3.0, see `docs/notifications-android.md` |
+| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages and `build/licences-android.json`. **Open:** seven of Google's libraries for the relay aren't free software and don't fit the AGPL-3.0, so builds leave them out, see `docs/notifications-android.md` |
 
 ## To fill in at the stores
 
 - Apple privacy labels and Play's data safety form: the project collects nothing. Mail goes to the person's own
-  provider, and to an AI provider they set up and agreed to.
-- With Firebase in the build, Play's data safety form changes, also though it is off until someone picks the relay:
+  server, from there to their provider, and to an AI provider they set up and agreed to.
+- Only for a build with Google's libraries (`slimEmailGoogle=true`, off until its licence question is settled), Play's
+  data safety form also needs the following, though the relay is off until someone picks it:
   - "Device or other IDs": collected, optional, for app functionality. Firebase's installation ID and token go to Google
     and to the relay ([what Firebase collects](https://firebase.google.com/docs/android/play-data-disclosure)).
   - "App info and performance", other: the versions of the app and of Firebase, which Google gathers by itself.

@@ -23,7 +23,7 @@ has a control) and `test/settings-read.test.ts` (each one is read by something).
 
 | | Total | Works | Missing | Not on a phone |
 |---|---|---|---|---|
-| Backend commands | 178 | 133 | 13 | 32 |
+| Backend commands | 178 | 145 | 1 | 32 |
 | Command menu entries | 107 | 103 | 0 | 4 |
 
 Beyond commands: list rows show up to two labels, as on the desktop, by name where there is room and as a coloured
@@ -74,7 +74,7 @@ dot on a narrow list. The Layout page switches them off.
 | `cancel_send` | works |  |
 | `send_now` | works |  |
 | `save_draft` | works | Attachments keep only a file name until the native file picker exists |
-| `get_draft` | not on a phone | The desktop only uses it to move a draft into a window of its own; drafts here reopen with reopen_draft |
+| `get_draft` | works |  |
 | `reopen_draft` | works |  |
 | `delete_draft` | works |  |
 | `queue_send` | works |  |
@@ -148,18 +148,18 @@ dot on a narrow list. The Layout page switches them off.
 | `calendar_sync_now` | works |  |
 | `connect_contacts` | works |  |
 | `disconnect_contacts` | works |  |
-| `server_status` | missing | Comes with the connection to a server |
-| `server_check` | missing | Comes with the connection to a server |
-| `server_connect` | missing | Comes with the connection to a server |
-| `server_connect_link` | missing | Comes with the connection to a server |
-| `server_set_up` | missing | Comes with the connection to a server |
-| `server_recovery_key` | missing | Comes with the connection to a server |
-| `server_recovery_key_save` | missing | Comes with the connection to a server |
-| `server_recovery_key_confirm` | missing | Comes with the connection to a server |
-| `server_pairing_code` | missing | Comes with the connection to a server |
-| `server_devices` | missing | Comes with the connection to a server |
-| `server_revoke_device` | missing | Comes with the connection to a server |
-| `server_disconnect` | missing | Comes with the connection to a server |
+| `server_status` | works |  |
+| `server_check` | works |  |
+| `server_connect` | works |  |
+| `server_connect_link` | works |  |
+| `server_set_up` | works |  |
+| `server_recovery_key` | works |  |
+| `server_recovery_key_save` | not on a phone | The key is copied into a password manager; a plain file on a phone is the wrong place for it |
+| `server_recovery_key_confirm` | works |  |
+| `server_pairing_code` | works |  |
+| `server_devices` | works |  |
+| `server_revoke_device` | works |  |
+| `server_disconnect` | works |  |
 | `server_move_preview` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
 | `server_move_start` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |
 | `server_move_progress` | not on a phone | A phone starts empty and gets its mail from the server; it can't be one or move mail to one |

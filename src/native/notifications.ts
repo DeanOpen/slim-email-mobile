@@ -1,5 +1,4 @@
 import { DEMO } from "../demo/mode";
-import { STAND_IN } from "../state/server";
 import { isNative } from ".";
 
 /**
@@ -56,9 +55,9 @@ const android = /Android/i.test(globalThis.navigator?.userAgent ?? "");
 /** Whether there is something to subscribe for: not in the demo, and not on an iPhone, which has no native half yet. */
 export const HOLDS = !DEMO && (!isNative || android);
 /** The phone's side is really there. */
-export const NATIVE = isNative && !STAND_IN && android && !DEMO;
+export const NATIVE = isNative && android && !DEMO;
 /** For the browser and the stand-in server: how it looks when all is well. Never in the demo. */
-const preview: NotifyStatus = { allowed: true, stay: true, running: true, battery: false, google: true, servers: [] };
+const preview: NotifyStatus = { allowed: true, stay: true, running: true, battery: false, google: false, servers: [] };
 
 async function run<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   if (DEMO) throw new Error("The demo has no notifications");

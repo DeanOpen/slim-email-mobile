@@ -15,9 +15,6 @@ env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: always
   NDK_VERSION: 28.2.13676358
-  # Sample mail, until the mail engine is in the phone app. Then this goes, and
-  # so does --prerelease in release.yml.
-  VITE_MOCK: "1"
 
 jobs:
   build:
@@ -70,6 +67,9 @@ jobs:
 
       - name: Build
         run: pnpm tauri android build --apk --aab --target aarch64 --ci
+        env:
+          # Google's libraries don't fit the licence of this app: docs/notifications-android.md, "Licences".
+          ORG_GRADLE_PROJECT_slimEmailGoogle: "false"
 
       - name: Remove the signing key
         if: always()

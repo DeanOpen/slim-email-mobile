@@ -231,7 +231,10 @@
     "emptyTitle": "Không có thư nào đang chờ",
     "emptyBody": "Thư bạn hẹn giờ gửi sẽ nằm ở đây cho đến lúc gửi.",
     "loadFailed": "Không tải được hộp thư đi",
-    "loadFailedHint": "Hãy thử lại sau giây lát."
+    "loadFailedHint": "Hãy thử lại sau giây lát.",
+    "waitingGroup": "Chưa tới máy chủ",
+    "waitsHere": "Thư này chỉ có trên thiết bị này. Máy chủ sẽ gửi sau khi nhận được, nên hãy mở lại Slim Email khi có mạng.",
+    "changes_other": "{{count}} thay đổi chưa tới máy chủ của bạn."
   },
   "settings": {
     "shared": "Mọi thiết bị của bạn",
@@ -277,7 +280,7 @@
       "about": "Giới thiệu"
     },
     "detail": {
-      "direct": "Trực tiếp",
+      "direct": "Chưa kết nối",
       "server": "Đã kết nối",
       "ai": "Sẵn sàng",
       "aiOff": "Chưa thiết lập",
@@ -446,43 +449,35 @@
       "retentionHint": "Chỉ dùng nhà cung cấp không lưu thư của bạn và không dùng thư để huấn luyện."
     },
     "server": {
-      "preview": "Bản xem trước thiết kế. Chưa có máy chủ nên không có gì rời khỏi thiết bị này.",
-      "directTitle": "Trực tiếp",
-      "directBody": "Thiết bị này tự kết nối với nhà cung cấp thư của bạn.",
-      "fact1": "Thư hẹn giờ chờ đến lần mở ứng dụng kế tiếp. Ứng dụng không gửi được khi đang đóng.",
-      "fact2": "Thư mới về khi bạn mở ứng dụng.",
-      "fact3": "Cài đặt, thư tạm ẩn và bản nháp chỉ nằm trên thiết bị này.",
       "connect": "Kết nối máy chủ của bạn",
       "connected": "Đã kết nối với {{name}}",
       "signedIn": "Đăng nhập với tên {{user}}",
       "lastSync": "Đồng bộ lần cuối",
-      "justNow": "Vừa xong",
       "waiting": "Đang chờ tải lên",
       "nothing": "Không có gì",
       "syncNow": "Đồng bộ ngay",
-      "synced": "Mọi thứ đã được cập nhật",
       "safety": "Kết nối và ổ đĩa của máy chủ đều được mã hóa. Người kiểm soát máy đó vẫn có thể đọc thư của bạn.",
       "identity": "Xác thực máy chủ",
-      "byCode": "Khớp bằng mã",
+      "byCode": "Chứng chỉ riêng, đã kiểm tra",
       "byHttps": "Chứng chỉ tin cậy",
       "devices": "Thiết bị",
       "thisDevice": "Thiết bị này",
-      "desktop": "Slim Email trên Mac",
-      "desktopSeen": "Hoạt động 2 giờ trước",
-      "tablet": "Máy tính bảng",
-      "tabletSeen": "Hoạt động hôm qua",
       "addDevice": "Thêm thiết bị",
       "addDeviceText": "Trên thiết bị mới, mở Slim Email, chọn Máy chủ riêng của bạn rồi quét mã này.",
-      "addDevicePreview": "Mã sẽ hiện ở đây khi có máy chủ.",
       "signOutDevice": "Đăng xuất {{name}}",
       "signedOut": "Đã đăng xuất {{name}}",
       "offline": "Thư giữ trên thiết bị này",
-      "offlineHint": "Thư cũ hơn được tải khi bạn mở. Vẫn tìm được mọi chủ đề và người gửi.",
-      "days": "{{n}} ngày",
-      "year": "1 năm",
-      "disconnect": "Ngắt kết nối",
-      "disconnectHint": "Thiết bị này trở lại chế độ Trực tiếp. Thư trên máy chủ vẫn còn đó.",
-      "disconnected": "Đã ngắt kết nối khỏi máy chủ"
+      "disconnect": "Ngắt kết nối thiết bị này",
+      "disconnectHint": "Xóa thư và cài đặt khỏi thiết bị này. Chúng vẫn còn trên máy chủ và các thiết bị khác của bạn.",
+      "offTitle": "Chưa kết nối",
+      "offBody": "Thư của bạn đến từ máy chủ của riêng bạn. Hãy kết nối để xem thư ở đây.",
+      "changes_other": "{{count}} thay đổi",
+      "never": "Chưa",
+      "offlineText": "Toàn bộ thư trong 90 ngày gần nhất, được mã hóa. Thư cũ hơn được tải khi bạn mở.",
+      "disconnectConfirm": "Chạm lần nữa để ngắt kết nối",
+      "leaving": "Đang ngắt kết nối",
+      "revokeConfirm": "Chạm lần nữa để đăng xuất {{name}}",
+      "newLink": "Kết nối bằng mã hoặc liên kết mới"
     }
   },
   "set": {
@@ -736,34 +731,43 @@
   "onboarding": {
     "welcome": {
       "text": "Thư và lịch trong một ứng dụng nhanh. Thư của bạn không bao giờ đi qua chúng tôi.",
-      "add": "Thêm tài khoản email",
-      "server": "Dùng máy chủ riêng",
-      "demo": "Dùng thử"
+      "server": "Kết nối máy chủ của bạn",
+      "demo": "Dùng thử",
+      "needs": "Trên điện thoại, Slim Email lấy thư từ máy chủ của riêng bạn. Bạn có thể bật máy chủ từ Slim Email trên máy tính."
     },
     "server": {
       "title": "Kết nối máy chủ của bạn",
       "body": "Quét mã hiện trong Slim Email trên máy tính. Mã này đăng nhập cho thiết bị và kiểm tra xem máy chủ có đúng là của bạn không.",
-      "address": "Địa chỉ máy chủ",
+      "address": "Địa chỉ hoặc liên kết máy chủ",
       "placeholder": "mail.example.com",
       "find": "Tiếp tục",
       "scan": "Quét mã",
-      "orType": "Hoặc nhập địa chỉ rồi đăng nhập",
-      "empty": "Hãy nhập địa chỉ máy chủ của bạn.",
-      "invalid": "Đây có vẻ không phải là địa chỉ. Hãy thử dạng như mail.example.com.",
-      "insecure": "Địa chỉ này không được mã hóa. Hãy dùng địa chỉ bắt đầu bằng https, hoặc quét mã.",
-      "notFound": "Không có máy chủ nào ở đó trả lời với chứng chỉ mà thiết bị này tin cậy. Hãy kiểm tra địa chỉ, hoặc quét mã.",
-      "preview": "Bản xem trước thiết kế. Chưa có máy chủ nên những gì bạn nhập ở đây không được gửi đi.",
+      "orType": "Hoặc nhập địa chỉ",
+      "empty": "Hãy nhập địa chỉ máy chủ của bạn, hoặc quét mã.",
       "signInTitle": "Đăng nhập vào {{name}}",
       "safety": "Kết nối và ổ đĩa của máy chủ đều được mã hóa. Người kiểm soát máy đó vẫn có thể đọc thư của bạn.",
-      "user": "Email hoặc tên người dùng",
+      "user": "Tên người dùng",
       "password": "Mật khẩu",
       "show": "Hiện mật khẩu",
       "hide": "Ẩn mật khẩu",
       "signIn": "Đăng nhập",
       "change": "Dùng máy chủ khác",
-      "wrong": "Tên và mật khẩu không khớp. Hãy kiểm tra cả hai rồi thử lại.",
       "missing": "Hãy điền cả hai ô để đăng nhập.",
-      "badCode": "Mã này không phải của Slim Email, hoặc không có chứng chỉ để kiểm tra. Hãy hiện mã mới trên máy tính."
+      "badCode": "Đây không phải mã của Slim Email. Hãy hiện mã mới trên máy tính.",
+      "confirmTitle": "Kết nối với {{name}}?",
+      "confirmBody": "Thiết bị sẽ đăng nhập vào máy chủ đó. Chỉ tiếp tục nếu mã hoặc liên kết là từ máy chủ của chính bạn.",
+      "matched": "Chứng chỉ của máy chủ khớp với mã.",
+      "trusted": "Chứng chỉ của máy chủ đáng tin cậy.",
+      "fingerprint": "Chứng chỉ",
+      "connect": "Kết nối",
+      "connecting": "Đang kết nối. Tài khoản và cài đặt về trước, sau đó là thư.",
+      "checkTitle": "Kiểm tra xem đây có phải máy chủ của bạn",
+      "checkBody": "{{name}} tự tạo chứng chỉ, nên chỉ địa chỉ thì chưa đủ để biết đó là máy chủ của bạn. Quét mã là cách an toàn nhất. Hoặc so sánh dãy dưới đây với mục Cài đặt, Đồng bộ, Chứng chỉ máy chủ trong Slim Email trên máy tính.",
+      "checkSame": "Tôi đã so sánh và mọi ký tự đều giống nhau",
+      "homeTitle": "Cho phép truy cập mạng trong nhà",
+      "homeBody": "Máy chủ này nằm trong mạng của bạn. Android sẽ hỏi trước khi cho ứng dụng kết nối với thiết bị trong mạng. Slim Email chỉ kết nối với máy chủ của bạn.",
+      "homeOff": "Nếu không được phép, Slim Email không thể kết nối máy chủ trong mạng nhà bạn. Hãy cho phép trong phần Quyền của cài đặt điện thoại.",
+      "setupTitle": "Thiết lập {{name}}"
     },
     "link": {
       "title": "Vừa cài lại, hoặc không quét được?",
@@ -851,7 +855,7 @@
   },
   "erase": {
     "title": "Xóa tất cả",
-    "about": "Xóa khỏi thiết bị này mọi tài khoản cùng thư, tệp và thông tin đăng nhập, bản nháp chưa gửi, khóa AI và những gì bạn đã viết trong Cài đặt. Thư của bạn vẫn còn ở nhà cung cấp.",
+    "about": "Đăng xuất thiết bị này và xóa mọi thứ khỏi đó: thư, tệp, bản nháp và cài đặt. Những gì chưa tới máy chủ sẽ mất. Thư và tài khoản vẫn còn trên máy chủ của bạn.",
     "action": "Xóa tất cả trên thiết bị này",
     "confirm": "Chạm lần nữa để xóa",
     "busy": "Đang xóa"
@@ -990,5 +994,45 @@
     "notYet": "Trước tiên hãy cho phép thông báo trong Cài đặt.",
     "everywhere": "Thư mới trên mọi thiết bị",
     "everywhereNote": "Điện thoại này chỉ làm theo khi bạn chọn “Giống các thiết bị khác của tôi” ở trên."
+  },
+  "start": {
+    "lostTitle": "Không mở được thư trên điện thoại này",
+    "lostBody": "Khóa bảo vệ thư đã mất, chẳng hạn sau khi sửa máy. Thư của bạn vẫn còn trên máy chủ. Hãy bắt đầu lại và kết nối lần nữa.",
+    "failedTitle": "Slim Email không khởi động được",
+    "failedBody": "Không có gì bị xóa. Hãy thử lại, hoặc khởi động lại điện thoại.",
+    "over": "Bắt đầu lại",
+    "overConfirm": "Chạm lần nữa để xóa bản sao trên thiết bị này"
+  },
+  "attachment": {
+    "noApp": "Không có ứng dụng nào trên điện thoại này mở được tệp. Bạn có thể lưu hoặc chia sẻ tệp."
+  },
+  "serverWords": {
+    "connect": {
+      "setupCodeHint": "Máy chủ hiện mã này khi khởi động lần đầu."
+    },
+    "recovery": {
+      "once": "Khóa chỉ hiển thị lần này. Hãy cất ở nơi khác ngoài điện thoại này và máy chủ, ví dụ trong trình quản lý mật khẩu hoặc viết ra giấy."
+    },
+    "devices": {
+      "oldCopy": "Có lẽ là thiết bị này trước khi cài lại. Hoạt động lần cuối {{when}}. Hãy đăng xuất nếu bạn không còn dùng.",
+      "oldCopyToast": "Một bản cũ của thiết bị này vẫn đang đăng nhập vào máy chủ của bạn."
+    },
+    "disconnect": {
+      "waiting_other": "{{count}} thay đổi chưa tới máy chủ và sẽ mất."
+    },
+    "sendLater": {
+      "server": "Máy chủ của bạn sẽ gửi, kể cả khi điện thoại này tắt."
+    },
+    "toast": {
+      "signed_out": "Máy chủ của bạn đã đăng xuất thiết bị này."
+    },
+    "errors": {
+      "unreachable": "Máy chủ này không trả lời. Hãy kiểm tra máy chủ đang chạy và thiết bị này ở cùng mạng.",
+      "signed_out": "Máy chủ đã đăng xuất thiết bị này. Hãy đăng nhập lại.",
+      "other_server": "Đây không phải máy chủ mà thiết bị này đang kết nối. Hãy dùng mã hoặc liên kết của đúng máy chủ, hoặc ngắt kết nối trước."
+    },
+    "otherServer": {
+      "body": "Máy chủ tại {{url}} không phải máy chủ mà thiết bị này đã kết nối. Đã dừng đồng bộ và không gửi gì tới đó. Những thay đổi chưa tới máy chủ của bạn được giữ trên thiết bị này."
+    }
   }
 }
