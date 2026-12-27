@@ -1,27 +1,35 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import "../src/i18n/mobile";
 
 const native = vi.hoisted(() => ({ order: [] as string[], server: null as Record<string, unknown> | null, client: null as unknown, battery: false }));
 // Whichever connection the app has: only its shape matters here.
 vi.mock("../src/state/server", () => ({ STAND_IN: false, serverClient: () => native.client }));
 vi.mock("../src/native/notifications", () => ({
   HOLDS: true,
+  NATIVE: false,
   notify: {
     setServer: async (s: Record<string, unknown>) => { native.order.push("phone"); native.server = s; },
+    joinRelay: async (_id: string, relay: string, key: string) => {
+      native.order.push(`join ${relay} ${key}`);
+      if (relay.includes("broken")) throw new Error('{"code":"relay_unreachable","message":"no"}');
+      return { relay, relayAddress: "sealed", publicKey: "BPk" };
+    },
+    leaveRelay: async () => void native.order.push("leave"),
     removeServer: async () => void native.order.push("phone stops"),
     status: async () => {
       native.order.push("status");
       const servers = native.server ? [{ ...native.server, state: "connected", lastContact: 0 }] : [];
-      return { allowed: true, stay: true, running: true, battery: native.battery, servers };
+      return { allowed: true, stay: true, running: true, battery: native.battery, google: true, servers };
     },
   },
 }));
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
-const { due, subscribe, unsubscribe, keepSubscribed, startNotifying, useUnable } = await import("../src/state/subscription");
+const { due, subscribe, unsubscribe, keepSubscribed, relayLost, startNotifying, useRelay, useUnable } = await import("../src/state/subscription");
 type Status = Parameters<typeof due>[0];
 
 const client = (proven = true, fail = false) => ({
-  id: "s1", name: "Home", url: "https://mail.example", certificate: "ab",
+  id: "s1", name: "Home", url: "https://mail.example", certificate: "ab", key: "3b",
   prove: async () => { native.order.push("prove"); return proven; },
   request: vi.fn(async (method: string) => {
     native.order.push(method);
@@ -36,26 +44,27 @@ beforeEach(() => {
   native.client = null;
   native.battery = false;
   useUnable.setState({ ids: [] });
+  useRelay.setState({ failingSince: null, error: null });
 });
 
 describe("the subscription of this device", () => {
   it("proves the server before the sign-in goes there, then tells the phone", async () => {
-    await subscribe(client(), { show: "sender", announced: [2] }, [{ id: 2, email: "a@b.example" }]);
+    await subscribe(client(), { show: "sender", announced: [2], relay: null }, [{ id: 2, email: "a@b.example" }]);
     expect(native.order).toEqual(["prove", "PUT", "phone"]);
     expect(native.server).toEqual({
       id: "s1", name: "Home", url: "https://mail.example", certificate: "ab", token: "n_1", cursor: 5, pingSeconds: 90,
-      show: "sender", announced: [2], accounts: [{ id: 2, name: "a@b.example" }],
+      show: "sender", announced: [2], relay: null, accounts: [{ id: 2, name: "a@b.example" }],
     });
   });
 
   it("gives another server at the address nothing", async () => {
-    await expect(subscribe(client(false), { show: "full", announced: null }, [])).rejects.toThrow();
+    await expect(subscribe(client(false), { show: "full", announced: null, relay: null }, [])).rejects.toThrow();
     expect(native.order).toEqual(["prove"]);
   });
 
   it("doesn't start for a server that can't send any", async () => {
     const asked = vi.fn(() => Promise.reject(new Error('{"code":"wrong_state","message":"no"}')));
-    await subscribe({ ...client(), request: asked as never }, { show: "full", announced: null }, []);
+    await subscribe({ ...client(), request: asked as never }, { show: "full", announced: null, relay: null }, []);
     expect(native.order).toEqual(["prove", "phone stops"]);
     expect(native.server).toBeNull();
     expect(useUnable.getState().ids).toEqual(["s1"]);
@@ -80,7 +89,7 @@ describe("the subscription of this device", () => {
   });
 
   it("says so when anything else goes wrong", async () => {
-    await expect(subscribe(client(true, true), { show: "full", announced: null }, [])).rejects.toThrow("gone");
+    await expect(subscribe(client(true, true), { show: "full", announced: null, relay: null }, [])).rejects.toThrow("gone");
     expect(native.server).toBeNull();
   });
 
@@ -89,8 +98,69 @@ describe("the subscription of this device", () => {
     expect(native.order).toEqual(["phone stops", "DELETE"]);
   });
 
+  describe("through a relay", () => {
+    const relayed = { show: "full", announced: null, relay: "https://relay.example" } as const;
+
+    it("registers there, then tells the server in one request, then the phone", async () => {
+      const c = client();
+      await subscribe(c, relayed, []);
+      expect(native.order).toEqual(["prove", "join https://relay.example 3b", "PUT", "phone"]);
+      expect((c.request as unknown as ReturnType<typeof vi.fn>).mock.calls[0][2]).toEqual({
+        transport: "relay", relay: "https://relay.example", relayAddress: "sealed", publicKey: "BPk", platform: "android", show: "full", accounts: null,
+      });
+      expect(native.server?.relay).toBe("https://relay.example");
+    });
+
+    it("changes nothing when the relay doesn't work, and says why", async () => {
+      await expect(subscribe(client(), { ...relayed, relay: "broken.example" }, [])).rejects.toThrow(/relay/i);
+      expect(native.order).toEqual(["prove", "join https://broken.example 3b"]);
+    });
+
+    it("isn't used without the server's key", async () => {
+      await expect(subscribe({ ...client(), key: undefined }, relayed, [])).rejects.toThrow();
+      expect(native.order).toEqual(["prove"]);
+    });
+
+    it("signs off at the relay when the server didn't take it", async () => {
+      await expect(subscribe(client(true, true), relayed, [])).rejects.toThrow("gone");
+      expect(native.order.slice(-2)).toEqual(["PUT", "leave"]);
+      expect(native.server).toBeNull();
+    });
+
+    it("stays the person's choice when it is renewed, also when that fails", async () => {
+      native.client = client();
+      await subscribe(native.client as never, relayed, []);
+      await keepSubscribed([]);
+      expect(native.server?.relay).toBe("https://relay.example");
+      native.server = { ...native.server, relay: "https://broken.example" };
+      await expect(keepSubscribed([])).rejects.toThrow();
+      expect(native.server.relay).toBe("https://broken.example");
+      expect(useRelay.getState().error).toMatch(/relay/i);
+    });
+
+    it("isn't undone by the app subscribing at the same time", async () => {
+      native.client = client();
+      await Promise.all([keepSubscribed([]), subscribe(native.client as never, relayed, [])]);
+      expect(native.server?.relay).toBe("https://relay.example");
+    });
+
+    it("never leads to the question about the battery", async () => {
+      native.client = client();
+      await expect(startNotifying([], "https://relay.example")).resolves.toBe(false);
+      expect(native.order).not.toContain("status");
+    });
+
+    it("asks the server how it goes", async () => {
+      const says = (answer: () => Promise<unknown>) => ({ ...client(), request: answer as never });
+      await expect(relayLost(says(async () => ({ failingSince: 5 })))).resolves.toBe(false);
+      expect(useRelay.getState().failingSince).toBe(5);
+      await expect(relayLost(says(() => Promise.reject(new Error('{"code":"not_found","message":""}'))))).resolves.toBe(true);
+      await expect(relayLost(says(() => Promise.reject(new Error('{"code":"unreachable","message":""}'))))).resolves.toBe(false);
+    });
+  });
+
   const status = (state: string | null, allowed = true) => ({
-    allowed, stay: true, running: true, battery: true,
+    allowed, stay: true, running: true, battery: true, google: true,
     servers: state ? [{ id: "s1", name: "Home", state, lastContact: 0, show: "full", announced: null }] : [],
   }) as Status;
   const hour = 3_600_000, now = 100 * hour;

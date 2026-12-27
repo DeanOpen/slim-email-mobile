@@ -18,4 +18,7 @@
     <string name="sn_test_title">Thông báo thử</string>
     <string name="sn_test">Thông báo từ %1$s đến được thiết bị này</string>
     <string name="sn_and">%1$s và %2$s</string>
+    <string name="sn_many">Có thư mới</string>
+    <string name="sn_meetings">Cuộc họp</string>
+    <string name="sn_meeting">Cuộc họp</string>
 </resources>

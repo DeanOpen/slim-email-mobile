@@ -5,6 +5,7 @@
 // Installs only the test app (email.slim.notifications.test). It restarts the
 // emulator once, so never point it at one that is in use, nor at a phone.
 import { execFileSync } from "node:child_process";
+import { createCipheriv, createECDH, hkdfSync } from "node:crypto";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -44,6 +45,15 @@ const shown = () => {
 };
 const mail = () => shown().filter((x) => x.tag?.includes("/") && !x.tag.endsWith("/all"));
 const line = () => shown().find((x) => x.tag === "null" || !x.tag)?.title ?? "";
+
+/** As the server does it: its docs/notifications.md, "Relay on the wire", 5. */
+const seal = (to, letter) => {
+  const once = createECDH("prime256v1"), theirs = Buffer.from(to, "base64url");
+  const mine = once.generateKeys();
+  const key = Buffer.from(hkdfSync("sha256", once.computeSecret(theirs), Buffer.concat([mine, theirs]), "slim-notification-1", 32));
+  const cipher = createCipheriv("aes-256-gcm", key, Buffer.alloc(12));
+  return Buffer.concat([mine, cipher.update(JSON.stringify(letter).padEnd(2048)), cipher.final(), cipher.getAuthTag()]).toString("base64url");
+};
 
 let failed = 0;
 const check = (name, ok, detail = "") => {
@@ -209,12 +219,47 @@ try {
   home();
   check("speaks the app's language", await connected(one) && await until(() => line() === "Đã kết nối với Home"), line());
 
+  // Through a relay, without Google: the key a server would get, and what Firebase would hand over.
+  const said = (what) => until(() => new RegExp(`${what} (.*)`).exec(shell("logcat -d -s SlimTest"))?.[1], 10);
+  tell("google");
+  console.log(`note Google Play services: ${await said("google")}`);
+  tell("server", { id: "far", name: "Far", url: "https://10.0.2.2:1", token: "none", cursor: 1, pingSeconds: 45, relay: "https://relay.example", accounts: { 1: "far@example.com" } });
+  tell("key", { id: "far" });
+  const key = await said("key");
+  check("a key pair for the relay, in the keystore", key && (sdk < 31 || /inKeystore=true/.test(key)), key);
+  const push = (message, server = "far") => tell("push", { c: seal(key.split(" ")[0], { server, subscription: "s", message }) });
+  const far = (n, more = {}) => ({ type: "show", cursor: n, key: `f${n}`, account: 1, thread: n, message: n, title: `Far ${n}`, body: "Hello", at: Date.now(), ...more });
+  push(far(1));
+  check("opens and shows what came through the relay", await until(() => mail().some((x) => x.title === "Far 1" && x.channel === "far/1")), mail().slice(0, 3));
+  push({ type: "clear", cursor: 2, keys: ["f1", "f3"] });
+  check("takes it away again", await until(() => !mail().some((x) => x.title === "Far 1")));
+  push(far(3));
+  push(far(4), "someone-else");
+  push(far(5));
+  check("and only shows what is new and meant for it", await until(() => mail().some((x) => x.title === "Far 5")) && !mail().some((x) => /Far [34]/.test(x.title)), mail().slice(0, 4));
+  check("no stream is held for it", line().includes("Home") && !line().includes("Far"), line());
+  tell("remove", { id: "far" });
+
+  // Meetings
+  const meeting = (name, inMs, startsIn) => ({ key: name, title: name, start: Date.now() + startsIn, end: Date.now() + startsIn + 1_800_000, at: Date.now() + inMs });
+  const soon = meeting("Soon", 20_000, 620_000), later = meeting("After the restart", 90_000, 1_200_000), gone = meeting("Called off", 20_000, 620_000);
+  const meets = (name) => shown().some((x) => x.title === name && x.channel === "meetings");
+  tell("meet", { all: [soon, later, gone] });
+  tell("meet", { all: [soon, later] });
+  check("reminds before a meeting", await until(() => meets("Soon"), 60), shown().slice(0, 3));
+  check("not of one that was called off", !meets("Called off"));
+  tell("meet", { all: [later] });
+  check("takes the reminder back when the meeting goes", await until(() => !meets("Soon")));
+  shell("cmd alarm set-timezone Pacific/Auckland");
+  check("the zone change leaves the rest in place", !meets("After the restart"));
+
   if (process.argv[3] !== "--no-restart") {
     const times2 = one.state.opened;
     adb("reboot");
     adb("wait-for-device");
     await until(() => quiet(() => shell("getprop sys.boot_completed")).trim() === "1", 180);
     check("starts by itself after the phone restarts", await until(() => one.state.opened > times2 && one.state.stream, 120));
+    check("and still reminds of the meeting", await until(() => meets("After the restart"), 240), shown().slice(0, 3));
   }
 } finally {
   quiet(() => shell("cmd connectivity airplane-mode disable; dumpsys deviceidle unforce; dumpsys battery reset"));

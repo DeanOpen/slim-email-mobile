@@ -939,10 +939,35 @@
       "replaced": "休息中",
       "resting": "每 15 分钟",
       "blocked": "未允许",
-      "unable": "不可用"
+      "unable": "不可用",
+      "relayed": "通过 Google"
     },
     "unableHint": "此服务器暂时无法发送通知。",
     "asleep": "设备休眠时也能收到新邮件",
-    "how": "一条静音通知会显示 Slim Email 已连接到你的服务器。你可以在设置中关闭它。"
+    "how": "一条静音通知会显示 Slim Email 已连接到你的服务器。你可以在设置中关闭它。",
+    "relayErrors": {
+      "relay_address": "请输入以 https:// 开头的地址，域名后不要有其他内容。",
+      "relay_unreachable": "中继没有响应。",
+      "relay_invalid": "此地址没有中继。",
+      "relay_not_offered": "此中继不支持 Android。",
+      "relay_busy": "中继繁忙，请稍后再试。",
+      "relay_no_google": "此设备没有 Google Play 服务。",
+      "relay_google": "Google 未能注册此设备，请稍后再试。",
+      "relay_no_key": "请更新你的服务器以使用中继。"
+    },
+    "way": "接收方式",
+    "ways": {
+      "direct": "直接来自你的服务器",
+      "relay": "通过 Google"
+    },
+    "relay": "中继",
+    "relayWhy": "由 Google 唤醒你的设备，Slim Email 无需保持自己的连接。Google 和中继知道通知何时到达，但不知道其中的内容。",
+    "relayOwn": "如果你运行自己的中继，请输入它的地址。",
+    "relayTrouble": "中继出现问题",
+    "relayFailing": "自 {{time}} 起未接收任何内容。",
+    "goDirect": "改用直连",
+    "nowDirect": "通知现在直接来自你的服务器。",
+    "untitled": "会议",
+    "meetingLate": "设备休眠时可能会晚几分钟。"
   }
 }

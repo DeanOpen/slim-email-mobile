@@ -28,23 +28,44 @@ class Store private constructor(context: Context) {
     var language: String? = null
         private set
 
+    /** Where this device is registered, when some server goes through a relay. */
+    var push: Push? = null
+        private set
+    private val keys = HashMap<String, Key>()
+    private var recent = Recent()
+
     init {
         try {
             val saved = JSONObject(file.readFully().toString(Charsets.UTF_8))
             stay = saved.getBoolean("stay")
             language = if (saved.isNull("language")) null else saved.getString("language")
             val list = saved.getJSONArray("servers")
-            for (i in 0 until list.length()) Server.of(list.getJSONObject(i), Vault::open).let { servers[it.id] = it }
+            for (i in 0 until list.length()) Server.of(list.getJSONObject(i)) { Vault.open(it) }.let { servers[it.id] = it }
+            saved.optJSONObject("push")?.let { p ->
+                Vault.open(p.getString("token"))?.let { push = Push(p.getString("relay"), Project.of(p.getJSONObject("project")), it) }
+            }
+            saved.optJSONObject("keys")?.let { all ->
+                all.keys().forEach { id ->
+                    val k = all.getJSONObject(id)
+                    keys[id] = Key(Base64.decode(k.getString("public"), Base64.NO_WRAP), if (k.isNull("sealed")) null else k.getString("sealed"))
+                }
+            }
+            recent = Recent.of(saved.optJSONObject("recent"))
         } catch (_: FileNotFoundException) {
             // The first start.
         } catch (error: Exception) {
             // The app subscribes again when it starts.
             Log.w(TAG, "The saved servers can't be read: ${error.javaClass.simpleName}")
             servers.clear()
+            keys.clear()
+            push = null
         }
     }
 
     @Synchronized fun all(): List<Server> = servers.values.toList()
+
+    /** Those the service holds a stream to. */
+    fun direct() = all().filter { it.relay == null }
 
     @Synchronized fun put(server: Server) {
         servers[server.id] = server
@@ -52,7 +73,12 @@ class Store private constructor(context: Context) {
     }
 
     @Synchronized fun remove(id: String?) {
-        if (id == null) servers.clear() else servers.remove(id)
+        val gone = if (id == null) servers.keys + keys.keys else setOf(id)
+        gone.forEach {
+            servers.remove(it)
+            if (keys.remove(it) != null) Keys.forget(it)
+            recent.forget(it)
+        }
         save()
     }
 
@@ -70,9 +96,43 @@ class Store private constructor(context: Context) {
         save()
     }
 
+    // For the relay
+
+    @Synchronized fun key(server: String): Key? = keys[server]
+
+    @Synchronized fun put(server: String, key: Key) {
+        keys[server] = key
+        save()
+    }
+
+    @Synchronized fun joined(push: Push) {
+        this.push = push
+        save()
+    }
+
+    /** What was registered there doesn't work any more. */
+    @Synchronized fun leftRelay() {
+        push = null
+        staleRelay()
+    }
+
+    @Synchronized fun staleRelay() {
+        servers.replaceAll { _, it -> if (it.relay == null) it else it.copy(stopped = State.Subscribe) }
+        save()
+    }
+
+    /** Whether this message is new. */
+    @Synchronized fun fresh(server: String, message: Message.Queued): Boolean =
+        recent.take(server, message, System.currentTimeMillis()).also { save() }
+
     private fun save() {
         val all = JSONObject().put("stay", stay).put("language", language)
-            .put("servers", JSONArray().also { list -> servers.values.forEach { list.put(it.toJson(Vault::seal)) } })
+            .put("servers", JSONArray().also { list -> servers.values.forEach { list.put(it.toJson { text -> Vault.seal(text) }) } })
+            .put("push", push?.let { JSONObject().put("relay", it.relay).put("project", it.project.toJson()).put("token", Vault.seal(it.token)) })
+            .put("keys", JSONObject().also { all ->
+                keys.forEach { (id, key) -> all.put(id, JSONObject().put("public", Base64.encodeToString(key.publicKey, Base64.NO_WRAP)).put("sealed", key.sealed)) }
+            })
+            .put("recent", recent.toJson())
         val out = file.startWrite()
         try {
             out.write(all.toString().toByteArray())
@@ -90,7 +150,7 @@ class Store private constructor(context: Context) {
 }
 
 /** Encrypts with a key that stays in the phone's keystore. */
-private object Vault {
+internal object Vault {
     private const val NAME = "slim-email-notifications"
     private const val KIND = "AES/GCM/NoPadding"
     /** The last ones, so storing a cursor doesn't go to the keystore every time. */
@@ -110,20 +170,23 @@ private object Vault {
         }
     }
 
-    @Synchronized fun seal(text: String): String = sealed[text] ?: run {
+    /** Without [keep] it isn't remembered: for what is long or seldom needed. */
+    @Synchronized fun seal(text: String, keep: Boolean = true): String = sealed[text] ?: run {
         val cipher = Cipher.getInstance(KIND).apply { init(Cipher.ENCRYPT_MODE, key()) }
         val done = Base64.encodeToString(cipher.iv + cipher.doFinal(text.toByteArray()), Base64.NO_WRAP)
-        if (sealed.size > 8) sealed.clear()
-        sealed[text] = done
+        if (keep) {
+            if (sealed.size > 8) sealed.clear()
+            sealed[text] = done
+        }
         done
     }
 
     @Synchronized fun open(text: String): String? = try {
         val all = Base64.decode(text, Base64.NO_WRAP)
         val cipher = Cipher.getInstance(KIND).apply { init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, all, 0, 12)) }
-        String(cipher.doFinal(all, 12, all.size - 12)).also { sealed[it] = text }
+        String(cipher.doFinal(all, 12, all.size - 12)).also { if (it.length < 5000) sealed[it] = text }
     } catch (error: Exception) {
-        Log.w(TAG, "The token can't be opened: ${error.javaClass.simpleName}")
+        Log.w(TAG, "It can't be decrypted: ${error.javaClass.simpleName}")
         null
     }
 }

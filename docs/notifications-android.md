@@ -1,7 +1,7 @@
 # Notifications on Android
 
 New mail is announced by the person's own server, over a connection the phone holds open. No Firebase, no Google
-service, no other app. What the two sides say to each other is in the server's `docs/notifications.md`; this page is
+service, no other app. Whoever prefers it can have them through a relay and Firebase instead, see below. What the two sides say to each other is in the server's `docs/notifications.md`; this page is
 about the phone: `plugins/notifications`. Rules read on December 27, 2026.
 
 ## How it works
@@ -20,6 +20,55 @@ about the phone: `plugins/notifications`. Rules read on December 27, 2026.
   what waits by itself when that isn't allowed. WorkManager uses the same scheduler and would add a library.
 - There is no Archive, Mark read or Reply on the notification: the token can't do that, and it shouldn't.
 - The demo never reaches any of this: `src/native/notifications.ts` refuses, and so does `subscription.ts`.
+
+## The other way: a relay and Firebase
+
+For people who want no connection held on the phone. Off until picked, in setup or in Settings, and hidden without
+Google Play services or without the server's key (`ServerClient.key`).
+
+- `Relays.join` asks the relay for its Firebase project, starts Firebase with it, gives the relay the token, and returns
+  the sealed address and this phone's public key. The app sends those in one `PUT`, which replaces the old way.
+  Until the server says yes the old way stays.
+- No `google-services.json`. Firebase's automatic start, Analytics, data collection and delivery reports are off in the
+  manifest. Before a relay is picked nothing of Firebase runs.
+- `getToken` works with an app started at run time as long as it is the default one. Google is moving to installation
+  ids and supports [both][fcm-tokens]; we use tokens, so `firebase_messaging_installation_id_enabled` must stay out.
+- A message is one encrypted text. `Letter` opens it with a P-256 key made for each server: in the Android Keystore from
+  Android 12, before that encrypted by a keystore key. What is shown and cleared is the same code as for the stream.
+- `Recent` remembers a day: the same message can come twice, and "read elsewhere" can overtake its message.
+- Another relay: the new one is asked first, then Google forgets the old token, then this device registers anew. Google
+  also forgets the device when no server uses a relay any more.
+- When Google changes the token while the app is closed, a notification asks to open it: only the app is signed in.
+- When the relay or Google fails, Settings says what is wrong with "Go direct" beside it. It never changes by itself.
+- No service, no permanent notification and no battery question for this way.
+- Without Google's libraries: `slimEmailGoogle=false` in `gradle.properties`. The choice then never shows.
+
+### Licences
+
+Firebase itself is Apache 2.0. These seven, which it needs, are not free software. They come under the [Android SDK
+terms][sdk-terms], which forbid changing and passing on what isn't open source (3.4):
+`play-services-base`, `-basement`, `-tasks`, `-stats`, `-cloud-messaging`, `firebase-iid-interop`,
+`firebase-measurement-connector`.
+
+**They don't fit the AGPL-3.0**, which asks for the source of everything linked into the app under its own terms. Ways out:
+an additional permission under section 7 from everyone who holds copyright in the app and the engine; a build without
+them (F-Droid would need that one anyway); or a free client for Play services, as UnifiedPush [has one][up]. This isn't
+legal advice. Until it is decided, publish no build that contains them. Their own third-party notices would have to be
+shown in the app too.
+
+## Meeting reminders
+
+They never come from a server. While the app is open it hands the timed meetings of the next 30 days to `Reminders`
+(`src/state/reminders.ts`), again after every sync, change or deletion. The phone keeps them encrypted and sets one alarm
+at a time, also after a restart, an update, or a change of the clock or time zone. They work with both ways, and
+without a server. Rules as on the desktop: `meetingNotifyLeadMinutes`, nothing for whole days, cancelled or declined.
+
+- The alarms are inexact, so no permission for exact ones is asked. Android may deliver a far one up to an hour late
+  ([alarms][alarms]); in practice the delay grows with the wait, up to three quarters of it. So a far alarm is set early
+  enough to be in time even when late, and the last one at most 3 minutes ahead.
+- **How late:** about 2 minutes at most while the phone is in use or was put down recently. In deep sleep Android allows
+  one such alarm about every 9 minutes, so up to about 10. More than 10 minutes after the start it isn't shown.
+- **Limit:** a meeting added, moved or deleted elsewhere is only known once the app was opened and has synced.
 
 ## The service type: `specialUse`
 
@@ -69,7 +118,8 @@ for it too, with `ask_local_network`. A server with a public address, or reached
 3. **Battery exemption** (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). Play forbids asking directly unless the app's core
    function suffers. The published table accepts messaging apps that can't use FCM "because of technical dependency on
    another messaging service", or because Doze breaks their core function ([Doze][doze]). Email isn't named there.
-   Our case: the server is the person's own, and FCM would need one Google project that every server shares.
+   Our case: the server is the person's own, and reaching it straight needs no Google. **The relay weakens this:** a
+   reviewer can now say that the app can use FCM. Leave the permission out if they do.
 4. A store build without the server entry has no use for any of this. Leave the plugin out until the entry is on, or
    the reviewer sees permissions for something that isn't there.
 
@@ -101,4 +151,8 @@ without Tauri, as an app of its own. The emulator test restarts the emulator, so
 [doze]: https://developer.android.com/training/monitoring-device-state/doze-standby
 [lan]: https://developer.android.com/privacy-and-security/local-network-permission
 [play-fgs]: https://support.google.com/googleplay/android-developer/answer/13392821
+[fcm-tokens]: https://firebase.google.com/docs/cloud-messaging/manage-tokens
+[sdk-terms]: https://developer.android.com/studio/terms.html
+[up]: https://unifiedpush.org/kdoc/embedded_fcm_distributor/
+[alarms]: https://developer.android.com/develop/background-work/services/alarms
 [play-policy]: https://support.google.com/googleplay/android-developer/answer/16559646

@@ -33,7 +33,7 @@ configure<com.android.build.gradle.AppExtension> {
     }
     sourceSets.getByName("main") {
         manifest.srcFile("src/main/AndroidManifest.xml")
-        java.srcDirs("src/main/java", "../android/src/main/java")
+        java.srcDirs("src/main/java", "../android/src/main/java", "../android/src/google/java")
         java.filter.exclude("NotificationsPlugin.kt")
         res.srcDirs("../android/src/main/res")
     }
@@ -53,6 +53,11 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 dependencies {
     "implementation"("androidx.core:core-ktx:1.15.0")
     "implementation"("com.squareup.okhttp3:okhttp:5.5.1")
+    "implementation"("com.google.firebase:firebase-messaging:26.0.3")
+    "implementation"("com.google.firebase:firebase-common:23.0.0")
+    "implementation"("com.google.firebase:firebase-installations:20.0.0")
+    "implementation"("com.google.android.gms:play-services-basement:18.9.0")
+    "implementation"("com.google.android.gms:play-services-tasks:18.4.1")
     "testImplementation"("junit:junit:4.13.2")
     "testImplementation"("org.json:json:20250517")
     "testImplementation"("com.squareup.okhttp3:mockwebserver3:5.5.1")

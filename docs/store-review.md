@@ -46,12 +46,20 @@ All in `src/links.ts`. An empty one hides its row.
 | Apple 4.8, login services | Not needed: the exception for clients of mail services applies, and IMAP is there as another way in |
 | Apple 5.2.1, trademarks | Sample mail uses invented names, checked by `test/demo.test.ts`. The marks of Google, Microsoft and Emayler only appear beside their sign-in |
 | Play, AI-generated content | "Report this answer" under each answer of the assistant opens an email to support |
-| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages; the Android libraries of the plugins (AndroidX, ZXing, OkHttp, Okio; Apache 2.0) are still missing |
+| Licences | Settings, About, Open source licences. `pnpm licences` makes the list from the JavaScript and Rust packages and `build/licences-android.json`. **Open:** seven of Google's libraries for the relay aren't free software and don't fit the AGPL-3.0, see `docs/notifications-android.md` |
 
 ## To fill in at the stores
 
 - Apple privacy labels and Play's data safety form: the project collects nothing. Mail goes to the person's own
   provider, and to an AI provider they set up and agreed to.
+- With Firebase in the build, Play's data safety form changes, also though it is off until someone picks the relay:
+  - "Device or other IDs": collected, optional, for app functionality. Firebase's installation ID and token go to Google
+    and to the relay ([what Firebase collects](https://firebase.google.com/docs/android/play-data-disclosure)).
+  - "App info and performance", other: the versions of the app and of Firebase, which Google gathers by itself.
+  - Emails: only encrypted for the person's own phone, so neither Google nor the relay can read them.
+  - Encrypted in transit: yes. Deletion: turning the relay off tells Google to forget the ID and the token.
+  - The privacy policy has to name Google and the relay, and that they see when a notification arrives.
+- Apple: nothing changes until the iPhone has notifications.
 - Encryption: the app only uses standard encryption (TLS). Answer the export question accordingly.
 - Notes for the reviewer: "Tap Try the demo on the first screen. It works offline, sends nothing, and shows mail,
   search, calendar, scheduled sending, translation and summaries. Exit demo is at the top of every screen." Add the

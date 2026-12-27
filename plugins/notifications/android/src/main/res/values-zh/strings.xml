@@ -18,4 +18,7 @@
     <string name="sn_test_title">测试通知</string>
     <string name="sn_test">来自 %1$s 的通知可以送达此设备</string>
     <string name="sn_and">%1$s 和 %2$s</string>
+    <string name="sn_many">有新邮件</string>
+    <string name="sn_meetings">会议</string>
+    <string name="sn_meeting">会议</string>
 </resources>

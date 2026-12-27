@@ -945,10 +945,35 @@
       "replaced": "En reposo",
       "resting": "Cada 15 minutos",
       "blocked": "No permitido",
-      "unable": "No disponible"
+      "unable": "No disponible",
+      "relayed": "A través de Google"
     },
     "unableHint": "Este servidor aún no puede enviar notificaciones.",
     "asleep": "Correo nuevo mientras el dispositivo duerme",
-    "how": "Una notificación silenciosa muestra que Slim Email está conectado a tu servidor. Puedes desactivarla en Ajustes."
+    "how": "Una notificación silenciosa muestra que Slim Email está conectado a tu servidor. Puedes desactivarla en Ajustes.",
+    "relayErrors": {
+      "relay_address": "Escribe una dirección que empiece por https:// y no tenga nada después del nombre.",
+      "relay_unreachable": "El relé no responde.",
+      "relay_invalid": "No hay ningún relé en esta dirección.",
+      "relay_not_offered": "Este relé no envía a Android.",
+      "relay_busy": "El relé está ocupado. Inténtalo de nuevo en un rato.",
+      "relay_no_google": "Este dispositivo no tiene los servicios de Google Play.",
+      "relay_google": "Google no registró este dispositivo. Inténtalo más tarde.",
+      "relay_no_key": "Actualiza tu servidor para usar un relé."
+    },
+    "way": "Cómo llegan",
+    "ways": {
+      "direct": "Directo desde tu servidor",
+      "relay": "A través de Google"
+    },
+    "relay": "Relé",
+    "relayWhy": "Google despierta tu dispositivo, así que Slim Email no necesita una conexión propia. Google y el relé saben cuándo llega una notificación, nunca lo que contiene.",
+    "relayOwn": "Si tienes tu propio relé, escribe su dirección.",
+    "relayTrouble": "El relé tiene un problema",
+    "relayFailing": "No ha aceptado nada desde {{time}}.",
+    "goDirect": "Usar directo",
+    "nowDirect": "Las notificaciones llegan ahora directo desde tu servidor.",
+    "untitled": "Reunión",
+    "meetingLate": "Puede llegar unos minutos tarde mientras el dispositivo duerme."
   }
 }

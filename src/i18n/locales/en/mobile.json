@@ -945,10 +945,35 @@
       "replaced": "Resting",
       "resting": "Every 15 minutes",
       "blocked": "Not allowed",
-      "unable": "Not available"
+      "unable": "Not available",
+      "relayed": "Through Google"
     },
     "unableHint": "This server can't send notifications yet.",
     "asleep": "New mail while your device sleeps",
-    "how": "A quiet notification shows that Slim Email is connected to your server. You can turn it off in Settings."
+    "how": "A quiet notification shows that Slim Email is connected to your server. You can turn it off in Settings.",
+    "relayErrors": {
+      "relay_address": "Enter an address that starts with https://, without anything after the name.",
+      "relay_unreachable": "The relay doesn't answer.",
+      "relay_invalid": "There is no relay at this address.",
+      "relay_not_offered": "This relay doesn't send to Android.",
+      "relay_busy": "The relay is busy. Try again in a while.",
+      "relay_no_google": "This device has no Google Play services.",
+      "relay_google": "Google didn't register this device. Try again later.",
+      "relay_no_key": "Update your server to use a relay."
+    },
+    "way": "How it arrives",
+    "ways": {
+      "direct": "Straight from your server",
+      "relay": "Through Google"
+    },
+    "relay": "Relay",
+    "relayWhy": "Google wakes your device, so Slim Email needs no connection of its own. Google and the relay learn when a notification arrives, never what is in it.",
+    "relayOwn": "If you run your own relay, enter its address.",
+    "relayTrouble": "The relay has a problem",
+    "relayFailing": "It has taken nothing since {{time}}.",
+    "goDirect": "Go direct",
+    "nowDirect": "Notifications come straight from your server now.",
+    "untitled": "Meeting",
+    "meetingLate": "Can be a few minutes late while the device sleeps."
   }
 }

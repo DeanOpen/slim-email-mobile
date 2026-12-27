@@ -26,6 +26,8 @@ data class Server(
     val stopped: State? = null,
     /** Wall clock. */
     val lastContact: Long = 0,
+    /** Its messages come through this relay, and no stream is held. */
+    val relay: String? = null,
 ) {
     /** Never in a log. */
     override fun toString() = "Server($id)"
@@ -35,7 +37,7 @@ data class Server(
         .put("token", seal(token)).put("cursor", cursor).put("ping", ping)
         .put("accounts", JSONObject().also { all -> accounts.forEach { (id, name) -> all.put(id.toString(), name) } })
         .put("show", show).put("announced", announced?.let(::JSONArray))
-        .put("stopped", stopped?.word).put("lastContact", lastContact)
+        .put("stopped", stopped?.word).put("lastContact", lastContact).put("relay", relay)
 
     companion object {
         /** [open] gives null for a token that can't be read any more, as when the key is gone. */
@@ -55,6 +57,7 @@ data class Server(
                 announced = j.optJSONArray("announced")?.let { a -> List(a.length()) { a.getLong(it) } },
                 stopped = if (token == null) State.Subscribe else State.of(if (j.isNull("stopped")) null else j.getString("stopped")),
                 lastContact = j.getLong("lastContact"),
+                relay = if (j.isNull("relay")) null else j.getString("relay"),
             )
         }
     }

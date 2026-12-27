@@ -11,7 +11,9 @@ export type LinkState =
   /** Only a new subscription helps. */
   | "subscribe" | "other" | "replaced"
   /** No connection is held: it looks every 15 minutes, or not at all. */
-  | "resting";
+  | "resting"
+  /** Through a relay, so there is no connection to speak of. */
+  | "relayed";
 export type Show = "full" | "sender" | "none";
 
 export interface Subscribed {
@@ -25,8 +27,13 @@ export interface Subscribed {
   show: Show;
   /** Accounts to announce; null for all of them. */
   announced: number[] | null;
+  /** The relay it goes through; null for straight from the server. */
+  relay: string | null;
   accounts: { id: number; name: string }[];
 }
+/** What the relay answered, for the person's server. */
+export interface Joined { relay: string; relayAddress: string; publicKey: string }
+export interface Reminder { key: string; title: string; place: string | null; start: number; end: number; at: number }
 export interface NotifyStatus {
   /** The system lets the app notify. */
   allowed: boolean;
@@ -35,33 +42,41 @@ export interface NotifyStatus {
   running: boolean;
   /** Android lets it work while the phone sleeps. */
   battery: boolean;
-  servers: { id: string; name: string; state: LinkState; lastContact: number; show: Show; announced: number[] | null }[];
+  /** Google Play services are there, which a relay needs. */
+  google: boolean;
+  servers: { id: string; name: string; state: LinkState; lastContact: number; show: Show; announced: number[] | null; relay: string | null }[];
 }
 
 const android = /Android/i.test(globalThis.navigator?.userAgent ?? "");
 /** Whether there is something to subscribe for: not in the demo, and not on an iPhone, which has no native half yet. */
 export const HOLDS = !DEMO && (!isNative || android);
-const native = isNative && !STAND_IN && android;
+/** The phone's side is really there. */
+export const NATIVE = isNative && !STAND_IN && android && !DEMO;
 /** For the browser and the stand-in server: how it looks when all is well. Never in the demo. */
-const preview: NotifyStatus = { allowed: true, stay: true, running: true, battery: false, servers: [] };
+const preview: NotifyStatus = { allowed: true, stay: true, running: true, battery: false, google: true, servers: [] };
 
 async function run<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   if (DEMO) throw new Error("The demo has no notifications");
-  if (native) return (await import("@tauri-apps/api/core")).invoke<T>(`plugin:notifications|${command}`, args);
+  if (NATIVE) {
+    // The plugin's errors come as an object; everyone here expects the words.
+    return (await import("@tauri-apps/api/core")).invoke<T>(`plugin:notifications|${command}`, args)
+      .catch((err: unknown) => { throw new Error(typeof err === "string" ? err : (err as { message?: string } | null)?.message ?? String(err)); });
+  }
   return pretend(command, args) as T;
 }
 
 function pretend(command: string, args: Record<string, unknown> = {}): unknown {
   const others = (id: unknown) => preview.servers.filter((x) => id != null && x.id !== id);
   if (command === "set_server") {
-    const { id, name, show, announced } = args as unknown as Subscribed;
-    preview.servers = [...others(id), { id, name, show, announced, state: "connected", lastContact: Date.now() }];
+    const { id, name, show, announced, relay } = args as unknown as Subscribed;
+    preview.servers = [...others(id), { id, name, show, announced, relay, state: relay ? "relayed" : "connected", lastContact: Date.now() }];
   } else if (command === "remove_server") preview.servers = others(args.id);
   else if (command === "set_options" && typeof args.stay === "boolean") preview.stay = args.stay;
+  else if (command === "join_relay") return { relay: args.relay, relayAddress: "preview", publicKey: "preview" };
   else if (command === "ask_battery") return { battery: (preview.battery = true) };
   else if (command === "ask_local_network") return { allowed: true };
   else if (command === "status") {
-    return { ...preview, servers: preview.servers.map((x) => ({ ...x, state: preview.stay ? x.state : "resting" })) };
+    return { ...preview, servers: preview.servers.map((x) => ({ ...x, state: preview.stay || x.relay ? x.state : "resting" })) };
   }
   return undefined;
 }
@@ -71,6 +86,12 @@ export const notify = {
   setServer: (server: Subscribed) => run<void>("set_server", { ...server }),
   /** Without an id: all of them. */
   removeServer: (id?: string) => run<void>("remove_server", { id: id ?? null }),
+  /** Registers this device at a relay, with Google. Fails with one of the codes in `notify.relayErrors`. */
+  joinRelay: (id: string, relay: string, serverKey: string) => run<Joined>("join_relay", { id, relay, serverKey }),
+  /** After a registration that came to nothing. */
+  leaveRelay: () => run<void>("leave_relay"),
+  /** All coming meetings; what isn't among them is taken back. */
+  setReminders: (all: Reminder[]) => run<void>("set_reminders", { all }),
   setOptions: (options: { stay?: boolean; language?: string }) => run<void>("set_options", options),
   /** What is on the screen isn't announced, and what was announced goes. */
   viewing: (server: string | null, thread: number | null) => run<void>("viewing", { server, thread }),

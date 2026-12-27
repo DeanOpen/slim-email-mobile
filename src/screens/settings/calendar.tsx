@@ -12,6 +12,7 @@ import { stuckChangeText, useStuckChanges } from "@core/queries/meetings";
 import { useCalendarLogins, useCalendars, useContactServers, useSetCalendarColor, useSetDefaultCalendar } from "@core/queries/hooks";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { useShownAccounts } from "./accounts";
+import { NATIVE } from "../../native/notifications";
 import { ActionRow, Col, Cols, ConfirmButton, css, Fact, Group, LinkRow, Note, PaneSheet, PickRow, save, say, Swatches, ToggleRow, useBusy } from "./parts";
 
 const refresh = (...keys: string[]) => keys.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
@@ -24,6 +25,7 @@ export function MeetingRow({ s }: { s: Settings }) {
   return (
     <PickRow
       label={t("mobile:settings.notifications.meetings")}
+      hint={NATIVE && s.meetingNotifyLeadMinutes > 0 ? t("mobile:notify.meetingLate") : undefined}
       value={s.meetingNotifyLeadMinutes}
       options={lead.map((n): [number, string] => [n, n === 0 ? t("settings:meetingReminder.off") : t("settings:meetingReminder.minutes", { count: n })])}
       onChange={(meetingNotifyLeadMinutes) => save({ meetingNotifyLeadMinutes })}

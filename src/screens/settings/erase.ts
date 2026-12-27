@@ -22,6 +22,7 @@ export async function eraseEverything() {
   if (DEMO) return leaveDemo();
   await unsubscribe(serverClient());
   await notify.removeServer();
+  await notify.setReminders([]);
   for (const { id } of await call("list_accounts", {})) await call("remove_account", { accountId: id });
   await forgetKeys();
   const settings = await call("get_settings", {});

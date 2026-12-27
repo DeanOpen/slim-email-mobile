@@ -20,6 +20,7 @@ import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import kotlin.concurrent.thread
 
 @InvokeArg
 class NamedArgs {
@@ -38,7 +39,30 @@ class ServerArgs {
     var pingSeconds: Long = 240
     var show: String = "full"
     var announced: List<Long>? = null
+    var relay: String? = null
     var accounts: List<NamedArgs> = emptyList()
+}
+
+@InvokeArg
+class JoinArgs {
+    lateinit var id: String
+    lateinit var relay: String
+    lateinit var serverKey: String
+}
+
+@InvokeArg
+class ReminderArgs {
+    lateinit var key: String
+    var title: String = ""
+    var place: String? = null
+    var start: Long = 0
+    var end: Long = 0
+    var at: Long = 0
+}
+
+@InvokeArg
+class RemindersArgs {
+    var all: List<ReminderArgs> = emptyList()
 }
 
 @InvokeArg
@@ -82,7 +106,7 @@ class NotificationsPlugin(private val activity: Activity) : Plugin(activity) {
         val old = Store.of(activity).all().find { it.id == a.id }
         val server = Server(
             id = a.id, name = a.name, url = a.url, certificate = a.certificate, token = a.token, cursor = a.cursor, ping = a.pingSeconds * 1000,
-            accounts = a.accounts.associate { it.id to it.name }, show = a.show, announced = a.announced, lastContact = old?.lastContact ?: 0,
+            accounts = a.accounts.associate { it.id to it.name }, show = a.show, announced = a.announced, lastContact = old?.lastContact ?: 0, relay = a.relay,
         )
         Store.of(activity).put(server)
         val notices = Notices(activity)
@@ -90,6 +114,7 @@ class NotificationsPlugin(private val activity: Activity) : Plugin(activity) {
         // It may still say that the app has to be opened.
         if (Keeper.engine == null) notices.connectionGone()
         Keeper.refresh(activity.applicationContext)
+        tidy()
         invoke.resolve()
     }
 
@@ -101,6 +126,39 @@ class NotificationsPlugin(private val activity: Activity) : Plugin(activity) {
         gone.forEach { Notices(activity).forget(it) }
         if (Keeper.engine == null) Notices(activity).connectionGone()
         Keeper.refresh(activity.applicationContext)
+        tidy()
+        invoke.resolve()
+    }
+
+    /** Registers this device at a relay. The app gives the answer to its server, and then calls [setServer]. */
+    @Command
+    fun joinRelay(invoke: Invoke) {
+        val a = invoke.parseArgs(JoinArgs::class.java)
+        thread {
+            try {
+                val joined = Relays.join(activity.applicationContext, a.id, a.relay, a.serverKey)
+                invoke.resolve(JSObject().put("relay", joined.relay).put("relayAddress", joined.address).put("publicKey", joined.publicKey))
+            } catch (error: Exception) {
+                invoke.reject(JSObject().put("code", (error as? RelayError)?.code ?: "relay_google").put("message", "The relay can't be used").toString())
+            }
+        }
+    }
+
+    /** After a [joinRelay] that came to nothing. Does nothing while a server uses it. */
+    @Command
+    fun leaveRelay(invoke: Invoke) {
+        tidy()
+        invoke.resolve()
+    }
+
+    private fun tidy() {
+        if (Store.of(activity).push != null) thread { Relays.leave(activity.applicationContext) }
+    }
+
+    @Command
+    fun setReminders(invoke: Invoke) {
+        val all = invoke.parseArgs(RemindersArgs::class.java).all
+        Reminders.set(activity.applicationContext, all.map { Reminder(it.key, it.title, it.place, it.start, it.end, it.at) })
         invoke.resolve()
     }
 
@@ -130,13 +188,14 @@ class NotificationsPlugin(private val activity: Activity) : Plugin(activity) {
         for (s in store.all()) {
             val state = s.stopped ?: Keeper.states[s.id]
             servers.put(
-                JSObject().put("id", s.id).put("name", s.name).put("state", state?.word ?: "resting").put("lastContact", s.lastContact)
-                    .put("show", s.show).put("announced", s.announced?.let { JSArray(it) } ?: org.json.JSONObject.NULL),
+                JSObject().put("id", s.id).put("name", s.name).put("state", state?.word ?: if (s.relay != null) "relayed" else "resting").put("lastContact", s.lastContact)
+                    .put("show", s.show).put("announced", s.announced?.let { JSArray(it) } ?: org.json.JSONObject.NULL)
+                    .put("relay", s.relay ?: org.json.JSONObject.NULL),
             )
         }
         invoke.resolve(
             JSObject().put("allowed", Keeper.allowed(activity)).put("stay", store.stay).put("running", Keeper.engine != null)
-                .put("battery", exempt()).put("servers", servers),
+                .put("battery", exempt()).put("google", Google.available(activity)).put("servers", servers),
         )
     }
 

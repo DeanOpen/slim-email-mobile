@@ -19,4 +19,7 @@
     <string name="sn_test_title">Test notification</string>
     <string name="sn_test">Notifications from %1$s arrive on this device</string>
     <string name="sn_and">%1$s and %2$s</string>
+    <string name="sn_many">New emails</string>
+    <string name="sn_meetings">Meetings</string>
+    <string name="sn_meeting">Meeting</string>
 </resources>

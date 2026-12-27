@@ -945,10 +945,35 @@
       "replaced": "En pause",
       "resting": "Toutes les 15 minutes",
       "blocked": "Non autorisé",
-      "unable": "Indisponible"
+      "unable": "Indisponible",
+      "relayed": "Par Google"
     },
     "unableHint": "Ce serveur ne peut pas encore envoyer de notifications.",
     "asleep": "Les nouveaux e-mails, même en veille",
-    "how": "Une notification silencieuse indique que Slim Email est connecté à votre serveur. Vous pouvez la désactiver dans les réglages."
+    "how": "Une notification silencieuse indique que Slim Email est connecté à votre serveur. Vous pouvez la désactiver dans les réglages.",
+    "relayErrors": {
+      "relay_address": "Saisissez une adresse qui commence par https://, sans rien après le nom.",
+      "relay_unreachable": "Le relais ne répond pas.",
+      "relay_invalid": "Il n’y a pas de relais à cette adresse.",
+      "relay_not_offered": "Ce relais n’envoie rien vers Android.",
+      "relay_busy": "Le relais est occupé. Réessayez dans un moment.",
+      "relay_no_google": "Cet appareil n’a pas les services Google Play.",
+      "relay_google": "Google n’a pas enregistré cet appareil. Réessayez plus tard.",
+      "relay_no_key": "Mettez votre serveur à jour pour utiliser un relais."
+    },
+    "way": "Mode de réception",
+    "ways": {
+      "direct": "Directement depuis votre serveur",
+      "relay": "Par Google"
+    },
+    "relay": "Relais",
+    "relayWhy": "Google réveille votre appareil, Slim Email n’a donc pas besoin de sa propre connexion. Google et le relais savent quand une notification arrive, jamais ce qu’elle contient.",
+    "relayOwn": "Si vous avez votre propre relais, saisissez son adresse.",
+    "relayTrouble": "Le relais a un problème",
+    "relayFailing": "Il n’accepte plus rien depuis {{time}}.",
+    "goDirect": "Passer en direct",
+    "nowDirect": "Les notifications viennent maintenant directement de votre serveur.",
+    "untitled": "Réunion",
+    "meetingLate": "Peut arriver quelques minutes en retard quand l’appareil est en veille."
   }
 }

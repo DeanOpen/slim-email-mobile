@@ -1,6 +1,6 @@
 // Writes src/screens/settings/licences.json: everything that ends up in the app
 // and the licence text it asks to be shown with. Run `pnpm licences` after
-// changing a dependency. Reads what is installed; needs no network.
+// changing a dependency, and licences-android.json first for an Android one. Reads what is installed; needs no network.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -60,6 +60,14 @@ for (const target of ["aarch64-linux-android", "aarch64-apple-ios"]) {
   }
 }
 
+const rust = parts.size - js;
+const android = read(join(root, "build/licences-android.json"));
+for (const { name, version, licence } of android.parts) {
+  const words = android.texts[licence];
+  if (!texts.has(words)) texts.set(words, texts.size);
+  parts.set(`${name} ${version}`, { name, version, licence, text: texts.get(words) });
+}
+
 const list = [...parts.values()].sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(join(root, "src/screens/settings/licences.json"), `${JSON.stringify({ parts: list, texts: [...texts.keys()] })}\n`);
-console.log(`${js} JavaScript and ${list.length - js} Rust parts, ${texts.size} texts; without a text: ${list.filter((p) => p.text == null).map((p) => p.name).join(", ")}`);
+console.log(`${js} JavaScript, ${rust} Rust and ${android.parts.length} Android parts, ${texts.size} texts; without a text: ${list.filter((p) => p.text == null).map((p) => p.name).join(", ")}`);

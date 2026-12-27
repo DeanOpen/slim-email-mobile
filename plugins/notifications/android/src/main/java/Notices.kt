@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.format.DateUtils
 import androidx.core.app.NotificationCompat
 import java.util.Locale
 
@@ -86,7 +87,12 @@ class Notices(private val context: Context) {
             is Message.Show -> mail(server, message)
             is Message.Clear -> clear(server, message.keys.map { tag(server.id, it) }.toSet())
             is Message.More -> post(server, tag(server.id, "more"), channel(server, null), null) {
-                setContentTitle(words.resources.getQuantityString(R.plurals.sn_more, message.count, message.count))
+                // One can come for each account, and they share a notification.
+                val before = manager.activeNotifications.find { it.tag == tag(server.id, "more") }?.notification?.extras
+                // The same one again isn't more mail.
+                val count = (before?.getInt(COUNT) ?: 0) + if (before != null && before.getLong(CURSOR) >= message.cursor) 0 else message.count
+                setContentTitle(words.resources.getQuantityString(R.plurals.sn_more, count, count))
+                addExtras(android.os.Bundle().apply { putInt(COUNT, count); putLong(CURSOR, message.cursor) })
                 setContentIntent(open("slimemail://inbox"))
             }
             is Message.Test -> post(server, tag(server.id, "test"), channel(server, null), null) {
@@ -97,6 +103,34 @@ class Notices(private val context: Context) {
             is Message.Newer -> Unit
         }
     }
+
+    /** Nobody knows how many. */
+    fun many(server: Server) = post(server, tag(server.id, "more"), channel(server, null), null) {
+        setContentTitle(words.getString(R.string.sn_many))
+        setContentIntent(open("slimemail://inbox"))
+    }
+
+    // Meetings
+
+    fun meet(r: Reminder) {
+        val now = System.currentTimeMillis()
+        manager.createNotificationChannel(NotificationChannel(MEETINGS, words.getString(R.string.sn_meetings), NotificationManager.IMPORTANCE_HIGH))
+        // Written now, so it is right in the time zone the phone is in now.
+        val day = if (DateUtils.isToday(r.start)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY
+        val time = DateUtils.formatDateTime(words, r.start, DateUtils.FORMAT_SHOW_TIME or day)
+        fun base() = NotificationCompat.Builder(context, MEETINGS).setSmallIcon(R.drawable.sn_mail).setCategory(NotificationCompat.CATEGORY_EVENT).setContentText(time)
+        manager.notify(
+            r.key, MEETING,
+            base().setContentTitle(r.title).setContentText(listOfNotNull(time, r.place).joinToString(", "))
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(base().setContentTitle(words.getString(R.string.sn_meeting)).build())
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+                .setTimeoutAfter((r.end - now).coerceAtLeast(5 * 60_000L))
+                .setContentIntent(open("slimemail://calendar/${r.start}")).build(),
+        )
+    }
+
+    fun unmeet(key: String) = manager.cancel(key, MEETING)
 
     private fun mail(server: Server, m: Message.Show) {
         if (Keeper.visible && Keeper.viewing == server.id to m.thread) return
@@ -195,8 +229,12 @@ class Notices(private val context: Context) {
         private const val CHANNEL = "connection"
         private const val MAIL = 0x5115
         private const val SUMMARY = 0x5116
+        private const val MEETING = 0x5117
+        private const val MEETINGS = "meetings"
         private const val MOST = 40
         private const val THREAD = "slim.thread"
+        private const val COUNT = "slim.count"
+        private const val CURSOR = "slim.cursor"
         @Volatile private var lastSound = -10_000L
         private val settle = Handler(Looper.getMainLooper())
     }

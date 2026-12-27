@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, BellRing, CircleCheck } from "lucide-react";
 import { Button } from "@kit/button/button";
+import { useQuery } from "@tanstack/react-query";
 import { useAccounts } from "@core/queries/hooks";
 import { updateSettings } from "@core/queries/settings";
 import { startDemo } from "../../demo/mode";
@@ -13,9 +14,10 @@ import { LINKS } from "../../links";
 import { openLink } from "../../native";
 import { HOLDS, notify } from "../../native/notifications";
 import { askToNotify, mayNotify } from "../../native/permission";
-import { startNotifying } from "../../state/subscription";
+import { serverClient } from "../../state/server";
+import { RELAY, startNotifying } from "../../state/subscription";
 import { IconButton, Logo } from "../../ui/basics";
-import { css as shared, RegionContext } from "../settings/parts";
+import { complain, css as shared, PickRow, RegionContext } from "../settings/parts";
 import { AddAccount } from "./AddAccount";
 import { ConnectServer } from "./ConnectServer";
 import { SERVER_READY, useConnection } from "./connection";
@@ -32,6 +34,9 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   const [first] = useState(!accounts?.length);
   const [step, setStep] = useState<Step>("welcome");
   const [asking, setAsking] = useState(false);
+  const [way, setWay] = useState<"direct" | "relay">("direct");
+  const { data: phone } = useQuery({ queryKey: ["notifyStatus"], queryFn: notify.status, enabled: HOLDS && step === "notify", retry: false });
+  const relays = connection.mode === "server" && !!phone?.google && !!serverClient()?.key;
   const before: Record<Step, Step> = { welcome: "welcome", server: "welcome", account: connection.mode === "server" ? "server" : "welcome", notify: "account", asleep: "done", done: "account" };
   useBackButton(step === "welcome" ? 0 : 1, () => setStep(before[step]));
 
@@ -44,8 +49,17 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
     let asleep = false;
     if (await askToNotify()) {
       await updateSettings({ notificationsEnabled: true });
-      // Without the server for now: the app tries again by itself.
-      asleep = await startNotifying(accounts ?? []).catch(() => false);
+      // When the server can't be reached now, the app tries again by itself.
+      try {
+        asleep = await startNotifying(accounts ?? [], relays && way === "relay" ? RELAY : null);
+      } catch (err) {
+        if (way === "relay") {
+          // Said, and the other way is there to pick. It never changes by itself.
+          complain(err);
+          setAsking(false);
+          return;
+        }
+      }
     }
     setAsking(false);
     setStep(asleep ? "asleep" : "done");
@@ -95,7 +109,16 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
     },
     notify: {
       lead: intro(t("onboarding.notify.title"), t("onboarding.notify.body")),
-      body: <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t(connection.mode === "server" && HOLDS ? "notify.how" : "settings.notifications.direct")}</span></p>,
+      body: (
+        <div className={css.stack}>
+          <p className={css.reason}><BellRing size={24} strokeWidth={1.75} aria-hidden /><span>{t(connection.mode === "server" && HOLDS ? relays && way === "relay" ? "notify.relayWhy" : "notify.how" : "settings.notifications.direct")}</span></p>
+          {relays && (
+            <div className={shared.group}>
+              <PickRow label={t("notify.way")} value={way} options={[["direct", t("notify.ways.direct")], ["relay", t("notify.ways.relay")]]} onChange={setWay} />
+            </div>
+          )}
+        </div>
+      ),
       foot: (
         <div className={css.tight}>
           <Button size="lg" loading={asking} onClick={() => void allow()}>{t("onboarding.notify.allow")}</Button>

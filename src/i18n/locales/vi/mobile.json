@@ -939,10 +939,35 @@
       "replaced": "Đang nghỉ",
       "resting": "Mỗi 15 phút",
       "blocked": "Chưa được phép",
-      "unable": "Chưa hỗ trợ"
+      "unable": "Chưa hỗ trợ",
+      "relayed": "Qua Google"
     },
     "unableHint": "Máy chủ này chưa gửi được thông báo.",
     "asleep": "Nhận thư mới cả khi thiết bị ngủ",
-    "how": "Một thông báo im lặng cho biết Slim Email đang kết nối với máy chủ của bạn. Bạn có thể tắt trong Cài đặt."
+    "how": "Một thông báo im lặng cho biết Slim Email đang kết nối với máy chủ của bạn. Bạn có thể tắt trong Cài đặt.",
+    "relayErrors": {
+      "relay_address": "Nhập địa chỉ bắt đầu bằng https:// và không có gì sau tên máy.",
+      "relay_unreachable": "Máy chuyển tiếp không trả lời.",
+      "relay_invalid": "Không có máy chuyển tiếp ở địa chỉ này.",
+      "relay_not_offered": "Máy chuyển tiếp này không gửi đến Android.",
+      "relay_busy": "Máy chuyển tiếp đang bận. Hãy thử lại sau.",
+      "relay_no_google": "Thiết bị này không có dịch vụ Google Play.",
+      "relay_google": "Google chưa đăng ký được thiết bị này. Hãy thử lại sau.",
+      "relay_no_key": "Hãy cập nhật máy chủ để dùng máy chuyển tiếp."
+    },
+    "way": "Cách nhận",
+    "ways": {
+      "direct": "Trực tiếp từ máy chủ của bạn",
+      "relay": "Qua Google"
+    },
+    "relay": "Máy chuyển tiếp",
+    "relayWhy": "Google đánh thức thiết bị, nên Slim Email không cần giữ kết nối riêng. Google và máy chuyển tiếp biết khi nào có thông báo, nhưng không biết nội dung.",
+    "relayOwn": "Nếu bạn tự chạy máy chuyển tiếp, hãy nhập địa chỉ của nó.",
+    "relayTrouble": "Máy chuyển tiếp gặp sự cố",
+    "relayFailing": "Không nhận gì từ {{time}}.",
+    "goDirect": "Dùng trực tiếp",
+    "nowDirect": "Thông báo giờ đến trực tiếp từ máy chủ của bạn.",
+    "untitled": "Cuộc họp",
+    "meetingLate": "Có thể trễ vài phút khi thiết bị đang ngủ."
   }
 }

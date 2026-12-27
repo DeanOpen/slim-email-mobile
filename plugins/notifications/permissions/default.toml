@@ -2,4 +2,4 @@
 
 [default]
 description = "Say which servers may announce mail on this device, read how the connection is, and ask for what it needs from the system."
-permissions = ["allow-set-server", "allow-remove-server", "allow-set-options", "allow-status", "allow-viewing", "allow-ask-battery", "allow-ask-local-network", "allow-open-settings"]
+permissions = ["allow-set-server", "allow-remove-server", "allow-set-options", "allow-join-relay", "allow-leave-relay", "allow-set-reminders", "allow-status", "allow-viewing", "allow-ask-battery", "allow-ask-local-network", "allow-open-settings"]

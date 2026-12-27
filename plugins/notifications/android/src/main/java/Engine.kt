@@ -99,6 +99,8 @@ class Engine(
     }
 
     init {
+        // Known at once, or it would say "Waiting for a network" for a moment. The callback has the last word.
+        network = networks.activeNetwork
         reload()
         networks.registerDefaultNetworkCallback(watcher)
         // The callback says nothing at all when there is no network.
@@ -108,7 +110,7 @@ class Engine(
     /** Servers were added, changed or removed. Streams of the others stay as they are. */
     fun reload() = onThread {
         val old = links.associateBy { it.server.id }
-        links = store.all().map { server ->
+        links = store.direct().map { server ->
             old[server.id]?.takeIf { same(it.server, server) && !it.state.final } ?: Link(server, opener, outlet, SystemClock::elapsedRealtime).also {
                 old[server.id]?.stop()
                 if (network != null && !blocked) it.network(online = true, fresh = true)

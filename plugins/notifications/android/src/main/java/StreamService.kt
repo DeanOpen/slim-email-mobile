@@ -29,7 +29,7 @@ object Keeper {
     fun allowed(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     /** There is a server to listen to, and someone to tell. */
-    fun wanted(context: Context) = allowed(context) && Store.of(context).all().any { it.stopped == null }
+    fun wanted(context: Context) = allowed(context) && Store.of(context).direct().any { it.stopped == null }
 
     fun refresh(context: Context) {
         CheckJob.plan(context, wanted(context))
@@ -65,7 +65,7 @@ class StreamService : Service() {
         try {
             // Within five seconds of being started, whatever comes after.
             val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-            ServiceCompat.startForeground(this, Notices.CONNECTION, notices.connection(said ?: notices.sentence(Store.of(this).all().map { it to State.Connecting })), type)
+            ServiceCompat.startForeground(this, Notices.CONNECTION, notices.connection(said ?: notices.sentence(Store.of(this).direct().map { it to State.Connecting })), type)
         } catch (error: IllegalStateException) {
             Log.i(TAG, "Not allowed in the foreground now")
             stopSelf()
@@ -118,17 +118,22 @@ class StreamService : Service() {
     }
 }
 
-/** After a restart, after an update, and when a sleeping phone has to send a ping. */
+/** After a restart or an update, when a sleeping phone has to send a ping, and before a meeting. */
 class Starter : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             TICK -> Keeper.engine?.tick() ?: Keeper.refresh(context)
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> Keeper.refresh(context)
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                Keeper.refresh(context)
+                Reminders.ring(context)
+            }
+            RING, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> Reminders.ring(context)
         }
     }
 
     companion object {
         const val TICK = "email.slim.notifications.TICK"
+        const val RING = "email.slim.notifications.RING"
     }
 }
 

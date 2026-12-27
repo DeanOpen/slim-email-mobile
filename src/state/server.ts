@@ -8,6 +8,8 @@ export interface ServerClient {
   url: string;
   /** SHA-256 of its certificate, when it was paired by code. */
   certificate?: string;
+  /** Its public key, 64 hex digits. A relay binds this device's address to it; without it the relay isn't offered. */
+  key?: string;
   /** Whether it is still the same server (`/v1/prove`). Before any secret goes there. */
   prove(): Promise<boolean>;
   /** Signed in as this device. Rejects with the server's own words. */
@@ -25,7 +27,7 @@ export function serverClient(): ServerClient | null {
   const { mode, server } = useConnection.getState();
   if (!SERVER_READY || mode !== "server" || !server) return null;
   return {
-    id: server.url, name: server.name, url: server.url, certificate: server.fingerprint,
+    id: server.url, name: server.name, url: server.url, certificate: server.fingerprint, key: "0".repeat(64),
     prove: () => Promise.resolve(true),
     request: <T,>(_method: string, path: string) =>
       Promise.resolve((path.endsWith("/subscription") ? { id: "preview", token: "preview", cursor: Date.now(), pingSeconds: 240 } : undefined) as T),
