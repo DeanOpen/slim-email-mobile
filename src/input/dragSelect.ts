@@ -14,11 +14,68 @@ const rowAt = (target: Element | null) => {
   return id > 0 ? id : null;
 };
 
-/** Press a row with the mouse and drag to select a range. Touch swipes and scrolls instead. */
+const EDGE = 72;
+/** Pixels to scroll in one frame while the finger is this close to an end of the list: the closer, the faster. */
+export function edgeSpeed(y: number, top: number, bottom: number): number {
+  const near = y < top + EDGE ? y - (top + EDGE) : y > bottom - EDGE ? y - (bottom - EDGE) : 0;
+  return Math.max(-1, Math.min(1, near / EDGE)) * 14;
+}
+
+let scroller: HTMLElement | null = null;
+let touched: EventTarget | null = null;
+
+/** A finger holds this row: select it, and everything up to the row it is dragged to. */
+export function selectByTouch(start: number) {
+  const { selection, setSelection } = useUi.getState();
+  const before = selection.includes(start) ? selection : [...selection, start];
+  setSelection(before);
+  const [list, target] = [scroller, touched];
+  if (!list || !target) return;
+  let at: { x: number; y: number } | null = null;
+  let last = start;
+  let frame = 0;
+  const follow = () => {
+    frame = requestAnimationFrame(follow);
+    if (!at) return;
+    const box = list.getBoundingClientRect();
+    // The bar floats over the end of the list.
+    const bottom = box.bottom - (parseFloat(getComputedStyle(list).paddingBottom) || 0);
+    list.scrollTop += edgeSpeed(at.y, box.top, bottom);
+    const over = rowAt(document.elementFromPoint(at.x, Math.max(box.top + 2, Math.min(bottom - 2, at.y))));
+    if (over == null || over === last) return;
+    last = over;
+    const ui = useUi.getState();
+    ui.setSelection([...new Set([...before, ...between(ui.visibleThreadIds, start, over)])]);
+  };
+  const move = (e: Event) => {
+    const touch = (e as TouchEvent).touches[0];
+    // Neither scrolling nor pulling to refresh meanwhile.
+    e.preventDefault();
+    e.stopPropagation();
+    at = { x: touch.clientX, y: touch.clientY };
+  };
+  const end = () => {
+    cancelAnimationFrame(frame);
+    target.removeEventListener("touchmove", move);
+    target.removeEventListener("touchend", end);
+    target.removeEventListener("touchcancel", end);
+  };
+  // On what was touched itself: a picture that turns into a tick leaves the page, and its events no longer reach the list.
+  target.addEventListener("touchmove", move, { passive: false });
+  target.addEventListener("touchend", end);
+  target.addEventListener("touchcancel", end);
+  frame = requestAnimationFrame(follow);
+}
+
+/** Press a row with the mouse and drag to select a range. A finger holds first: `selectByTouch`. */
 export function useDragSelect(list: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = list.current;
     if (!el) return;
+    scroller = el;
+    const touch = (e: TouchEvent) => {
+      touched = e.target;
+    };
     let stop: (() => void) | null = null;
     const down = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey) return;
@@ -58,10 +115,13 @@ export function useDragSelect(list: RefObject<HTMLElement | null>) {
     };
     // Dragging a picture would take the pointer away.
     const still = (e: DragEvent) => rowAt(e.target as Element) != null && e.preventDefault();
+    el.addEventListener("touchstart", touch, { passive: true, capture: true });
     el.addEventListener("pointerdown", down);
     el.addEventListener("dragstart", still);
     return () => {
       stop?.();
+      if (scroller === el) scroller = null;
+      el.removeEventListener("touchstart", touch, true);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("dragstart", still);
     };

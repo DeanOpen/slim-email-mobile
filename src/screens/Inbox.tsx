@@ -20,7 +20,7 @@ import SegmentedControl from "@kit/segmented-control/segmented-control";
 import { Skeleton } from "@kit/skeleton/skeleton";
 import { StretchRefresh } from "../kit/stretch-refresh/stretch-refresh";
 import { SwipeActions, SwipeActionsRow, type SwipeAction as RowAction } from "../kit/swipe-actions/swipe-actions";
-import { useDragSelect } from "../input/dragSelect";
+import { selectByTouch, useDragSelect } from "../input/dragSelect";
 import type { Layout } from "../layout/layout";
 import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction, showInboxTab } from "../state/actions";
 import { rowLabels, type RowLabel } from "../lib/rowLabels";
@@ -388,7 +388,7 @@ const Row = memo(function Row({ thread, self, swipe, look, account, labelMap, gr
   ].filter(Boolean).join(", ");
 
   return (
-    <SwipeActionsRow leading={rowActions(swipe.right, id)} trailing={rowActions(swipe.left, id)} disabled={selecting} grow={grow} onLongPress={toggle}>
+    <SwipeActionsRow leading={rowActions(swipe.right, id)} trailing={rowActions(swipe.left, id)} disabled={selecting} grow={grow} onLongPress={() => selectByTouch(id)}>
       <div
         data-thread={id}
         data-thread-row={id}
