@@ -29,8 +29,13 @@ export interface Subscribed {
   announced: number[] | null;
   /** The relay it goes through; null for straight from the server. */
   relay: string | null;
+  scope: Scope;
+  /** With "tabs": keys as in `notificationTabs`. */
+  tabs: string[];
   accounts: { id: number; name: string }[];
 }
+/** "shared": what the setting of all devices says. The others are this phone's own. */
+export type Scope = "shared" | "important" | "all" | "tabs";
 /** What the relay answered, for the person's server. */
 export interface Joined { relay: string; relayAddress: string; publicKey: string }
 export interface Reminder { key: string; title: string; place: string | null; start: number; end: number; at: number }
@@ -44,7 +49,7 @@ export interface NotifyStatus {
   battery: boolean;
   /** Google Play services are there, which a relay needs. */
   google: boolean;
-  servers: { id: string; name: string; state: LinkState; lastContact: number; show: Show; announced: number[] | null; relay: string | null }[];
+  servers: { id: string; name: string; state: LinkState; lastContact: number; show: Show; announced: number[] | null; relay: string | null; scope: Scope; tabs: string[] }[];
 }
 
 const android = /Android/i.test(globalThis.navigator?.userAgent ?? "");
@@ -68,8 +73,8 @@ async function run<T>(command: string, args?: Record<string, unknown>): Promise<
 function pretend(command: string, args: Record<string, unknown> = {}): unknown {
   const others = (id: unknown) => preview.servers.filter((x) => id != null && x.id !== id);
   if (command === "set_server") {
-    const { id, name, show, announced, relay } = args as unknown as Subscribed;
-    preview.servers = [...others(id), { id, name, show, announced, relay, state: relay ? "relayed" : "connected", lastContact: Date.now() }];
+    const { id, name, show, announced, relay, scope, tabs } = args as unknown as Subscribed;
+    preview.servers = [...others(id), { id, name, show, announced, relay, scope, tabs, state: relay ? "relayed" : "connected", lastContact: Date.now() }];
   } else if (command === "remove_server") preview.servers = others(args.id);
   else if (command === "set_options" && typeof args.stay === "boolean") preview.stay = args.stay;
   else if (command === "join_relay") return { relay: args.relay, relayAddress: "preview", publicKey: "preview" };

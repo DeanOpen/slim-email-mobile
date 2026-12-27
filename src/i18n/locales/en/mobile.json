@@ -959,7 +959,8 @@
       "relay_busy": "The relay is busy. Try again in a while.",
       "relay_no_google": "This device has no Google Play services.",
       "relay_google": "Google didn't register this device. Try again later.",
-      "relay_no_key": "Update your server to use a relay."
+      "relay_no_key": "Update your server to use a relay.",
+      "relay_banned": "Your server may not use this relay. Choose the direct way or another relay."
     },
     "way": "How it arrives",
     "ways": {
@@ -974,6 +975,26 @@
     "goDirect": "Go direct",
     "nowDirect": "Notifications come straight from your server now.",
     "untitled": "Meeting",
-    "meetingLate": "Can be a few minutes late while the device sleeps."
+    "meetingLate": "Can be a few minutes late while the device sleeps.",
+    "phone": "This phone",
+    "phoneNote": "Counts only for this phone. Your other devices keep their own.",
+    "scopes": {
+      "shared": "Same as my other devices",
+      "important": "Important",
+      "all": "Everything",
+      "tabs": "Chosen inbox tabs"
+    },
+    "sharedNow": "Now: {{what}}",
+    "sharedOff": "Turned off for all devices right now",
+    "people": "Certain people or labels",
+    "peopleHint": "Make an inbox tab for them, then choose it here.",
+    "oneTab": "At least one tab has to stay on.",
+    "oneAccount": "At least one account has to stay on.",
+    "fell": "The inbox tabs you had chosen for this phone are gone. It now follows your other devices.",
+    "onPhone": "Notify on this phone",
+    "onPhoneHint": "Your other devices don't change.",
+    "notYet": "Allow notifications in Settings first.",
+    "everywhere": "New mail on all devices",
+    "everywhereNote": "This phone follows it only when you chose “Same as my other devices” above."
   }
 }

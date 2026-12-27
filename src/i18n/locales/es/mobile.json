@@ -959,7 +959,8 @@
       "relay_busy": "El relé está ocupado. Inténtalo de nuevo en un rato.",
       "relay_no_google": "Este dispositivo no tiene los servicios de Google Play.",
       "relay_google": "Google no registró este dispositivo. Inténtalo más tarde.",
-      "relay_no_key": "Actualiza tu servidor para usar un relé."
+      "relay_no_key": "Actualiza tu servidor para usar un relé.",
+      "relay_banned": "Tu servidor no puede usar este relé. Elige la vía directa u otro relé."
     },
     "way": "Cómo llegan",
     "ways": {
@@ -974,6 +975,26 @@
     "goDirect": "Usar directo",
     "nowDirect": "Las notificaciones llegan ahora directo desde tu servidor.",
     "untitled": "Reunión",
-    "meetingLate": "Puede llegar unos minutos tarde mientras el dispositivo duerme."
+    "meetingLate": "Puede llegar unos minutos tarde mientras el dispositivo duerme.",
+    "phone": "Este teléfono",
+    "phoneNote": "Solo vale para este teléfono. Tus otros dispositivos conservan lo suyo.",
+    "scopes": {
+      "shared": "Igual que mis otros dispositivos",
+      "important": "Importantes",
+      "all": "Todo",
+      "tabs": "Pestañas elegidas"
+    },
+    "sharedNow": "Ahora: {{what}}",
+    "sharedOff": "Ahora desactivado en todos los dispositivos",
+    "people": "Ciertas personas o etiquetas",
+    "peopleHint": "Crea una pestaña para ellas y elígela aquí.",
+    "oneTab": "Al menos una pestaña debe quedar activa.",
+    "oneAccount": "Al menos una cuenta debe quedar activa.",
+    "fell": "Las pestañas que elegiste para este teléfono ya no existen. Ahora sigue a tus otros dispositivos.",
+    "onPhone": "Avisar en este teléfono",
+    "onPhoneHint": "Tus otros dispositivos no cambian.",
+    "notYet": "Primero permite las notificaciones en Ajustes.",
+    "everywhere": "Correo nuevo en todos los dispositivos",
+    "everywhereNote": "Este teléfono solo lo sigue si arriba elegiste «Igual que mis otros dispositivos»."
   }
 }

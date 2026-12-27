@@ -3,7 +3,11 @@ import { activeInboxTabKey, inboxNavTab, inboxTabOrder } from "@core/lib/splitOr
 import {
   tabCount, useGmailLabelFolders, useLabels, useSettings, useSplits, useTabTotals, useUnreadCounts,
 } from "@core/queries/hooks";
-import { useUi } from "@core/stores/ui";
+import { SPLIT_IMPORTANT, SPLIT_OTHER, useUi } from "@core/stores/ui";
+
+/** The name of a tab in settings and in the engine. */
+export const tabRoute = (tab: { labelId?: number | null; splitId?: number | null }) =>
+  tab.labelId != null ? `label:${tab.labelId}` : tab.splitId === SPLIT_IMPORTANT ? "important" : tab.splitId === SPLIT_OTHER ? "other" : `split:${tab.splitId}`;
 
 /** The inbox tabs in their order, with their colours and counts. */
 export function useInboxTabs() {

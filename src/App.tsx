@@ -28,6 +28,7 @@ import { SheetRegion } from "./kit/bottom-sheet/region";
 import { PaneDivider } from "./kit/pane-divider/pane-divider";
 import { composeFloats, saveLook, setPane, useLook, shownNav } from "./state/look";
 import { useWidgets } from "./native/widgets";
+import { useTabsGone } from "./screens/settings/phone";
 import { useReminders } from "./state/reminders";
 import { useSubscription } from "./state/subscription";
 import { DeckContext } from "./ui/deck";
@@ -51,6 +52,7 @@ export default function App() {
   useWidgets();
   useSubscription();
   useReminders();
+  useTabsGone();
   const theme = useAppearance();
   const threadId = useUi((s) => s.openThreadId);
   const composer = useUi((s) => s.composer);

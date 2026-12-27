@@ -959,7 +959,8 @@
       "relay_busy": "Le relais est occupé. Réessayez dans un moment.",
       "relay_no_google": "Cet appareil n’a pas les services Google Play.",
       "relay_google": "Google n’a pas enregistré cet appareil. Réessayez plus tard.",
-      "relay_no_key": "Mettez votre serveur à jour pour utiliser un relais."
+      "relay_no_key": "Mettez votre serveur à jour pour utiliser un relais.",
+      "relay_banned": "Votre serveur ne peut pas utiliser ce relais. Choisissez la voie directe ou un autre relais."
     },
     "way": "Mode de réception",
     "ways": {
@@ -974,6 +975,26 @@
     "goDirect": "Passer en direct",
     "nowDirect": "Les notifications viennent maintenant directement de votre serveur.",
     "untitled": "Réunion",
-    "meetingLate": "Peut arriver quelques minutes en retard quand l’appareil est en veille."
+    "meetingLate": "Peut arriver quelques minutes en retard quand l’appareil est en veille.",
+    "phone": "Ce téléphone",
+    "phoneNote": "Ne vaut que pour ce téléphone. Vos autres appareils gardent leurs réglages.",
+    "scopes": {
+      "shared": "Comme mes autres appareils",
+      "important": "Importants",
+      "all": "Tout",
+      "tabs": "Onglets choisis"
+    },
+    "sharedNow": "Actuellement : {{what}}",
+    "sharedOff": "Désactivé sur tous les appareils pour le moment",
+    "people": "Certaines personnes ou certains libellés",
+    "peopleHint": "Créez un onglet pour eux, puis choisissez-le ici.",
+    "oneTab": "Au moins un onglet doit rester activé.",
+    "oneAccount": "Au moins un compte doit rester activé.",
+    "fell": "Les onglets choisis pour ce téléphone n’existent plus. Il suit maintenant vos autres appareils.",
+    "onPhone": "Notifier sur ce téléphone",
+    "onPhoneHint": "Vos autres appareils ne changent pas.",
+    "notYet": "Autorisez d’abord les notifications dans les réglages.",
+    "everywhere": "Nouveaux e-mails sur tous les appareils",
+    "everywhereNote": "Ce téléphone ne le suit que si vous avez choisi « Comme mes autres appareils » ci-dessus."
   }
 }

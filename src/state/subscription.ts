@@ -6,7 +6,7 @@ import i18n from "@core/i18n";
 import { parseError } from "@core/ipc/errors";
 import { appVersion } from "@core/ipc/updater";
 import { useUi } from "@core/stores/ui";
-import { HOLDS, notify, type NotifyStatus, type Show } from "../native/notifications";
+import { HOLDS, notify, type NotifyStatus, type Scope, type Show } from "../native/notifications";
 import { useConnection } from "../screens/onboarding/connection";
 import { serverClient, type ServerClient } from "./server";
 
@@ -22,7 +22,7 @@ const KEY = "slimemail.subscribed";
 /** For people without a Google project of their own. Anyone can run one, and its address goes into Settings. */
 export const RELAY = "https://apn.slim.email";
 /** `relay`: null for straight from the server, which is the normal way. */
-interface Choice { show: Show; announced: number[] | null; relay: string | null }
+interface Choice { show: Show; announced: number[] | null; relay: string | null; scope: Scope; tabs: string[] }
 type Named = { id: number; email: string }[];
 
 /** Servers that can't send notifications, such as those on Cloudflare for now. Forgotten when the app closes, and asked again then. */
@@ -59,7 +59,7 @@ async function make(client: ServerClient, choice: Choice, accounts: Named) {
   if (!(await client.prove())) throw new Error("Another server answers at this address");
   const way = choice.relay == null ? null : await join(client, choice.relay);
   const made = await client.request<{ token: string; cursor: number; pingSeconds: number }>(
-    "PUT", PATH, { ...(way ? { transport: "relay", ...way } : { transport: "socket" }), platform: "android", show: choice.show, accounts: choice.announced },
+    "PUT", PATH, { ...(way ? { transport: "relay", ...way } : { transport: "socket" }), platform: "android", show: choice.show, accounts: choice.announced, scope: choice.scope, tabs: choice.scope === "tabs" ? choice.tabs : null },
   ).catch(async (err: unknown) => {
     if (way) await notify.leaveRelay().catch(() => {});
     if (parseError(err).code === "wrong_state") return null;
@@ -113,8 +113,8 @@ export function keepSubscribed(accounts: Named): Promise<void> {
 /** With a relay nothing on the phone notices when it stops, so the server is asked. True: subscribe again. */
 export async function relayLost(client: ServerClient): Promise<boolean> {
   try {
-    const { failingSince } = await client.request<{ failingSince: number | null }>("GET", PATH);
-    useRelay.setState({ failingSince: failingSince ?? null });
+    const { failingSince, failingReason } = await client.request<{ failingSince: number | null; failingReason?: string | null }>("GET", PATH);
+    useRelay.setState({ failingSince: failingSince ?? null, error: failingReason === "banned" ? i18n.t("mobile:notify.relayErrors.relay_banned") : null });
     return false;
   } catch (err) {
     // Any other error says nothing about the subscription.
@@ -127,7 +127,7 @@ export async function startNotifying(accounts: Named, relay: string | null = nul
   const client = HOLDS ? serverClient() : null;
   if (!client) return false;
   if (relay != null) {
-    await subscribe(client, { show: "full", announced: null, relay }, accounts);
+    await subscribe(client, { show: "full", announced: null, relay, scope: "shared", tabs: [] }, accounts);
     // Google wakes the phone: no connection, so nothing to ask about.
     return false;
   }
@@ -145,7 +145,7 @@ async function keep(accounts: Named) {
   const known = status.servers.find((x) => x.id === client.id);
   if (!due(status, client.id, mark, lastTime(), Date.now()) && !(known?.relay && (await relayLost(client)))) return;
   try {
-    await make(client, { show: known?.show ?? "full", announced: known?.announced ?? null, relay: known?.relay ?? null }, accounts);
+    await make(client, { show: known?.show ?? "full", announced: known?.announced ?? null, relay: known?.relay ?? null, scope: known?.scope ?? "shared", tabs: known?.tabs ?? [] }, accounts);
   } catch (err) {
     // Said in Settings, with the direct way beside it. Which way it goes stays the person's choice.
     if (known?.relay) useRelay.setState({ error: err instanceof Error ? err.message : String(err) });

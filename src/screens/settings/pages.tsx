@@ -208,7 +208,7 @@ export function Notifications({ s }: { s: Settings }) {
   return (
     <>
       {server ? <ServerNotifications /> : <Note>{t("mobile:settings.notifications.direct")}</Note>}
-      <Group title={t("mobile:settings.notifications.new")} scope="shared">
+      <Group title={t(server ? "mobile:notify.everywhere" : "mobile:settings.notifications.new")} scope="shared" note={server ? t("mobile:notify.everywhereNote") : undefined}>
         <Flip s={s} k="notificationsEnabled" label={t("mobile:settings.notifications.enabled")} hint={t("mobile:settings.notifications.enabledHint")} />
         {s.notificationsEnabled && (
           <>

@@ -143,6 +143,8 @@ class RelayTest {
         assertEquals("relay_unreachable", code { relay().project() })
         says(404, """{"code":"not_offered","message":""}""")
         assertEquals("relay_not_offered", code { relay().register("t", "k") })
+        says(403, """{"code":"banned","message":""}""")
+        assertEquals("relay_banned", code { relay().register("t", "k") })
         says(429, "{}")
         assertEquals("relay_busy", code { relay().register("t", "k") })
         says(200, """{"address":"with space"}""")

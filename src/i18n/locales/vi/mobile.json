@@ -953,7 +953,8 @@
       "relay_busy": "Máy chuyển tiếp đang bận. Hãy thử lại sau.",
       "relay_no_google": "Thiết bị này không có dịch vụ Google Play.",
       "relay_google": "Google chưa đăng ký được thiết bị này. Hãy thử lại sau.",
-      "relay_no_key": "Hãy cập nhật máy chủ để dùng máy chuyển tiếp."
+      "relay_no_key": "Hãy cập nhật máy chủ để dùng máy chuyển tiếp.",
+      "relay_banned": "Máy chủ của bạn không được dùng máy chuyển tiếp này. Hãy chọn trực tiếp hoặc máy chuyển tiếp khác."
     },
     "way": "Cách nhận",
     "ways": {
@@ -968,6 +969,26 @@
     "goDirect": "Dùng trực tiếp",
     "nowDirect": "Thông báo giờ đến trực tiếp từ máy chủ của bạn.",
     "untitled": "Cuộc họp",
-    "meetingLate": "Có thể trễ vài phút khi thiết bị đang ngủ."
+    "meetingLate": "Có thể trễ vài phút khi thiết bị đang ngủ.",
+    "phone": "Điện thoại này",
+    "phoneNote": "Chỉ áp dụng cho điện thoại này. Các thiết bị khác giữ lựa chọn riêng.",
+    "scopes": {
+      "shared": "Giống các thiết bị khác của tôi",
+      "important": "Quan trọng",
+      "all": "Tất cả",
+      "tabs": "Các thẻ đã chọn"
+    },
+    "sharedNow": "Hiện tại: {{what}}",
+    "sharedOff": "Đang tắt trên mọi thiết bị",
+    "people": "Một số người hoặc nhãn",
+    "peopleHint": "Tạo một thẻ hộp thư cho họ, rồi chọn thẻ đó ở đây.",
+    "oneTab": "Phải bật ít nhất một thẻ.",
+    "oneAccount": "Phải bật ít nhất một tài khoản.",
+    "fell": "Các thẻ bạn đã chọn cho điện thoại này không còn nữa. Giờ nó theo các thiết bị khác của bạn.",
+    "onPhone": "Thông báo trên điện thoại này",
+    "onPhoneHint": "Các thiết bị khác không thay đổi.",
+    "notYet": "Trước tiên hãy cho phép thông báo trong Cài đặt.",
+    "everywhere": "Thư mới trên mọi thiết bị",
+    "everywhereNote": "Điện thoại này chỉ làm theo khi bạn chọn “Giống các thiết bị khác của tôi” ở trên."
   }
 }

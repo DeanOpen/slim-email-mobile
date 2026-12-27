@@ -40,6 +40,8 @@ class ServerArgs {
     var show: String = "full"
     var announced: List<Long>? = null
     var relay: String? = null
+    var scope: String = "shared"
+    var tabs: List<String> = emptyList()
     var accounts: List<NamedArgs> = emptyList()
 }
 
@@ -107,6 +109,7 @@ class NotificationsPlugin(private val activity: Activity) : Plugin(activity) {
         val server = Server(
             id = a.id, name = a.name, url = a.url, certificate = a.certificate, token = a.token, cursor = a.cursor, ping = a.pingSeconds * 1000,
             accounts = a.accounts.associate { it.id to it.name }, show = a.show, announced = a.announced, lastContact = old?.lastContact ?: 0, relay = a.relay,
+            scope = a.scope, tabs = a.tabs,
         )
         Store.of(activity).put(server)
         val notices = Notices(activity)
@@ -190,7 +193,7 @@ class NotificationsPlugin(private val activity: Activity) : Plugin(activity) {
             servers.put(
                 JSObject().put("id", s.id).put("name", s.name).put("state", state?.word ?: if (s.relay != null) "relayed" else "resting").put("lastContact", s.lastContact)
                     .put("show", s.show).put("announced", s.announced?.let { JSArray(it) } ?: org.json.JSONObject.NULL)
-                    .put("relay", s.relay ?: org.json.JSONObject.NULL),
+                    .put("relay", s.relay ?: org.json.JSONObject.NULL).put("scope", s.scope).put("tabs", JSArray(s.tabs)),
             )
         }
         invoke.resolve(

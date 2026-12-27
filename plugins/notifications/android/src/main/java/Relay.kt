@@ -58,7 +58,10 @@ class Relay(address: String, private val client: OkHttpClient = CLIENT) {
             code == 200 -> return read { JSONObject(text) }
             code == 429 -> throw RelayError("relay_busy")
             code >= 500 -> throw RelayError("relay_unreachable")
-            runCatching { JSONObject(text).getString("code") }.getOrNull() == "not_offered" -> throw RelayError("relay_not_offered")
+        }
+        when (runCatching { JSONObject(text).getString("code") }.getOrNull()) {
+            "not_offered" -> throw RelayError("relay_not_offered")
+            "banned" -> throw RelayError("relay_banned")
             // Another site, or a redirect, which isn't followed.
             else -> throw RelayError("relay_invalid")
         }

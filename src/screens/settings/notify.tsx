@@ -1,19 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
-import { useAccounts } from "@core/queries/hooks";
 import { dateLocale } from "@core/lib/dateLocale";
-import { ChipGroup } from "../../kit/chip-group/chip-group";
-import { notify, type NotifyStatus, type Show } from "../../native/notifications";
+import { notify, type NotifyStatus } from "../../native/notifications";
 import { serverClient } from "../../state/server";
-import { RELAY, sendTest, subscribe, useRelay, useUnable } from "../../state/subscription";
+import { RELAY, sendTest, useRelay, useUnable } from "../../state/subscription";
 import { attempt, css, Fact, Group, LinkRow, PaneSheet, PickRow, say, ToggleRow, ActionRow, useBusy } from "./parts";
+import { ThisPhone, usePhone } from "./phone";
 
 type Linked = NotifyStatus["servers"][number];
-
-const SHOWS: Show[] = ["full", "sender", "none"];
 
 /** How this device hears from the person's own server, and what it may say on the lock screen. */
 export function ServerNotifications() {
@@ -45,8 +42,9 @@ export function ServerNotifications() {
   const direct = !status.servers.length || status.servers.some((x) => !x.relay);
   return (
     <>
+      <ThisPhone />
       {status.servers.map((server) => (
-        <LinkedServer key={server.id} server={server} allowed={status.allowed} google={status.google} again={again} onLocal={() => setAsking("local")} />
+        <LinkedServer key={server.id} server={server} allowed={status.allowed} google={status.google} onLocal={() => setAsking("local")} />
       ))}
       <Group title={t("notify.device")} scope="device" note={direct && late ? t(status.stay ? "notify.lateAsleep" : "notify.lateOff") : undefined}>
         {direct && <ToggleRow label={t("notify.stay")} hint={t("notify.stayHint")} on={status.stay} onChange={(stay) => void attempt(() => notify.setOptions({ stay })).then(again)} />}
@@ -63,52 +61,20 @@ export function ServerNotifications() {
   );
 }
 
-function LinkedServer({ server, allowed, google, again, onLocal }: { server: Linked; allowed: boolean; google: boolean; again: () => Promise<void>; onLocal: () => void }) {
+function LinkedServer({ server, allowed, google, onLocal }: { server: Linked; allowed: boolean; google: boolean; onLocal: () => void }) {
   const { t } = useTranslation("mobile");
-  const { data: accounts = [] } = useAccounts();
   const [testing, test] = useBusy();
-  const [saving, change] = useBusy();
-  // Shown at once; the server has the last word.
-  const [choice, setChoice] = useState({ show: server.show, announced: server.announced, relay: server.relay });
-  useEffect(() => {
-    if (!saving) setChoice({ show: server.show, announced: server.announced, relay: server.relay });
-  }, [saving, server.show, server.announced, server.relay]);
-
-  const client = serverClient();
-  const mine = client?.id === server.id ? client : null;
-  const pick = async (patch: Partial<typeof choice>) => {
-    if (!mine) return false;
-    const next = { ...choice, ...patch };
-    // Another way is only shown once it works.
-    if (!("relay" in patch)) setChoice(next);
-    const ok = await change(() => subscribe(mine, next, accounts));
-    await again();
-    return ok;
-  };
-  const all = accounts.map((a) => String(a.id));
+  const phone = usePhone();
+  const mine = phone?.client.id === server.id ? phone : null;
   const seen = server.lastContact > 0 ? t("notify.last", { time: when(server.lastContact) }) : undefined;
   return (
     <Group title={server.name} scope="device">
       <Fact label={t("notify.connection")} hint={seen} value={t(`notify.state.${allowed ? server.state : "blocked"}`)} />
       {allowed && server.state === "local" && <ActionRow label={t("notify.local")} hint={t("notify.localHint")} action={t("settings.notifications.ask")} onClick={onLocal} />}
-      {mine && (choice.relay || (google && mine.key)) && <Way relay={choice.relay} saving={saving} onPick={(relay) => pick({ relay })} />}
-      <PickRow label={t("notify.show")} value={choice.show} options={SHOWS.map((x): [Show, string] => [x, t(`notify.shows.${x}`)])} onChange={(show) => void pick({ show })} />
-      {accounts.length > 1 && (
-        <div className={css.block}>
-          <p className={css.fieldLabel}>{t("notify.accounts")}</p>
-          <ChipGroup
-            label={t("notify.accounts")}
-            multiple
-            options={accounts.map((a) => ({ value: String(a.id), label: a.email }))}
-            value={choice.announced?.map(String) ?? all}
-            // All of them means also those added later.
-            onValueChange={(ids) => void pick({ announced: ids.length === all.length ? null : ids.map(Number) })}
-          />
-        </div>
-      )}
+      {mine && (mine.choice.relay || (google && mine.client.key)) && <Way relay={mine.choice.relay} saving={mine.saving} onPick={(relay) => mine.pick({ relay })} />}
       {mine && allowed && (
         <div className={css.block}>
-          <Button variant="secondary" className={css.wide} loading={testing} onClick={() => void test(() => sendTest(mine)).then((ok) => ok && say(t("notify.tested")))}>{t("notify.test")}</Button>
+          <Button variant="secondary" className={css.wide} loading={testing} onClick={() => void test(() => sendTest(mine.client)).then((ok) => ok && say(t("notify.tested")))}>{t("notify.test")}</Button>
         </div>
       )}
     </Group>

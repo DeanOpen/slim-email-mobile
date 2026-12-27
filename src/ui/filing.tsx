@@ -15,13 +15,13 @@ import { domainSplitPrefill } from "@core/lib/splitPrefill";
 import { findCachedSummary } from "@core/queries/actions";
 import { queryClient } from "@core/queries/client";
 import { useAccounts, useFolders, useLabels, useSplits } from "@core/queries/hooks";
-import { SPLIT_IMPORTANT, SPLIT_OTHER, useUi } from "@core/stores/ui";
+import { useUi } from "@core/stores/ui";
 import { Button } from "@kit/button/button";
 import { SearchField } from "@kit/search-field/search-field";
 import { describeCondition } from "../screens/settings/describe";
 import { act } from "../state/actions";
 import { closeSheet, openPanel, type PaneId } from "../state/mobile";
-import { useInboxTabs } from "../state/tabs";
+import { tabRoute, useInboxTabs } from "../state/tabs";
 import { SheetRow } from "./Sheet";
 
 /* Where mail goes: folders, labels and inbox tabs. */
@@ -199,8 +199,6 @@ function TabsPanel({ ids }: { ids: number[] }) {
   });
   const matched = why?.decision.rules.find((r) => r.matched);
   const checked = matched ? undefined : why?.decision.rules.find((r) => r.aiCheck && why.current === `split:${r.splitId}`);
-  const keyOf = (tab: (typeof tabs)[number]) =>
-    tab.labelId != null ? `label:${tab.labelId}` : tab.splitId === SPLIT_IMPORTANT ? "important" : tab.splitId === SPLIT_OTHER ? "other" : `split:${tab.splitId}`;
 
   const own = new Set((accounts ?? []).map((a) => a.email.toLowerCase()));
   const people = single != null ? findCachedSummary(single)?.participants ?? [] : [];
@@ -223,7 +221,7 @@ function TabsPanel({ ids }: { ids: number[] }) {
     }
   };
   const move = (tab: (typeof tabs)[number]) => run(async () => {
-    await call("move_to_tab", { threadIds: ids, tab: keyOf(tab) });
+    await call("move_to_tab", { threadIds: ids, tab: tabRoute(tab) });
     useUi.getState().clearSelection();
     return t("commands:toast.movedToTab", { count: ids.length, name: tab.name });
   });
@@ -257,7 +255,7 @@ function TabsPanel({ ids }: { ids: number[] }) {
           key={tab.key}
           icon={tab.color ? <span className="size-3 rounded-full" style={{ background: tab.color }} /> : <PanelsTopLeft size={22} strokeWidth={1.75} />}
           label={tab.name}
-          active={why?.current === keyOf(tab)}
+          active={why?.current === tabRoute(tab)}
           onClick={() => void move(tab)}
         />
       ))}

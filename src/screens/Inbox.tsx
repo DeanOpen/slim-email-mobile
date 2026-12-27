@@ -25,8 +25,11 @@ import type { Layout } from "../layout/layout";
 import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction, showInboxTab } from "../state/actions";
 import { rowLabels, type RowLabel } from "../lib/rowLabels";
 import { composeFloats, useLook } from "../state/look";
-import { useMobile, type SwipeAction } from "../state/mobile";
-import { useInboxTabs } from "../state/tabs";
+import { openPanel, useMobile, type SwipeAction } from "../state/mobile";
+import { serverClient } from "../state/server";
+import { tabRoute, useInboxTabs } from "../state/tabs";
+import { HOLDS } from "../native/notifications";
+import { NotifyOnPhone } from "./settings/phone";
 import { Alerts, AsideRow, BundleMore, BundleRow } from "./InboxExtras";
 import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton, MainButton, rem } from "../ui/basics";
 import { InDeck } from "../ui/deck";
@@ -272,7 +275,16 @@ function Tabs({ layout }: { layout: Layout }) {
   const all = useInboxTabs();
   const tabs = useVisibleInboxTabs(all, useUi((s) => s.accountFilter), all.find((x) => x.active)?.key ?? null);
   return (
-    <div className={cx("shrink-0 px-3", layout.short ? "pb-1" : "pb-2")}>
+    <div
+      className={cx("shrink-0 px-3", layout.short ? "pb-1" : "pb-2")}
+      // A long press or the right button. Without a server the phone has no choice of its own.
+      onContextMenu={(e) => {
+        const tab = tabs.find((x) => x.key === (e.target as HTMLElement).closest("[data-value]")?.getAttribute("data-value"));
+        if (!tab || tab.folderId != null || !HOLDS || !serverClient()) return;
+        e.preventDefault();
+        openPanel("tab", tab.name, <NotifyOnPhone tab={tabRoute(tab)} />, "list");
+      }}
+    >
       <SegmentedControl
         className="inbox-tabs"
         label={t("mobile:tabs")}

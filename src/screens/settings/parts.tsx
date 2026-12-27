@@ -121,10 +121,11 @@ function Words({ label, hint }: { label: string; hint?: string }) {
 }
 
 /** The whole row works the switch, not only its thumb. */
-export function ToggleRow({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
+export function ToggleRow({ label, hint, color, on, onChange }: { label: string; hint?: string; /** A dot in front, as on its inbox tab. */ color?: string; on: boolean; onChange: (on: boolean) => void }) {
   const id = useId();
   return (
     <label htmlFor={id} className={css.row}>
+      {color && <span aria-hidden className={css.rowIcon}><span className={css.dot} style={{ background: color }} /></span>}
       <Words label={label} hint={hint} />
       <Switch id={id} checked={on} onCheckedChange={onChange} />
     </label>

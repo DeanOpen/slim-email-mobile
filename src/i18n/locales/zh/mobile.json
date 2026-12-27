@@ -953,7 +953,8 @@
       "relay_busy": "中继繁忙，请稍后再试。",
       "relay_no_google": "此设备没有 Google Play 服务。",
       "relay_google": "Google 未能注册此设备，请稍后再试。",
-      "relay_no_key": "请更新你的服务器以使用中继。"
+      "relay_no_key": "请更新你的服务器以使用中继。",
+      "relay_banned": "你的服务器不能使用此中继。请改用直连或其他中继。"
     },
     "way": "接收方式",
     "ways": {
@@ -968,6 +969,26 @@
     "goDirect": "改用直连",
     "nowDirect": "通知现在直接来自你的服务器。",
     "untitled": "会议",
-    "meetingLate": "设备休眠时可能会晚几分钟。"
+    "meetingLate": "设备休眠时可能会晚几分钟。",
+    "phone": "此手机",
+    "phoneNote": "仅对此手机有效，你的其他设备保持各自的选择。",
+    "scopes": {
+      "shared": "与我的其他设备相同",
+      "important": "重要",
+      "all": "全部",
+      "tabs": "所选标签页"
+    },
+    "sharedNow": "当前：{{what}}",
+    "sharedOff": "目前在所有设备上已关闭",
+    "people": "特定联系人或标签",
+    "peopleHint": "为它们新建一个收件箱标签页，然后在此选择。",
+    "oneTab": "至少要保留一个标签页。",
+    "oneAccount": "至少要保留一个账户。",
+    "fell": "你为此手机选择的标签页已不存在，现在它与你的其他设备相同。",
+    "onPhone": "在此手机上通知",
+    "onPhoneHint": "你的其他设备不受影响。",
+    "notYet": "请先在设置中允许通知。",
+    "everywhere": "所有设备上的新邮件",
+    "everywhereNote": "仅当你在上方选择“与我的其他设备相同”时，此手机才会遵循它。"
   }
 }

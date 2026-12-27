@@ -28,6 +28,9 @@ data class Server(
     val lastContact: Long = 0,
     /** Its messages come through this relay, and no stream is held. */
     val relay: String? = null,
+    /** Which mail, kept for renewing the subscription. The server does the choosing. */
+    val scope: String = "shared",
+    val tabs: List<String> = emptyList(),
 ) {
     /** Never in a log. */
     override fun toString() = "Server($id)"
@@ -38,6 +41,7 @@ data class Server(
         .put("accounts", JSONObject().also { all -> accounts.forEach { (id, name) -> all.put(id.toString(), name) } })
         .put("show", show).put("announced", announced?.let(::JSONArray))
         .put("stopped", stopped?.word).put("lastContact", lastContact).put("relay", relay)
+        .put("scope", scope).put("tabs", JSONArray(tabs))
 
     companion object {
         /** [open] gives null for a token that can't be read any more, as when the key is gone. */
@@ -58,6 +62,8 @@ data class Server(
                 stopped = if (token == null) State.Subscribe else State.of(if (j.isNull("stopped")) null else j.getString("stopped")),
                 lastContact = j.getLong("lastContact"),
                 relay = if (j.isNull("relay")) null else j.getString("relay"),
+                scope = j.optString("scope", "shared"),
+                tabs = j.optJSONArray("tabs")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
             )
         }
     }

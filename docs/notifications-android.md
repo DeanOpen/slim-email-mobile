@@ -56,6 +56,14 @@ them (F-Droid would need that one anyway); or a free client for Play services, a
 legal advice. Until it is decided, publish no build that contains them. Their own third-party notices would have to be
 shown in the app too.
 
+## Which mail this phone announces
+
+Each phone has its own choice: like the other devices, important, everything, or chosen inbox tabs, and which accounts
+(`src/screens/settings/phone.tsx`, also in the menu of an inbox tab). It travels as `scope` and `tabs` in the
+subscription, and the server does the filtering. The phone keeps the copy it needs to renew. `notificationScope` stays
+the setting of all devices and is only followed with "shared". When all chosen tabs are deleted, the server falls back to
+"shared" and the app says so.
+
 ## Meeting reminders
 
 They never come from a server. While the app is open it hands the timed meetings of the next 30 days to `Reminders`

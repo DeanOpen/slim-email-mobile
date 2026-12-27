@@ -41,7 +41,7 @@ export const ENTRIES: Entry[] = [
   e("notifications", "mobile:settings.notifications.enabled", "alerts push", "notificationsEnabled"),
   e("notifications", "settings:notificationScope.label", "important all tabs which", "notificationScope", "notificationTabs"),
   e("notifications", "settings:notificationExcerpt.label", "preview lock screen privacy", "notificationBodyExcerpt"),
-  ...(SERVER_READY ? [e("notifications", "mobile:notify.stay", "background battery late connection server test google firebase relay")] : []),
+  ...(SERVER_READY ? [e("notifications", "mobile:notify.stay", "background battery late connection server test google firebase relay this phone tabs accounts")] : []),
   e("notifications", "settings:sound.label", "ring chime", "soundEnabled"),
   e("notifications", "settings:sendSound.label", "swoosh", "sendSoundEnabled"),
   e("notifications", "settings:verificationCodes.label", "otp one-time 2fa clipboard", "copyVerificationCodes"),
