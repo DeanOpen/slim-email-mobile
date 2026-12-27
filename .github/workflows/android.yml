@@ -1,0 +1,104 @@
+name: Android build
+
+# One recipe for test builds and releases. Only a release gets the signing key.
+on:
+  workflow_call:
+    inputs:
+      signed:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  NDK_VERSION: 28.2.13676358
+  # Sample mail, until the mail engine is in the phone app. Then this goes, and
+  # so does --prerelease in release.yml.
+  VITE_MOCK: "1"
+
+jobs:
+  build:
+    name: APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The signing key lives there, and only version tags may use it.
+    environment: ${{ inputs.signed && 'release' || '' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          # A signed build never starts from what another run left behind.
+          lookup-only: ${{ inputs.signed }}
+          save-if: ${{ !inputs.signed }}
+
+      - name: Install the Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Get the signing key
+        if: inputs.signed
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$PASSWORD" || { echo "::error::The release environment has no signing key."; exit 1; }
+          umask 077
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\npassword=%s\nkeyAlias=slim-email\n' "$RUNNER_TEMP/release.jks" "$PASSWORD" > src-tauri/gen/android/keystore.properties
+
+      - name: Build
+        run: pnpm tauri android build --apk --aab --target aarch64 --ci
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" src-tauri/gen/android/keystore.properties
+
+      - name: Collect
+        env:
+          SIGNED: ${{ inputs.signed }}
+          CERTIFICATE: ${{ vars.ANDROID_CERTIFICATE_SHA256 }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          out=src-tauri/gen/android/app/build/outputs
+          suffix=$([ "$SIGNED" = true ] && echo "" || echo "-unsigned")
+          mkdir -p release
+          cp "$out/apk/universal/release/app-universal-release$suffix.apk" "release/slim-email-$version-android$suffix.apk"
+          cp "$out/bundle/universalRelease/app-universal-release.aab" "release/slim-email-$version-android$suffix.aab"
+          if [ "$SIGNED" = true ]; then
+            tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+            "$tools/apksigner" verify --print-certs release/*.apk | tee certs.txt
+            grep -qi "SHA-256 digest: $CERTIFICATE" certs.txt || { echo "::error::Signed with another key. Phones would refuse the update."; exit 1; }
+            jarsigner -verify release/*.aab > aab.txt
+            grep "jar verified" aab.txt
+          fi
+          (cd release && sha256sum -- *.apk *.aab > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.signed && 'android-release' || 'android-unsigned' }}
+          path: release/
+          retention-days: 7
+          if-no-files-found: error

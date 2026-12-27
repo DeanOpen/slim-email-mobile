@@ -65,8 +65,8 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: email.slim.app
             CFBundleURLSchemes: [slimemail]
-        CFBundleShortVersionString: 0.0.2
-        CFBundleVersion: "0.0.2"
+        CFBundleShortVersionString: 0.0.3
+        CFBundleVersion: "0.0.3"
     entitlements:
       path: slim-email-mobile_iOS/slim-email-mobile_iOS.entitlements
       properties:
@@ -114,8 +114,8 @@ targets:
       path: Widgets/Info.plist
       properties:
         CFBundleDisplayName: Slim Email
-        CFBundleShortVersionString: 0.0.2
-        CFBundleVersion: "0.0.2"
+        CFBundleShortVersionString: 0.0.3
+        CFBundleVersion: "0.0.3"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

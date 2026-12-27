@@ -34,6 +34,10 @@ VITE_MOCK=1 pnpm tauri android build --debug --apk --target aarch64
 VITE_MOCK=1 pnpm tauri ios build --debug --target aarch64-sim
 ```
 
+## Release
+
+Set the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, merge to `main`, then push a tag with the same version, like `v0.0.3`. GitHub checks it, builds a signed APK and AAB, and publishes them. Every change on `main` also leaves an unsigned test build for a week.
+
 ## Icons
 
 `node scripts/icons.mjs <folder with the brand artwork>` makes everything in `icons/` and the PNGs in `public/`. It draws with Chrome.
