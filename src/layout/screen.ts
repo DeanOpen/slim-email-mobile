@@ -31,6 +31,8 @@ export interface WindowFacts {
   taken?: Rect[];
   /** The edge where the system stacks buttons from top to bottom. Absent: bars go across. */
   bars?: "left" | "right" | null;
+  /** Android: how much the system's own bar covers at the bottom. The web view there answers 0. */
+  bottom?: number;
   /** The device has a hinge, and would report a fold if there was one in the window. */
   hinge: boolean;
   /** Only where the hinge itself says so. Null when it can't. */
@@ -55,6 +57,8 @@ export interface Fold {
   corner?: Rect;
   /** Where buttons go when the system wants them down one edge. */
   column?: Column;
+  /** What the system's own bar covers at the bottom, where only the app can say it. */
+  bottom?: number;
 }
 
 export const NO_FOLD: Fold = { screen: "single", posture: "flat", hinge: null, crease: null };
@@ -72,7 +76,8 @@ export function decide(facts: WindowFacts, inner: Size | null = null): { fold: F
   const next = foldOf(facts, inner);
   const corner = cornerOf(facts);
   const column = columnOf(facts);
-  return corner || column ? { ...next, fold: { ...next.fold, ...(corner && { corner }), ...(column && { column }) } } : next;
+  const { bottom } = facts;
+  return corner || column || bottom !== undefined ? { ...next, fold: { ...next.fold, ...(corner && { corner }), ...(column && { column }), ...(bottom !== undefined && { bottom }) } } : next;
 }
 
 /** What the system's own column of buttons measures where nothing in it says otherwise. */

@@ -13,6 +13,7 @@ const listeners = new Set<() => void>();
 function setFold(next: Fold) {
   if (JSON.stringify(next) === JSON.stringify(fold)) return;
   fold = next;
+  if (next.bottom !== undefined) document.documentElement.style.setProperty("--system-bottom", `${next.bottom}px`);
   for (const notify of listeners) notify();
 }
 

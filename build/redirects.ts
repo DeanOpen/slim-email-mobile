@@ -1,9 +1,11 @@
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { invented } from "../src/demo/brands.ts";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
-const core = path("../vendor/comail/src/");
+// The real place: files are named by it even when the folder is a link.
+const core = `${realpathSync(path("../vendor/comail/src"))}/`;
 
 /**
  * Where the shared code asks for one of these, it gets this app's version. The

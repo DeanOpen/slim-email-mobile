@@ -18,6 +18,7 @@ import { changedColors, ColorsSheet } from "./colors";
 import { Col, Cols, css, Flip, Group, LinkRow, Note, PickRow, save, Segmented, TextRow } from "./parts";
 import { HOLDS } from "../../native/notifications";
 import { ServerNotifications } from "./notify";
+import { OpenTracking } from "./opens";
 import { useTargets } from "./rules";
 
 function endonym(code: string) {
@@ -191,6 +192,7 @@ export function WritingPage({ s }: { s: Settings }) {
       <Group title={t("mobile:set.writing.recipients")} scope="shared">
         <Flip s={s} k="contactSuggestAllAccounts" label={t("settings:contactSuggestAllAccounts.label")} hint={t("mobile:set.writing.recipientsHint")} />
       </Group>
+      <OpenTracking s={s} />
     </>
   );
 }

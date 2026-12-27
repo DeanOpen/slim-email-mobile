@@ -178,3 +178,11 @@ describe("hearing about it", () => {
     expect(d.last()).toBe("inner");
   });
 });
+
+it("the height of Android's own bottom bar reaches the layout, and nothing is made up elsewhere", () => {
+  const size = { width: 412, height: 915 };
+  const phone: WindowFacts = { seq: 1, ready: true, folds: [], hinge: false, closed: null, builtIn: true, view: size, window: size, screen: size };
+  expect(decide({ ...phone, bottom: 24 }).fold.bottom).toBe(24);
+  expect(decide({ ...phone, bottom: 0 }).fold.bottom).toBe(0);
+  expect(decide(phone).fold).not.toHaveProperty("bottom");
+});

@@ -36,6 +36,7 @@ export const ENTRIES: Entry[] = [
   e("writing", "mobile:settings.inbox.undo", "cancel send delay", "undoSendSeconds"),
   e("writing", "mobile:settings.inbox.leave", "after reply sent", "leaveAfterReply"),
   e("writing", "settings:contactSuggestAllAccounts.label", "autocomplete recipients to", "contactSuggestAllAccounts"),
+  e("writing", "server:opens.label", "open tracking opened read receipt pixel image seen", "openTracking"),
   e("signatures", "mobile:settings.page.signatures", "sign off footer html", "signatureList", "signatureDefaults"),
   e("notifications", "mobile:settings.notifications.enabled", "alerts push", "notificationsEnabled"),
   e("notifications", "settings:notificationScope.label", "important all tabs which", "notificationScope", "notificationTabs"),
@@ -118,6 +119,7 @@ export const ENTRIES: Entry[] = [
   e("about", "mobile:about.licences", "open source licenses credits"),
   e("about", "settings:about.sourceCode", "github website version"),
   e("apps", "settings:oauth.guide.msTitle", "oauth client id entra azure own app", "msClientId", "msClientSecret"),
+  e("apps", "settings:oauth.zoom.clientId", "zoom meeting video call", "zoomClientId"),
 ];
 
 /** Settings with no control here, each with the reason. `test/settings.test.ts`

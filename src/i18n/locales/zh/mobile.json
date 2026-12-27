@@ -1,4 +1,6 @@
 {
+  "trackingOff": "正在跟踪打开情况。改为不跟踪发送",
+  "opensNoServer": "不可用：需要由你自己的服务器发送邮件并提供图片。请先连接服务器。",
   "nav": {
     "mail": "邮件",
     "search": "搜索",
@@ -690,7 +692,6 @@
     "settings": "日历设置",
     "sync": "立即同步",
     "useWhen": "设为 {{when}}",
-    "teamsMade": "创建 Teams 会议",
     "pickDate": "选择日期，当前显示 {{month}}",
     "chooseDate": "选择日期",
     "openDay": "打开 {{date}}，{{events}}",

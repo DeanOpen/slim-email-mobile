@@ -7,8 +7,11 @@ import android.graphics.Rect
 import android.os.Build
 import android.view.Display
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -31,7 +34,9 @@ import org.json.JSONObject
  * web side (src/layout/screen.ts). Everything here runs on the main thread.
  */
 @TauriPlugin
-class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
+class WindowFoldPlugin(activity: Activity) : Plugin(activity) {
+  /** The one on screen. Android makes a new one for a new font size or navigation style; this plugin stays. */
+  private var activity = activity
   private var web: WebView? = null
   private var layout: WindowLayoutInfo? = null
   private var seq = 0
@@ -39,14 +44,26 @@ class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
 
   override fun load(webView: WebView) {
     web = webView
-    // Any resize, including one that brings no new fold with it.
-    webView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-      if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) webView.post { report() }
-    }
+    follow()
+  }
+
+  override fun onResume(activity: AppCompatActivity) {
+    if (activity === this.activity) return
+    this.activity = activity
+    web = null
+    layout = null
+    follow()
+  }
+
+  private fun follow() {
+    // After every layout, so also when only the system's bars changed. Not an insets
+    // listener: on the web view it would replace the one that tells the page about the top.
+    activity.window.decorView.viewTreeObserver.addOnGlobalLayoutListener { report() }
     val owner = activity as? AppCompatActivity ?: return
     owner.lifecycleScope.launch {
       owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         WindowInfoTracker.getOrCreate(owner).windowLayoutInfo(owner).collect {
+          if (owner !== activity) return@collect
           layout = it
           report()
         }
@@ -54,7 +71,16 @@ class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
     }
   }
 
-  /** The activity isn't recreated, so density and display changes arrive here. */
+  /** A new activity brings its own web view, some time after it has started. */
+  private fun page(): WebView? = web ?: find(activity.window.decorView)?.also { web = it }
+
+  private fun find(view: View): WebView? = when (view) {
+    is WebView -> view
+    is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { find(view.getChildAt(it)) }
+    else -> null
+  }
+
+  /** The activity isn't recreated for these, so density and display changes arrive here. */
   override fun onConfigurationChanged(newConfig: Configuration) {
     // After the views have been laid out for it.
     web?.post { report() }
@@ -76,7 +102,7 @@ class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private fun facts(): JSObject {
-    val view = web
+    val view = page()
     val extensions = WindowSdkExtensions.getInstance().extensionVersion
     // The newest answer where the device can give it: just after a fold, the last one
     // collected can still be about the other screen.
@@ -95,6 +121,7 @@ class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
     out.put("hinge", extensions > 0 && hasHinge())
     out.put("closed", JSONObject.NULL)
     out.put("builtIn", display()?.displayId == Display.DEFAULT_DISPLAY)
+    out.put("bottom", (bottomBar(view) / density).toDouble())
     out.put("view", size((view?.width ?: 0) / density, (view?.height ?: 0) / density))
     out.put("window", size(calculator.computeCurrentWindowMetrics(activity).bounds))
     out.put("screen", size(calculator.computeMaximumWindowMetrics(activity).bounds))
@@ -116,6 +143,13 @@ class WindowFoldPlugin(private val activity: Activity) : Plugin(activity) {
     out.put("width", (bounds.width() / density).toDouble())
     out.put("height", (bounds.height() / density).toDouble())
     return out
+  }
+
+  /** In window pixels. With the keyboard open the bar is under it, and the page ends above both. */
+  private fun bottomBar(view: View?): Int {
+    val insets = view?.let { ViewCompat.getRootWindowInsets(it) } ?: return 0
+    if (insets.getInsets(WindowInsetsCompat.Type.ime()).bottom > 0) return 0
+    return insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
   }
 
   private fun hasHinge() =
