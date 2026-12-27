@@ -24,6 +24,11 @@ export function closeTopLayer(): boolean {
   top?.current.closeTop();
   return !!top;
 }
+/** What a back arrow on the screen does: the same as the system's back. The apps keep no history to go back in. */
+export function goBack() {
+  if (asked) closeTopLayer();
+  else history.back();
+}
 if (asked || import.meta.env.DEV) (globalThis as unknown as { slimBack: () => boolean }).slimBack = closeTopLayer;
 
 function raise() {

@@ -8,7 +8,7 @@ import { queryClient } from "@core/queries/client";
 import { useAccounts } from "@core/queries/hooks";
 import { updateSettings } from "@core/queries/settings";
 import { startDemo } from "../../demo/mode";
-import { useBackButton } from "../../input/useBackButton";
+import { goBack, useBackButton } from "../../input/useBackButton";
 import type { Rect } from "../../layout/layout";
 import { useFold } from "../../layout/posture";
 import { useLayout } from "../../layout/useLayout";
@@ -174,7 +174,7 @@ export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBac
   };
   const { lead, body, foot } = view[step];
   // On the first screen there is only a way back for someone who already has mail to go back to.
-  const back = step === "welcome" ? (accounts?.length ? onBack : undefined) : () => history.back();
+  const back = step === "welcome" ? (accounts?.length ? onBack : undefined) : goBack;
   const top = <div className={css.top}>{back && <IconButton icon={ArrowLeft} label={t("back")} onClick={back} />}</div>;
   return <Stage key={step} top={top} lead={lead} foot={foot} fill={step === "welcome"}>{body}</Stage>;
 }

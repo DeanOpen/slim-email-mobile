@@ -11,7 +11,7 @@ import { useAiStatus, useSettings, useSplits } from "@core/queries/hooks";
 import { useServerStatus } from "@core/queries/server";
 import { useUi } from "@core/stores/ui";
 import { DEMO, leaveDemo } from "../../demo/mode";
-import { useBackButton } from "../../input/useBackButton";
+import { goBack, useBackButton } from "../../input/useBackButton";
 import { InDeck } from "../../ui/deck";
 import { AddAccount } from "../onboarding/AddAccount";
 import { ConnectServer } from "../onboarding/ConnectServer";
@@ -89,7 +89,7 @@ export function SettingsScreen() {
       key={shown.page + (shown.sub?.kind ?? "")}
       beside={menuStays && !screen.deck}
       title={t(`settings.page.${shown.sub?.kind ?? shown.page}`)}
-      onBack={shown.sub || !menuStays ? up : undefined}
+      onBack={shown.sub || !menuStays ? goBack : undefined}
       short={screen.layout.short}
       keyboard={screen.keyboard}
     >

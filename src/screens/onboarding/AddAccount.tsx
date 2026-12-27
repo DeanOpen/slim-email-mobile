@@ -37,7 +37,12 @@ export function AddAccount({ onAdded }: { onAdded: (account: Account) => void })
   const { data: settings } = useSettings();
   const server = useConnection((c) => (c.mode === "server" ? c.server : null));
 
-  useBackButton(provider ? 1 : 0, () => setProvider(null));
+  useBackButton((provider ? 1 : 0) + (waiting ? 1 : 0), () => {
+    // A sign-in under way in the browser is given up first.
+    if (waiting) return void call("cancel_oauth", {}).catch(() => {});
+    setError("");
+    setProvider(null);
+  });
 
   const added = async (account: Account) => {
     await queryClient.invalidateQueries({ queryKey: ["accounts"] });
