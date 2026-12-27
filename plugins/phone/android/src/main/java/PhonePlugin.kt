@@ -96,7 +96,7 @@ class PhonePlugin(activity: Activity) : Plugin(activity) {
     safely(invoke) {
       try {
         JSObject().put("value", secrets.read(name) ?: JSONObject.NULL)
-      } catch (_: Secrets.Lost) {
+      } catch (err: Secrets.Lost) {
         JSObject().put("value", JSONObject.NULL).put("lost", true)
       }
     }
@@ -141,7 +141,7 @@ class PhonePlugin(activity: Activity) : Plugin(activity) {
     try {
       activity.startActivity(look)
       invoke.resolve()
-    } catch (_: ActivityNotFoundException) {
+    } catch (err: ActivityNotFoundException) {
       invoke.reject("no app")
     }
   }

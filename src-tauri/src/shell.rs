@@ -90,13 +90,12 @@ impl Shell {
     }
 
     async fn session(&self) -> Result<Arc<Session>, &'static str> {
-        let failed = |_| "start_failed";
         // Erasing was interrupted. The person asked for it, so it is finished.
         if self.home.join(ERASING).exists() {
-            self.wipe().await.map_err(failed)?;
+            self.wipe().await.map_err(|_| "start_failed")?;
         }
         let data = self.data();
-        std::fs::create_dir_all(&data).map_err(failed)?;
+        std::fs::create_dir_all(&data).map_err(|_| "start_failed")?;
         let has_mail = Paths::at(data.clone()).db_file().exists();
         let keys = self.keys.clone();
         let key = blocking(move || keys.database_key(has_mail))
@@ -154,7 +153,9 @@ impl Shell {
         let mut phase = self.phase.subscribe();
         // The sender lives as long as `self`.
         let settled = phase.wait_for(|p| !matches!(p, Phase::Starting)).await;
-        settled.map(|p| p.clone()).unwrap_or(Phase::Failed("start_failed"))
+        settled
+            .map(|p| p.clone())
+            .unwrap_or(Phase::Failed("start_failed"))
     }
 
     /// The engine, once it runs. The page asks before that.
@@ -261,7 +262,7 @@ fn in_the_clear(command: &str, args: &Value) -> bool {
 fn is_clear(text: &str) -> bool {
     use comail_protocol::connect::ConnectLink;
     let link = ConnectLink::parse(text.trim()).ok();
-    let address = link.as_ref().map_or(text, |l| &l.url);
+    let address = link.as_ref().map_or(text, |l| l.url.as_str());
     comail_api::http::parse_address(address).is_ok_and(|url| url.scheme() != "https")
 }
 
@@ -279,7 +280,12 @@ mod tests {
     impl World {
         fn shell(&self) -> Arc<Shell> {
             let keys = Keys(self.place.clone());
-            Shell::new(self.dir.path().into(), "Phone".into(), keys, Arc::new(|_, _| {}))
+            Shell::new(
+                self.dir.path().into(),
+                "Phone".into(),
+                keys,
+                Arc::new(|_, _| {}),
+            )
         }
     }
 
@@ -304,7 +310,10 @@ mod tests {
             let path = entry.unwrap().path();
             match path.is_dir() {
                 true => holds(&path, text),
-                false => std::fs::read(path).unwrap().windows(text.len()).any(|w| w == text),
+                false => std::fs::read(path)
+                    .unwrap()
+                    .windows(text.len())
+                    .any(|w| w == text),
             }
         })
     }
@@ -313,11 +322,12 @@ mod tests {
     async fn the_page_may_ask_before_the_engine_runs() {
         let w = world();
         let shell = w.shell();
-        let (asked, started) = tokio::join!(
-            call(&shell, "server_status", json!({})),
-            shell.start()
+        let (asked, started) =
+            tokio::join!(call(&shell, "server_status", json!({})), shell.start());
+        assert_eq!(
+            (asked.unwrap()["state"].clone(), started),
+            (json!("off"), ())
         );
-        assert_eq!((asked.unwrap()["state"].clone(), started), (json!("off"), ()));
         // Another window starts it again: it stays the same one.
         let first = shell.running().unwrap();
         shell.start().await;
@@ -353,7 +363,10 @@ mod tests {
         shell.erase().await.unwrap();
         assert_eq!(shell.state().await, "ready");
         assert!(before != *w.place.kept.lock().unwrap());
-        assert_eq!(call(&shell, "list_snippets", json!({})).await.unwrap(), json!([]));
+        assert_eq!(
+            call(&shell, "list_snippets", json!({})).await.unwrap(),
+            json!([])
+        );
         assert!(!w.dir.path().join(ERASING).exists());
         stop(&shell).await;
         // Interrupted right after it began.
@@ -376,7 +389,10 @@ mod tests {
         let shell = w.shell();
         shell.start().await;
         assert_eq!(shell.state().await, "keys_silent");
-        assert!(call(&shell, "list_accounts", json!({})).await.unwrap_err().contains("keys_silent"));
+        assert!(call(&shell, "list_accounts", json!({}))
+            .await
+            .unwrap_err()
+            .contains("keys_silent"));
         *w.place.silent.lock().unwrap() = false;
         shell.start().await;
         assert_eq!(shell.state().await, "ready");
@@ -394,7 +410,11 @@ mod tests {
 
     #[test]
     fn only_https_counts_as_protected() {
-        for clear in ["http://localhost:8787", "HTTP://127.0.0.1", "slimemail://pair?v=1&server=http%3A%2F%2F127.0.0.1&code=x"] {
+        for clear in [
+            "http://localhost:8787",
+            "HTTP://127.0.0.1",
+            "slimemail://pair?v=1&server=http%3A%2F%2F127.0.0.1&code=x",
+        ] {
             assert!(is_clear(clear), "{clear}");
         }
         for fine in ["https://mail.example", "mail.example", "localhost"] {

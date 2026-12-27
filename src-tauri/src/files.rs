@@ -39,9 +39,14 @@ fn safe_name(name: Option<&str>) -> String {
 
 /// A tap on an attachment must never install or run something.
 fn runs_code(name: &str) -> bool {
-    let ending = name.rsplit_once('.').map(|(_, e)| e.trim().to_ascii_lowercase());
+    let ending = name
+        .rsplit_once('.')
+        .map(|(_, e)| e.trim().to_ascii_lowercase());
     comail_core::quarantine::runs_code(Path::new(name))
-        || matches!(ending.as_deref(), Some("apk" | "apks" | "apkm" | "xapk" | "aab" | "ipa"))
+        || matches!(
+            ending.as_deref(),
+            Some("apk" | "apks" | "apkm" | "xapk" | "aab" | "ipa")
+        )
 }
 
 /// Take an attachment out, for another app.
@@ -75,7 +80,10 @@ mod tests {
     #[test]
     fn a_senders_name_stays_a_name() {
         assert_eq!(safe_name(Some("Báo cáo Q4.pdf")), "Báo cáo Q4.pdf");
-        assert_eq!(safe_name(Some("../../data/comail.db")), "_.._data_comail.db");
+        assert_eq!(
+            safe_name(Some("../../data/comail.db")),
+            "_.._data_comail.db"
+        );
         assert_eq!(safe_name(Some(" \u{0}..")), "_..");
         for nothing in [None, Some(""), Some("..."), Some("  ")] {
             assert_eq!(safe_name(nothing), "file");

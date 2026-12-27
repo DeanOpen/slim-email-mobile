@@ -12,6 +12,7 @@ use tauri::ipc::{Invoke, InvokeBody, Response};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_phone::PhoneExt;
+use tokio::sync::watch;
 
 /// What the rest of the app needs to know of the phone.
 struct Places {
@@ -37,9 +38,7 @@ const OWN: &[&str] = &[
 fn answer(invoke: Invoke) -> bool {
     let command = invoke.message.command().to_owned();
     if !OWN.contains(&command.as_str()) && comail_api::policy(&command).is_none() {
-        invoke
-            .resolver
-            .reject(fail("other", "not on a phone"));
+        invoke.resolver.reject(fail("other", "not on a phone"));
         return true;
     }
     let Invoke {
@@ -58,7 +57,10 @@ fn answer(invoke: Invoke) -> bool {
                 let open_url = Box::new(move |url: String| {
                     let _ = opener.opener().open_url(url, None::<String>);
                 });
-                shell_of(&app)?.dispatch(&command, args, open_url).await
+                shell_of(&app)
+                    .await?
+                    .dispatch(&command, args, open_url)
+                    .await
             }
         };
         reply.map(Response::new).map_err(Into::into)
@@ -66,9 +68,16 @@ fn answer(invoke: Invoke) -> bool {
     true
 }
 
-fn shell_of(app: &AppHandle) -> Result<Arc<Shell>, String> {
-    app.try_state::<Arc<Shell>>()
-        .map(|s| s.inner().clone())
+/// The shell, once the phone has said where the app's folders are. The page can
+/// ask before that: its window is made first. `Some(None)`: it said nothing.
+struct Slot(watch::Sender<Option<Option<Arc<Shell>>>>);
+
+async fn shell_of(app: &AppHandle) -> Result<Arc<Shell>, String> {
+    let mut slot = app.state::<Slot>().0.subscribe();
+    let filled = slot.wait_for(Option::is_some).await;
+    filled
+        .ok()
+        .and_then(|shell| shell.clone().flatten())
         .ok_or_else(|| fail("start_failed", "the phone gave the app no folder"))
 }
 
@@ -91,36 +100,38 @@ fn parse<T: for<'a> serde::Deserialize<'a>>(args: &Value) -> Result<T, String> {
 async fn own(app: &AppHandle, command: &str, args: &Value) -> Result<Value, String> {
     let text = |name: &str| args[name].as_str().unwrap_or_default().to_owned();
     match command {
-        "local_network" => native(app, |a| a.phone().local_network()).await.map(|x| json!(x)),
+        "local_network" => native(app, |a| a.phone().local_network())
+            .await
+            .map(|x| json!(x)),
         "ask_local_network" => native(app, |a| a.phone().ask_local_network())
             .await
             .map(|x| json!(x)),
         // The next ones answer also when the mail can't be opened.
-        "app_state" => match shell_of(app) {
+        "app_state" => match shell_of(app).await {
             Ok(shell) => Ok(json!(shell.state().await)),
             Err(_) => Ok(json!("start_failed")),
         },
         "app_retry" => {
-            let shell = shell_of(app)?;
+            let shell = shell_of(app).await?;
             shell.start().await;
             Ok(json!(shell.state().await))
         }
         "app_erase" => {
-            shell_of(app)?.erase().await?;
+            shell_of(app).await?.erase().await?;
             for left in ["open", "picked"] {
                 let _ = std::fs::remove_dir_all(app.state::<Places>().cache.join(left));
             }
             Ok(Value::Null)
         }
         "app_resumed" => {
-            if let Some(session) = shell_of(app)?.running() {
+            if let Some(session) = shell_of(app).await?.running() {
                 session.resumed();
             }
             Ok(Value::Null)
         }
         "open_attachment" | "share_attachment" => {
             let wanted: files::Wanted = parse(args)?;
-            let shell = shell_of(app)?;
+            let shell = shell_of(app).await?;
             let path = files::take_out(&shell, &app.state::<Places>().cache, &wanted).await?;
             let sharing = command == "share_attachment";
             native(app, move |a| {
@@ -145,7 +156,7 @@ async fn own(app: &AppHandle, command: &str, args: &Value) -> Result<Value, Stri
             let folder = taken.join(format!("save-{:016x}", rand::random::<u64>()));
             std::fs::create_dir_all(&folder).map_err(|_| fail("io", "no room for the file"))?;
             let path = folder.join("file");
-            let saved = files::save(&*shell_of(app)?, id, &path).await;
+            let saved = files::save(&*shell_of(app).await?, id, &path).await;
             let written = match saved {
                 Err(e) => Err(e),
                 Ok(()) => {
@@ -166,7 +177,7 @@ async fn own(app: &AppHandle, command: &str, args: &Value) -> Result<Value, Stri
             }
         }
         "server_prove" => {
-            let session = shell_of(app)?.ready().await?;
+            let session = shell_of(app).await?.ready().await?;
             session.is_same_server().await.map(|same| json!(same))
         }
         "server_request" => {
@@ -176,7 +187,7 @@ async fn own(app: &AppHandle, command: &str, args: &Value) -> Result<Value, Stri
             if !may_ask(&path) {
                 return Err(fail("other", "not a path for the page"));
             }
-            let session = shell_of(app)?.ready().await?;
+            let session = shell_of(app).await?.ready().await?;
             let body = Some(&args["body"]).filter(|b| !b.is_null());
             session.request(&text("method"), &path, body).await
         }
@@ -194,7 +205,11 @@ fn start(app: &AppHandle) {
     log::init();
     let about = match app.phone().about() {
         Ok(about) => about,
-        Err(e) => return tracing::error!("{e}"),
+        Err(e) => {
+            tracing::error!("{e}");
+            app.state::<Slot>().0.send_replace(Some(None));
+            return;
+        }
     };
     // Android has no folder for temporary files that an app may use.
     std::env::set_var("TMPDIR", &about.cache);
@@ -208,7 +223,9 @@ fn start(app: &AppHandle) {
         }),
     );
     app.manage(Places { cache: about.cache });
-    app.manage(shell.clone());
+    app.state::<Slot>()
+        .0
+        .send_replace(Some(Some(shell.clone())));
     // The window needn't wait for it: the page's first questions do.
     tauri::async_runtime::spawn(async move { shell.start().await });
 }
@@ -224,6 +241,7 @@ pub fn run() {
         .plugin(tauri_plugin_code_scanner::init())
         .plugin(tauri_plugin_mail_widgets::init())
         .plugin(tauri_plugin_window_fold::init())
+        .manage(Slot(watch::Sender::new(None)))
         .invoke_handler(answer)
         .setup(|app| {
             start(app.handle());
@@ -238,7 +256,12 @@ mod tests {
     #[test]
     fn the_page_can_only_ask_about_notifications() {
         assert!(super::may_ask("/v1/notifications/subscription"));
-        for path in ["/v1/devices", "/v1/notifications/../devices", "/v1/notifications/subscription?x", ""] {
+        for path in [
+            "/v1/devices",
+            "/v1/notifications/../devices",
+            "/v1/notifications/subscription?x",
+            "",
+        ] {
             assert!(!super::may_ask(path), "{path}");
         }
     }

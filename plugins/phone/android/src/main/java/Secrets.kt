@@ -39,9 +39,9 @@ class Secrets(context: Context) {
         val cipher = Cipher.getInstance(KIND).apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes, 0, IV)) }
         cipher.updateAAD(name.toByteArray())
         String(cipher.doFinal(bytes, IV, bytes.size - IV))
-      } catch (_: AEADBadTagException) {
+      } catch (err: AEADBadTagException) {
         throw Lost()
-      } catch (_: KeyPermanentlyInvalidatedException) {
+      } catch (err: KeyPermanentlyInvalidatedException) {
         throw Lost()
       }
     }
@@ -74,7 +74,7 @@ class Secrets(context: Context) {
 
   private fun all(): JSONObject = try {
     JSONObject(String(file.readFully()))
-  } catch (_: FileNotFoundException) {
+  } catch (err: FileNotFoundException) {
     JSONObject()
   }
 

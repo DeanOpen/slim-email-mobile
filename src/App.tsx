@@ -22,6 +22,7 @@ import { Reader as ReaderScreen } from "./screens/Reader";
 import { Viewer } from "./screens/reader/Viewer";
 import { applyAppearance } from "./screens/settings/apply";
 import { useMobile, type PaneId } from "./state/mobile";
+import { reopenDraft } from "./state/openDraft";
 import { startCommands } from "./input/commands";
 import { cx } from "./ui/basics";
 import { SheetRegion } from "./kit/bottom-sheet/region";
@@ -203,6 +204,7 @@ function useShared() {
   }, []);
   useEffect(keepTypingInView, []);
   useEffect(wakeOnReturn, []);
+  useEffect(() => void reopenDraft(), []);
   const { data: accounts } = useAccounts();
   const archive = useUi((s) => s.archiveFolderPrompt);
   const panel = useUi((s) => s.panel);
