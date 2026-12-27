@@ -26,6 +26,9 @@ has a control) and `test/settings-read.test.ts` (each one is read by something).
 | Backend commands | 152 | 128 | 0 | 24 |
 | Command menu entries | 107 | 103 | 0 | 4 |
 
+Beyond commands: list rows show up to two labels, as on the desktop, by name where there is room and as a coloured
+dot on a narrow list. The Layout page switches them off.
+
 ## Backend commands
 
 | Name | Status | Note |

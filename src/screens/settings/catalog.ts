@@ -95,6 +95,8 @@ export const ENTRIES: Entry[] = [
   e("appearance", "settings:font.label", "typeface google font", "fontFamily"),
   e("appearance", "mobile:settings.appearance.size", "zoom bigger smaller", "zoomPercent"),
   e("layout", "mobile:settings.layout.density", "compact comfortable spacing"),
+  e("layout", "mobile:settings.layout.pictures", "avatar rows list"),
+  e("layout", "mobile:settings.layout.labels", "tag chip dot colour color rows list"),
   e("layout", "mobile:settings.layout.nav", "bottom bar menu order"),
   e("layout", "mobile:settings.layout.toolbar", "archive snooze buttons"),
   e("layout", "mobile:settings.inbox.swipes", "gesture left right"),

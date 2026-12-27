@@ -20,6 +20,8 @@ export interface Look {
   /** Lines of message text per row. Null follows the shared "message previews" setting. */
   lines: 0 | 1 | 2 | null;
   pictures: boolean;
+  /** Labels on each row of the list. */
+  labels: boolean;
   nav: NavItem[];
   hidden: NavItem[];
   toolbar: ToolbarItem[];
@@ -33,6 +35,7 @@ export const DEFAULT_LOOK: Look = {
   density: "comfortable",
   lines: null,
   pictures: true,
+  labels: true,
   nav: [...NAV_ITEMS],
   hidden: [],
   toolbar: ["archive", "trash", "snooze"],
@@ -66,6 +69,7 @@ export function readLook(raw: string | null): Look {
     density: one(saved.density, DENSITIES, DEFAULT_LOOK.density),
     lines: one(saved.lines, [0, 1, 2, null] as const, null),
     pictures: one(saved.pictures, [true, false], true),
+    labels: one(saved.labels, [true, false], true),
     nav: [...nav, ...NAV_ITEMS.filter((x) => !nav.includes(x))],
     hidden: (some(saved.hidden, NAV_ITEMS) ?? []).filter((x) => !ALWAYS_SHOWN.includes(x)),
     toolbar: some(saved.toolbar, TOOLBAR_ITEMS) ?? DEFAULT_LOOK.toolbar,

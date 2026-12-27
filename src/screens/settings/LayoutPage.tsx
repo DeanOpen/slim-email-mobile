@@ -53,6 +53,7 @@ export function LayoutPage({ short, wide }: { short: boolean; wide: boolean }) {
           onChange={(lines) => setLook({ lines: Number(lines) as 0 | 1 | 2 })}
         />
         <ToggleRow label={t("settings.layout.pictures")} on={look.pictures} onChange={(pictures) => setLook({ pictures })} />
+        <ToggleRow label={t("settings.layout.labels")} on={look.labels} onChange={(labels) => setLook({ labels })} />
       </Group>
       <Group title={t("settings.layout.nav")} scope="device" note={t("settings.layout.navHint")}>
         <ReorderableList
@@ -201,6 +202,7 @@ function MiniTabs({ look }: { look: Look }) {
 function MiniList({ row, pen, floating }: { row: RowLook; pen?: boolean; floating: boolean }) {
   const { t } = useTranslation(["mobile", "common"]);
   const size = pictureSize(row);
+  const labels = useLook((s) => s.labels);
   return (
     <div className={own.pane}>
       <div className={own.head}>
@@ -213,7 +215,7 @@ function MiniList({ row, pen, floating }: { row: RowLook; pen?: boolean; floatin
             ? <Avatar person={m} size={size} lookup={false} />
             : <span className="shrink-0 rounded-full border-2 border-line-strong" style={{ width: size, height: size }} />}
           <span className="min-w-0 flex-1">
-            <RowText look={row} {...m} subject={t(`mobile:settings.layout.sample.${i}.subject`)} snippet={t(`mobile:settings.layout.sample.${i}.snippet`)} />
+            <RowText look={row} {...m} labels={labels && i === 0 ? [{ id: 0, name: t("mobile:settings.layout.sampleLabel"), color: "var(--accent)" }] : undefined} subject={t(`mobile:settings.layout.sample.${i}.subject`)} snippet={t(`mobile:settings.layout.sample.${i}.snippet`)} />
           </span>
         </div>
       ))}

@@ -23,13 +23,14 @@ import { SwipeActions, SwipeActionsRow, type SwipeAction as RowAction } from "..
 import { useDragSelect } from "../input/dragSelect";
 import type { Layout } from "../layout/layout";
 import { newMessage, openRow, swipeTarget, threadActions, type ThreadAction } from "../state/actions";
+import { rowLabels, type RowLabel } from "../lib/rowLabels";
 import { composeFloats, useLook } from "../state/look";
 import { useMobile, type SwipeAction } from "../state/mobile";
 import { useInboxTabs } from "../state/tabs";
 import { Alerts, AsideRow, BundleMore, BundleRow } from "./InboxExtras";
 import { Avatar, BarButton, cx, DeckButton, Empty, IconButton, TextButton } from "../ui/basics";
 import { InDeck } from "../ui/deck";
-import { pictureColumn, pictureSize, RowText, useAccountMarks, useRowLook, type AccountMark, type RowLook } from "./RowText";
+import { pictureColumn, pictureSize, RowText, useAccountMarks, useLabelMap, useRowLook, type AccountMark, type RowLook } from "./RowText";
 
 export function Inbox({ layout }: { layout: Layout }) {
   const { t } = useTranslation();
@@ -93,6 +94,7 @@ export function Inbox({ layout }: { layout: Layout }) {
   }, [list, threads]);
   const look = useRowLook();
   const marks = useAccountMarks(look);
+  const labelMap = useLabelMap();
   useDragSelect(scroller);
   const floating = useLook((s) => composeFloats(s, layout)) && !selecting;
   return (
@@ -128,6 +130,7 @@ export function Inbox({ layout }: { layout: Layout }) {
                     swipe={swipe}
                     look={look}
                     account={marks?.get(thread.accountId)}
+                    labelMap={labelMap}
                     grow={threads.indexOf(thread) < before}
                     selecting={selecting}
                     selected={selection.includes(thread.id)}
@@ -325,6 +328,7 @@ interface RowProps {
   swipe: { left: SwipeAction; right: SwipeAction };
   look: RowLook;
   account?: AccountMark;
+  labelMap: ReadonlyMap<number, RowLabel> | null;
   /** Opens its height on arrival. */
   grow: boolean;
   selecting: boolean;
@@ -347,7 +351,7 @@ function rowActions(action: SwipeAction, id: number): RowAction[] {
   }];
 }
 
-const Row = memo(function Row({ thread, self, swipe, look, account, grow, selecting, selected, current, cursor }: RowProps) {
+const Row = memo(function Row({ thread, self, swipe, look, account, labelMap, grow, selecting, selected, current, cursor }: RowProps) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const unread = thread.unreadCount > 0;
@@ -358,9 +362,10 @@ const Row = memo(function Row({ thread, self, swipe, look, account, grow, select
   const size = pictureSize(look);
   const toggle = () => useUi.getState().toggleSelect(id);
   const menu = (x: number, y: number) => useMobile.getState().openSheet({ kind: "thread", ids: [id], at: { x, y } }, "list");
+  const labels = rowLabels(thread.labels, labelMap);
   const spoken = [
     unread && t("mobile:unreadMark"), name, displaySubject(thread.subject) || t("thread:noSubject"),
-    relativeTime(thread.lastMessageAt), thread.isStarred && t("mobile:starredMark"), thread.hasAttachments && t("mobile:filesMark"), account?.name,
+    relativeTime(thread.lastMessageAt), thread.isStarred && t("mobile:starredMark"), thread.hasAttachments && t("mobile:filesMark"), ...labels.map((l) => l.name), account?.name,
   ].filter(Boolean).join(", ");
 
   return (
@@ -429,6 +434,7 @@ const Row = memo(function Row({ thread, self, swipe, look, account, grow, select
             files={thread.hasAttachments}
             starred={thread.isStarred}
             account={account}
+            labels={labels}
             hover={!selecting}
           />
         </button>

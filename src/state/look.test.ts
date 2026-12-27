@@ -8,10 +8,14 @@ describe("saved layout", () => {
 
   it("comes back as it was saved", () => {
     const look = {
-      ...DEFAULT_LOOK, density: "compact", lines: 2, pictures: false, nav: ["calendar", "mail", "settings", "search"], hidden: ["search"],
+      ...DEFAULT_LOOK, density: "compact", lines: 2, pictures: false, labels: false, nav: ["calendar", "mail", "settings", "search"], hidden: ["search"],
       toolbar: ["archive", "forward"], composeWide: "rail", composePhone: "floating", panes: { expanded: { list: 360, agenda: 300 } },
     };
     expect(readLook(JSON.stringify(look))).toEqual(look);
+  });
+
+  it("shows labels for people who saved a layout before there was a choice", () => {
+    expect(readLook('{"pictures":false}').labels).toBe(true);
   });
 
   it("never loses mail or settings, or an item added later", () => {
