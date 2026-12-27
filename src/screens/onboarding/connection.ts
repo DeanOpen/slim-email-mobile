@@ -8,6 +8,8 @@ import { create } from "zustand";
 export interface ServerInfo {
   url: string;
   name: string;
+  /** SHA-256 of the server's certificate, from the pairing code. The connection then accepts that certificate only. */
+  fingerprint?: string;
 }
 export interface Device {
   id: string;
@@ -53,17 +55,14 @@ export const useConnection = create<ConnectionState>((set, get) => ({
 
 export type AddressProblem = "empty" | "invalid" | "insecure" | "notFound";
 
-const LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/;
-
-/** "mail.example.com" to a full address. Plain http only inside a home network. */
+/** "mail.example.com" to a full address. Only https: a server without a trusted certificate is paired by code. */
 export function parseAddress(raw: string): { url: string; host: string } | AddressProblem {
   const text = raw.trim();
   if (!text) return "empty";
   try {
     const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`);
-    const local = LOCAL.test(url.hostname);
-    if (!/^https?:$/.test(url.protocol) || (!local && !url.hostname.includes("."))) return "invalid";
-    if (url.protocol === "http:" && !local) return "insecure";
+    if (url.protocol === "http:") return "insecure";
+    if (url.protocol !== "https:" || !url.hostname.includes(".")) return "invalid";
     return { url: url.origin, host: url.host };
   } catch {
     return "invalid";
@@ -85,5 +84,20 @@ export async function signIn(_server: ServerInfo, _user: string, password: strin
   return password !== "fail";
 }
 
-/** What a pairing code from the desktop app would carry. */
-export const SAMPLE_CODE = { url: "https://mail.example.com", name: "mail.example.com", user: "you@example.com" };
+export type Pairing = ServerInfo & { user: string; fingerprint: string };
+
+/** Reads the desktop app's code. Without https and a certificate fingerprint it is refused. */
+export function parseCode(raw: string): Pairing | null {
+  try {
+    const code = JSON.parse(raw) as { url?: unknown; user?: unknown; sha256?: unknown };
+    const url = new URL(String(code.url));
+    const fingerprint = String(code.sha256).replace(/:/g, "").toLowerCase();
+    if (url.protocol !== "https:" || !/^[0-9a-f]{64}$/.test(fingerprint) || typeof code.user !== "string" || !code.user) return null;
+    return { url: url.origin, name: url.host, user: code.user, fingerprint };
+  } catch {
+    return null;
+  }
+}
+
+/** What the desktop app would show, for the preview. */
+export const SAMPLE_CODE = JSON.stringify({ url: "https://192.168.1.20:8443", user: "you@example.com", sha256: "ab".repeat(32) });

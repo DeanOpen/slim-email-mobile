@@ -42,8 +42,9 @@ export function Nav({ rect, layout, hidden }: { rect: Rect; layout: Layout; hidd
     return (
       <nav aria-label={t("nav.label")} inert={hidden} className={cx("absolute flex items-center justify-center gap-3 bg-bg1", hidden && "invisible")} style={{ ...place, paddingBottom: "var(--safe-bottom)" }}>
         <LiquidTabBar label={t("nav.label")} tabs={tabs} value={tab} slot={rect.width < 380 ? 48 : rect.width < 430 ? 52 : 60} onValueChange={(next) => setTab(next as Tab)} />
-        {/* In the bar, not over the list: it never hides a line of mail. */}
-        {layout.posture !== "tabletop" && <IconButton icon={PenLine} label={t("compose")} variant="primary" className="h-12 w-12!" style={{ borderRadius: "1rem" }} onClick={compose} />}
+        {/* In the bar, not over the list: it never hides a line of mail.
+            Calendar has its own main button, New event. */}
+        {layout.posture !== "tabletop" && tab !== "calendar" && <IconButton icon={PenLine} label={t("compose")} variant="primary" className="h-12 w-12!" style={{ borderRadius: "1rem" }} onClick={compose} />}
       </nav>
     );
   }

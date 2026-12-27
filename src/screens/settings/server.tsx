@@ -59,10 +59,11 @@ export function ServerPage({ onConnect }: { onConnect: () => void }) {
           <div>
             <h2>{t("settings.server.connected", { name: server.name })}</h2>
             <p>{t("settings.server.signedIn", { user: server.user })}</p>
-            <p>{t("settings.server.operator")}</p>
+            <p>{t("settings.server.safety")}</p>
           </div>
         </div>
         <dl className={css.dl}>
+          {fact(t("settings.server.identity"), t(server.fingerprint ? "settings.server.byCode" : "settings.server.byHttps"))}
           {fact(t("settings.server.lastSync"), t("settings.server.justNow"))}
           {fact(t("settings.server.waiting"), t("settings.server.nothing"))}
         </dl>

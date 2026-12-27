@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, BellRing, CircleCheck, Laptop, Server, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BellRing, CircleCheck, Laptop, Server, ShieldCheck, Smartphone, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Button } from "@kit/button/button";
 import { useAccounts } from "@core/queries/hooks";
 import { useBackButton } from "../../input/useBackButton";
@@ -19,7 +19,7 @@ import "./strings";
 type Mode = "direct" | "server";
 type Step = "mode" | "server" | "account" | "done";
 
-const FACT_ICONS: Record<Mode, LucideIcon[]> = { direct: [BellRing, Smartphone], server: [Laptop, ShieldCheck] };
+const FACT_ICONS: Record<Mode, LucideIcon[]> = { direct: [BellRing, Smartphone], server: [Laptop, ShieldCheck, TriangleAlert] };
 
 /** First run. Fills the whole window: there is nothing to navigate to yet. */
 export function OnboardingScreen({ onDone, onBack }: { onDone: () => void; onBack?: () => void }) {

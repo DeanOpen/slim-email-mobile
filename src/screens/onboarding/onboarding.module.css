@@ -36,3 +36,5 @@
 .viewfinder p { margin: var(--space-3) 0 0; font-size: var(--text-sm); }
 .plain { margin: 0; color: var(--text-secondary); }
 .ok { color: var(--success); }
+
+.or { margin: var(--space-4) 0 0; font-size: var(--text-base); font-weight: 500; }

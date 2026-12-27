@@ -5,17 +5,18 @@ import { Button } from "@kit/button/button";
 import { Input } from "@kit/input/input";
 import { PasswordField } from "../../kit/password-field/password-field";
 import { css as shared, Note, PaneSheet } from "../settings/parts";
-import { findServer, SAMPLE_CODE, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
+import { findServer, parseCode, SAMPLE_CODE, signIn, useConnection, type AddressProblem, type ServerInfo } from "./connection";
 import css from "./onboarding.module.css";
 import "./strings";
 
-/** Address or code, then sign-in. MOCK behind `connection.ts`. */
+/** The code from the desktop app first, or an address and sign-in. MOCK behind `connection.ts`. */
 export function ConnectServer({ onConnected }: { onConnected: () => void }) {
   const { t } = useTranslation("mobile");
   const [server, setServer] = useState<ServerInfo | null>(null);
   const [address, setAddress] = useState("");
   const [problem, setProblem] = useState<AddressProblem | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [scanFailed, setScanFailed] = useState(false);
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
   const [failed, setFailed] = useState<"wrong" | "missing" | null>(null);
@@ -24,6 +25,11 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
   const connect = (info: ServerInfo, name: string) => {
     useConnection.getState().set({ mode: "server", server: { ...info, user: name } });
     onConnected();
+  };
+  const pair = (code: string) => {
+    const found = parseCode(code);
+    if (found) connect(found, found.user);
+    else setScanFailed(true);
   };
   const find = async () => {
     setBusy(true);
@@ -51,7 +57,7 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
         }}
       >
         <h2 className={shared.title} data-sub="">{t("onboarding.server.signInTitle", { name: server.name })}</h2>
-        <Note>{t("onboarding.server.operator", { name: server.name })}</Note>
+        <Note>{t("onboarding.server.safety")}</Note>
         <Input
           label={t("onboarding.server.user")}
           autoComplete="username"
@@ -93,6 +99,11 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
         void find();
       }}
     >
+      <Button type="button" size="lg" onClick={() => setScanning(true)}>
+        <QrCode size={20} strokeWidth={1.75} aria-hidden />
+        {t("onboarding.server.scan")}
+      </Button>
+      <h2 className={css.or}>{t("onboarding.server.orType")}</h2>
       <Input
         label={t("onboarding.server.address")}
         placeholder={t("onboarding.server.placeholder")}
@@ -109,12 +120,9 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
         }}
       />
       <div className={css.tight}>
-        <Button type="submit" size="lg" loading={busy}>{t("onboarding.server.find")}</Button>
-        <Button type="button" variant="secondary" size="lg" onClick={() => setScanning(true)}>
-          <QrCode size={20} strokeWidth={1.75} aria-hidden />
-          {t("onboarding.server.scan")}
-        </Button>
+        <Button type="submit" variant="secondary" size="lg" loading={busy}>{t("onboarding.server.find")}</Button>
       </div>
+      <Note>{t("onboarding.server.safety")}</Note>
       <p className={shared.hint}>{t("onboarding.server.preview")}</p>
       {scanning && (
         <PaneSheet title={t("onboarding.server.scanTitle")} onClose={() => setScanning(false)}>
@@ -125,7 +133,8 @@ export function ConnectServer({ onConnected }: { onConnected: () => void }) {
               <p>{t("onboarding.server.scanPreview")}</p>
             </div>
           </div>
-          <Button type="button" size="lg" onClick={() => connect(SAMPLE_CODE, SAMPLE_CODE.user)}>{t("onboarding.server.sample")}</Button>
+          {scanFailed && <p role="alert" className={shared.error}>{t("onboarding.server.badCode")}</p>}
+          <Button type="button" size="lg" onClick={() => pair(SAMPLE_CODE)}>{t("onboarding.server.sample")}</Button>
         </PaneSheet>
       )}
     </form>

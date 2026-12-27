@@ -22,7 +22,7 @@ import { act, threadActions } from "../state/actions";
 import { SWIPE_ACTIONS, useMobile, type PaneId, type SheetState, type SwipeAction, type Tab } from "../state/mobile";
 import type { Posture, Rect } from "../layout/layout";
 import { simulateFold, useFold } from "../layout/posture";
-import { clock12, dayAndTime } from "../lib/when";
+import { clock12, dayAndTime, soonLabel } from "../lib/when";
 import { Avatar } from "./basics";
 import { SheetRow } from "./Sheet";
 
@@ -142,7 +142,7 @@ function PickTime({ presets, onPick }: { presets: SnoozePreset[]; onPick: (at: n
     <>
       {presets.map((p, i) => {
         const Icon = PRESET_ICONS[Math.min(i, PRESET_ICONS.length - 1)];
-        return <SheetRow key={p.at} icon={<Icon size={22} strokeWidth={1.75} />} label={p.name} detail={p.label} onClick={() => onPick(p.at, p.label)} />;
+        return <SheetRow key={p.at} icon={<Icon size={22} strokeWidth={1.75} />} label={p.name} detail={soonLabel(p.at)} onClick={() => onPick(p.at, soonLabel(p.at))} />;
       })}
       <SheetRow
         icon={<CalendarClock size={22} strokeWidth={1.75} />}

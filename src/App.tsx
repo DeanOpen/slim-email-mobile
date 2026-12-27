@@ -49,7 +49,8 @@ export default function App() {
   // On one pane, what is on top covers the rest.
   const top: PaneId = composer ? "composer" : threadId != null ? "reader" : "list";
   const bottomNav = layout.nav === "bottom";
-  const navHidden = bottomNav && layout.posture !== "tabletop" && mail && (top !== "list" || selecting);
+  const setup = tab === "onboarding" && (bottomNav || layout.posture === "tabletop");
+  const navHidden = setup || (bottomNav && layout.posture !== "tabletop" && mail && (top !== "list" || selecting));
   // A selection swaps the bottom bar for its own.
   const list = rects.list && bottomNav && selecting ? { ...rects.list, height: win.height } : rects.list;
 
@@ -65,7 +66,7 @@ export default function App() {
 
   const lifted = (r: Rect | null) => r && win.keyboard > 0 ? { ...r, height: Math.min(r.height, win.height - win.keyboard - r.y) } : r;
   const area: Rect = bottomNav || layout.posture === "tabletop"
-    ? { x: 0, y: 0, width: win.width, height: layout.posture === "tabletop" ? (rects.deck?.y ?? 0) - (hinge?.height ?? 0) : win.height - rects.nav.height }
+    ? { x: 0, y: 0, width: win.width, height: layout.posture === "tabletop" ? (rects.deck?.y ?? 0) - (hinge?.height ?? 0) : win.height - (setup ? 0 : rects.nav.height) }
     : { x: rects.nav.width, y: 0, width: win.width - rects.nav.width, height: win.height };
   const region = (from: PaneId, wide?: Rect): Rect => {
     if (layout.posture === "tabletop") {
