@@ -13,5 +13,5 @@
     "windows": [{ "title": "Slim Email" }],
     "security": { "csp": null }
   },
-  "bundle": { "active": true, "icon": ["icons/icon.png"], "android": { "minSdkVersion": 26 } }
+  "bundle": { "active": true, "icon": ["icons/icon.png"], "android": { "minSdkVersion": 26 }, "iOS": { "minimumSystemVersion": "17.0" } }
 }
