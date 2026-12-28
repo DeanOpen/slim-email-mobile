@@ -4,6 +4,7 @@ import { call } from "@core/ipc/commands";
 import { errorMessage } from "@core/ipc/errors";
 import { subscribeEvent } from "@core/ipc/events";
 import type { AiDraftAction, MessageDetail, ReplyTone } from "@core/ipc/types";
+import { proofread as correct } from "@core/lib/proofread";
 import { decodeEntities, htmlToText, isHtmlEmpty, textToHtml } from "@core/lib/richtext";
 import { replaceSignature, stripSignature } from "@core/lib/signatures";
 import { useUi } from "@core/stores/ui";
@@ -80,7 +81,7 @@ export function useWriter({ body, replyTo, signature, sender }: {
     if (busy || isHtmlEmpty(base)) return;
     setBusy("proofread");
     try {
-      const fixed = (await call("ai_proofread", { body: base })).trim();
+      const fixed = await correct(base);
       if (gone.current) return;
       if (!fixed || fixed === base) return say("info", i18n.t("compose:proofreadClean"));
       setPrevious((p) => p ?? base);
