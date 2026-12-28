@@ -379,7 +379,12 @@ const Row = memo(function Row({ thread, self, swipe, look, account, labelMap, gr
   const id = thread.id;
   const actions = threadActions([id], "list");
   const size = pictureSize(look);
-  const toggle = () => useUi.getState().toggleSelect(id);
+  const finger = useRef(false);
+  // A finger opens the email from its picture too: holding it is what selects.
+  const pressPicture = () => {
+    if (finger.current && look.pictures && useUi.getState().selection.length === 0) void openRow(id);
+    else useUi.getState().toggleSelect(id);
+  };
   const menu = (x: number, y: number) => useMobile.getState().openSheet({ kind: "thread", ids: [id], at: { x, y } }, "list");
   const labels = rowLabels(thread.labels, labelMap);
   const spoken = [
@@ -406,7 +411,8 @@ const Row = memo(function Row({ thread, self, swipe, look, account, labelMap, gr
           type="button"
           aria-pressed={selected}
           aria-label={t(selected ? "mobile:deselect" : "mobile:select", { name })}
-          onClick={toggle}
+          onPointerDown={(e) => { finger.current = e.pointerType !== "mouse"; }}
+          onClick={pressPicture}
           className={cx("grid w-(--picture-column) shrink-0 items-center justify-end", look.density === "compact" || !look.pictures ? "pr-2.5" : "pr-3")}
         >
           <AnimatePresence initial={false} mode="popLayout">

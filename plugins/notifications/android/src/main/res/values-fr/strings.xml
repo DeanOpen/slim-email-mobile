@@ -10,6 +10,8 @@
     <string name="sn_certificate">Le certificat de %1$s n’est pas celui que vous avez associé</string>
     <string name="sn_local">Slim Email ne peut pas utiliser votre réseau local. Ouvrez l’app pour l’autoriser</string>
     <string name="sn_off">Déconnecter</string>
+    <string name="sn_hide">Masquer</string>
+    <string name="sn_attention">Problèmes de connexion</string>
     <string name="sn_mail">Nouvel e-mail</string>
     <string name="sn_others">Autres comptes</string>
     <plurals name="sn_more">

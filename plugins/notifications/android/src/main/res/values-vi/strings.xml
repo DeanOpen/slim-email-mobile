@@ -10,6 +10,8 @@
     <string name="sn_certificate">Chứng chỉ của %1$s không phải chứng chỉ bạn đã ghép nối</string>
     <string name="sn_local">Slim Email chưa được dùng mạng trong nhà. Mở ứng dụng để cho phép</string>
     <string name="sn_off">Ngắt kết nối</string>
+    <string name="sn_hide">Ẩn thông báo này</string>
+    <string name="sn_attention">Sự cố kết nối</string>
     <string name="sn_mail">Thư mới</string>
     <string name="sn_others">Tài khoản khác</string>
     <plurals name="sn_more">

@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Handler
@@ -45,13 +46,14 @@ class Notices(private val context: Context) {
 
     fun connection(text: String, over: Boolean = false): Notification {
         settle.removeCallbacksAndMessages(null)
+        val channel = if (over) ATTENTION else CHANNEL
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, words.getString(R.string.sn_connection), NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(channel, words.getString(if (over) R.string.sn_attention else R.string.sn_connection), NotificationManager.IMPORTANCE_LOW).apply {
                 setShowBadge(false)
                 setSound(null, null)
             },
         )
-        val builder = NotificationCompat.Builder(context, CHANNEL)
+        val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.sn_mail)
             .setContentTitle(text)
             .setContentIntent(open("slimemail://notifications"))
@@ -59,9 +61,16 @@ class Notices(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
             .setShowWhen(false)
-            .setOngoing(!over)
             .setAutoCancel(over)
         if (!over) {
+            // Swiped away, it stays away until the service starts again. Android wants one at every start.
+            val hidden = Intent(context, Starter::class.java).setAction(Starter.HIDDEN)
+            builder.setDeleteIntent(PendingIntent.getBroadcast(context, 0, hidden, PendingIntent.FLAG_IMMUTABLE))
+            // Only the person can turn it off for good, on this page.
+            val page = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            builder.addAction(0, words.getString(R.string.sn_hide), PendingIntent.getActivity(context, 1, page, PendingIntent.FLAG_IMMUTABLE))
             val off = Intent(context, StreamService::class.java).setAction(StreamService.OFF)
             builder.addAction(0, words.getString(R.string.sn_off), PendingIntent.getService(context, 0, off, PendingIntent.FLAG_IMMUTABLE))
         }
@@ -227,6 +236,8 @@ class Notices(private val context: Context) {
     companion object {
         const val CONNECTION = 0x5114
         private const val CHANNEL = "connection"
+        /** What needs the person has its own, so hiding the lasting one doesn't hide it. */
+        private const val ATTENTION = "connection-attention"
         private const val MAIL = 0x5115
         private const val SUMMARY = 0x5116
         private const val MEETING = 0x5117

@@ -10,6 +10,8 @@
     <string name="sn_certificate">%1$s 的证书不是你配对时的证书</string>
     <string name="sn_local">Slim Email 无权使用你的本地网络。请打开应用以允许</string>
     <string name="sn_off">断开连接</string>
+    <string name="sn_hide">隐藏此通知</string>
+    <string name="sn_attention">连接问题</string>
     <string name="sn_mail">新邮件</string>
     <string name="sn_others">其他账户</string>
     <plurals name="sn_more">

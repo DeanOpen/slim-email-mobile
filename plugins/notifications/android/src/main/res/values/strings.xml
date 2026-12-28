@@ -10,6 +10,8 @@
     <string name="sn_certificate">The certificate of %1$s isn\'t the one you paired with</string>
     <string name="sn_local">Slim Email may not use your home network. Open it to allow this</string>
     <string name="sn_off">Disconnect</string>
+    <string name="sn_hide">Hide this</string>
+    <string name="sn_attention">Connection problems</string>
     <string name="sn_mail">New email</string>
     <string name="sn_others">Other accounts</string>
     <plurals name="sn_more">

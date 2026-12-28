@@ -24,6 +24,8 @@ object Keeper {
     @Volatile var states: Map<String, State> = emptyMap()
     /** The thread on the screen, if the app is in front. */
     @Volatile var visible = false
+    /** The person swiped the lasting notification away. */
+    @Volatile var hidden = false
     @Volatile var viewing: Pair<String, Long>? = null
 
     fun allowed(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -62,6 +64,7 @@ class StreamService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notices = Notices(this)
         if (intent?.action == OFF) Store.of(this).options(stay = false, language = null)
+        Keeper.hidden = false
         try {
             // Within five seconds of being started, whatever comes after.
             val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
@@ -86,7 +89,7 @@ class StreamService : Service() {
         val text = notices.sentence(links.map { it.server to it.state })
         if (text != said) {
             said = text
-            notices.update(text)
+            if (!Keeper.hidden || links.any { it.state.final }) notices.update(text)
         }
         // Nothing left that it could do by itself. The notification stays and says what to do.
         if (links.isNotEmpty() && links.all { it.state.final }) stop(leave = links.any { it.state != State.Replaced })
@@ -94,7 +97,7 @@ class StreamService : Service() {
 
     private fun stop(leave: Boolean) {
         Log.i(TAG, "The service ends")
-        ServiceCompat.stopForeground(this, if (leave) ServiceCompat.STOP_FOREGROUND_DETACH else ServiceCompat.STOP_FOREGROUND_REMOVE)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         if (leave) said?.let { Notices(this).update(it, over = true) }
         // From now on a new subscription starts it again instead of talking to this one.
         engine?.stop()
@@ -127,12 +130,14 @@ class Starter : BroadcastReceiver() {
                 Keeper.refresh(context)
                 Reminders.ring(context)
             }
+            HIDDEN -> Keeper.hidden = true
             RING, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> Reminders.ring(context)
         }
     }
 
     companion object {
         const val TICK = "email.slim.notifications.TICK"
+        const val HIDDEN = "email.slim.notifications.HIDDEN"
         const val RING = "email.slim.notifications.RING"
     }
 }

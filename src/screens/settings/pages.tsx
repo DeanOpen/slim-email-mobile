@@ -1,3 +1,4 @@
+import { UNDO_SECONDS } from "@core/lib/undoSend";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Minus, Plus } from "lucide-react";
@@ -184,7 +185,7 @@ export function WritingPage({ s }: { s: Settings }) {
         <PickRow
           label={t("mobile:settings.inbox.undo")}
           value={s.undoSendSeconds}
-          options={[...new Set([5, 10, 20, 30, s.undoSendSeconds])].sort((a, b) => a - b).map((n): [number, string] => [n, t("mobile:settings.inbox.seconds", { n })])}
+          options={[...new Set([...UNDO_SECONDS, s.undoSendSeconds])].sort((a, b) => a - b).map((n): [number, string] => [n, t("mobile:settings.inbox.seconds", { n })])}
           onChange={(undoSendSeconds) => save({ undoSendSeconds })}
         />
         <Flip s={s} k="leaveAfterReply" label={t("mobile:settings.inbox.leave")} hint={t("mobile:settings.inbox.leaveHint")} />
