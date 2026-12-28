@@ -132,6 +132,7 @@ export function MailFrame({ html, theme, swipe }: { html: string; theme: string;
     if (!wide) doc.documentElement.style.touchAction = "pan-y pinch-zoom";
     const detach = wide ? undefined : attachTouch(doc, {
       width: () => swipeRef.current.width(),
+      accepts: (e) => swipeRef.current.accepts?.(e) ?? true,
       onDrag: (...a) => swipeRef.current.onDrag?.(...a),
       onDrop: (...a) => swipeRef.current.onDrop?.(...a),
     });

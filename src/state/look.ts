@@ -36,6 +36,8 @@ export interface Look {
   composePhone: (typeof PHONE_SPOTS)[number];
   /** List and email together on the open screen of a foldable. */
   sideBySide: boolean;
+  /** Swiping an open email goes to the next one. Otherwise it closes the email. */
+  swipeEmails: boolean;
   /** Pane widths people dragged, per window class and per screen of a foldable. */
   panes: Partial<Record<PaneSpot, PaneSizes>>;
 }
@@ -54,6 +56,7 @@ export const DEFAULT_LOOK: Look = {
   composeWide: "header",
   composePhone: "bar",
   sideBySide: true,
+  swipeEmails: false,
   panes: {},
 };
 
@@ -92,6 +95,7 @@ export function readLook(raw: string | null): Look {
     composeWide: one(saved.composeWide, WIDE_SPOTS, DEFAULT_LOOK.composeWide),
     composePhone: one(saved.composePhone, PHONE_SPOTS, DEFAULT_LOOK.composePhone),
     sideBySide: one(saved.sideBySide, [true, false], true),
+    swipeEmails: one(saved.swipeEmails, [true, false], false),
     panes,
   };
 }

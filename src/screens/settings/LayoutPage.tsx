@@ -146,6 +146,7 @@ export function LayoutPage({ short, wide }: { short: boolean; wide: boolean }) {
         </div>
         <PickRow label={t("settings.inbox.right")} value={swipe.right} options={swipes} onChange={(a) => setSwipe("right", a)} />
         <PickRow label={t("settings.inbox.left")} value={swipe.left} options={swipes} onChange={(a) => setSwipe("left", a)} />
+        <ToggleRow label={t("settings.inbox.between")} hint={t("settings.inbox.betweenHint")} on={look.swipeEmails} onChange={(swipeEmails) => setLook({ swipeEmails })} />
       </Group>
       <section>
         <Button type="button" variant="secondary" className={css.wide} onClick={reset}>{t("settings.layout.reset")}</Button>

@@ -393,6 +393,8 @@
       "sending": "Sending",
       "swipes": "Swipes",
       "swipeHint": "Swipe a conversation to act on it. The same actions are always in its menu.",
+      "between": "Swipe between emails",
+      "betweenHint": "Goes to the next or previous email. When off, a swipe closes the open email.",
       "right": "Swipe right",
       "left": "Swipe left",
       "none": "Off",

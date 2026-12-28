@@ -171,6 +171,8 @@
   transform: translateX(100%);
   transition: transform 220ms var(--ease-standard), visibility 0s 220ms;
 }
+/* Following a finger: the list shows below, and the email stands out from it. */
+.pane[data-swiped] { box-shadow: 0 0 32px rgb(0 0 0 / .28); }
 .pane[data-rise] { animation: rise var(--duration-considered) var(--ease-enter); }
 @keyframes rise { from { transform: translateY(40%); } }
 @keyframes spin { to { rotate: 360deg; } }

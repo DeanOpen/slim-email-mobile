@@ -102,6 +102,7 @@ export const ENTRIES: Entry[] = [
   e("layout", "mobile:settings.layout.nav", "bottom bar menu order"),
   e("layout", "mobile:settings.layout.toolbar", "archive snooze buttons"),
   e("layout", "mobile:settings.inbox.swipes", "gesture left right"),
+  e("layout", "mobile:settings.inbox.between", "swipe drag next previous email close gesture"),
   e("shortcuts", "mobile:settings.page.shortcuts", "keyboard hotkey keys", "keyboardShortcuts"),
   e("shortcuts", "settings:selectAdvance.label", "keyboard select", "selectAdvance"),
   e("shortcuts", "settings:hoverActions.label", "mouse hover", "hoverActions"),

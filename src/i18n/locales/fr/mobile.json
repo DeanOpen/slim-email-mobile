@@ -393,6 +393,8 @@
       "sending": "Envoi",
       "swipes": "Balayages",
       "swipeHint": "Balayez une conversation pour la traiter. Les mêmes actions sont toujours dans son menu.",
+      "between": "Balayer entre les e-mails",
+      "betweenHint": "Passe à l’e-mail suivant ou précédent. Si désactivé, balayer ferme l’e-mail ouvert.",
       "right": "Balayer vers la droite",
       "left": "Balayer vers la gauche",
       "none": "Désactivé",

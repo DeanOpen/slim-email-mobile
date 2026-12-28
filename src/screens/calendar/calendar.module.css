@@ -30,6 +30,17 @@
 .day[data-today] .date { color: var(--accent); }
 .day[data-chosen] .date { background: var(--accent); color: var(--accent-foreground); }
 @media (hover: hover) and (pointer: fine) { .day:not([data-chosen]):hover .date { background: var(--surface-muted); } }
+.date { transition: color var(--duration-standard) var(--ease-standard), background-color var(--duration-standard) var(--ease-standard); }
+.strip { position: relative; isolation: isolate; overflow: hidden; }
+.stripDays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* As wide as a day, with the circle where the number is: a day is 60px, its name and number centred. */
+.mark { position: absolute; top: calc(15px + .6 * var(--text-xs)); left: 4px; z-index: -1; display: grid; width: calc((100% - 8px) / 7); height: 32px; place-items: center; pointer-events: none; transition: transform var(--duration-spring) var(--ease-spring); }
+.mark::before { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); content: ""; }
+.strip .day[data-chosen] .date { background: transparent; }
+.strip .day:active { background: transparent; }
+.strip .day:active .date { scale: .9; }
+.strip .date { transition: color var(--duration-standard) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+@media (prefers-reduced-motion: reduce) { .mark { transition: none; } }
 
 /* All day */
 .heads { flex: none; border-bottom: 1px solid var(--border); }

@@ -22,11 +22,11 @@ import { IconAction, TodayIcon } from "./bits";
 import { MainButton } from "../../ui/basics";
 import { Calendars } from "./Calendars";
 import { DatePicker } from "./DatePicker";
-import { addMonths, clockStyle, fullDate, monthYear } from "./dates";
+import { addMonths, clockStyle, monthYear } from "./dates";
 import { eventDraft, newEvent, type EventDraft } from "./draft";
 import { EventForm } from "./EventForm";
 import { EventSheet } from "./EventSheet";
-import { DayButton, Grid } from "./Grid";
+import { DayStrip, Grid } from "./Grid";
 import { Month } from "./Month";
 import { usePane } from "./usePane";
 import c from "./calendar.module.css";
@@ -238,11 +238,7 @@ export function CalendarScreen() {
     />
   ) : (
     <>
-      {grid === "day" && (
-        <div className={c.days} style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}>
-          {week.map((d) => <DayButton key={d} day={d} today={today} chosen={d === day} label={fullDate(d)} onClick={() => goTo(d)} />)}
-        </div>
-      )}
+      {grid === "day" && <DayStrip week={week} day={day} today={today} onDay={goTo} />}
       <Grid
         days={gridDays}
         events={shown}

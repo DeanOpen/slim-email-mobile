@@ -390,6 +390,8 @@
       "sending": "Gửi thư",
       "swipes": "Thao tác vuốt",
       "swipeHint": "Vuốt một hội thoại để xử lý. Các thao tác này cũng luôn có trong menu của hội thoại.",
+      "between": "Vuốt để chuyển thư",
+      "betweenHint": "Chuyển sang thư trước hoặc sau. Khi tắt, vuốt sẽ đóng thư đang mở.",
       "right": "Vuốt phải",
       "left": "Vuốt trái",
       "none": "Tắt",

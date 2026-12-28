@@ -393,6 +393,8 @@
       "sending": "Envío",
       "swipes": "Deslizamientos",
       "swipeHint": "Desliza una conversación para actuar sobre ella. Las mismas acciones están siempre en su menú.",
+      "between": "Deslizar entre correos",
+      "betweenHint": "Pasa al correo siguiente o anterior. Si está desactivado, deslizar cierra el correo abierto.",
       "right": "Deslizar a la derecha",
       "left": "Deslizar a la izquierda",
       "none": "Desactivado",

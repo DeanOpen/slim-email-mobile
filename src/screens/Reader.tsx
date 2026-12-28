@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight,
   ArrowLeft, Bell, BellOff, ChevronDown, ChevronLeft, ChevronUp, Clock, Copy, MailOpen, MoreHorizontal, PenLine, Quote, Reply, Search, Sparkles, Star, X,
@@ -19,9 +19,11 @@ import { errorMessage } from "@core/ipc/errors";
 import { useUi } from "@core/stores/ui";
 import { Button } from "@kit/button/button";
 import { Skeleton } from "@kit/skeleton/skeleton";
+import { readerSwipe, takeArrival, turnTo } from "../input/readerSwipe";
 import { attachTouch, type TouchHandlers } from "../input/touch";
+import { slideIn } from "../lib/slide";
 import type { Layout } from "../layout/layout";
-import { act, answer, answerActions, continueDraft, markOpened, step, threadActions, type ThreadAction } from "../state/actions";
+import { act, answer, answerActions, continueDraft, markOpened, threadActions, type ThreadAction } from "../state/actions";
 import { useLook } from "../state/look";
 import { useMobile } from "../state/mobile";
 import { useControls } from "../state/controls";
@@ -60,7 +62,6 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
   const newer = useUi((s) => s.visibleThreadIds[s.visibleThreadIds.indexOf(id) - 1]);
   const older = useUi((s) => (s.visibleThreadIds.includes(id) ? s.visibleThreadIds[s.visibleThreadIds.indexOf(id) + 1] : undefined));
   const scroller = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<{ x: number; armed: boolean } | null>(null);
   const deck = layout.posture === "tabletop";
 
   useKeepPlace(scroller);
@@ -72,18 +73,10 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, detail != null]);
 
-  const swipe = useMemo<TouchHandlers>(() => ({
-    width: () => scroller.current?.offsetWidth ?? 360,
-    onDrag: (dx, outcome) => {
-      const target = step(dx > 0 ? -1 : 1);
-      setDrag({ x: target == null ? dx * 0.12 : dx * 0.6, armed: target != null && outcome != null });
-    },
-    onDrop: (outcome) => {
-      setDrag(null);
-      const target = outcome && step(outcome === "right" ? -1 : 1);
-      if (target) useUi.getState().openThread(target);
-    },
-  }), []);
+  const turns = useLook((s) => s.swipeEmails);
+  const swipe = useMemo(() => readerSwipe(() => scroller.current, { turns, alone: layout.panes === 1 }), [turns, layout.panes]);
+  useEffect(() => swipe.reset, [swipe]);
+  useLayoutEffect(() => slideIn(scroller.current, takeArrival(), 64), []);
   useEffect(() => attachTouch(scroller.current!, swipe), [swipe]);
 
   const actions = threadActions([id], "reader");
@@ -139,8 +132,8 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
               [{ id: "back", icon: layout.panes > 1 ? X : ChevronLeft, label: t(layout.panes > 1 ? "mobile:close" : "mobile:back"), run: close }],
               // Beside the list a tap there does the same.
               ...(layout.panes > 1 ? [] : [[
-                { id: "newer", icon: ChevronUp, label: t("mobile:newer"), disabled: newer == null, run: () => newer != null && useUi.getState().openThread(newer) },
-                { id: "older", icon: ChevronDown, label: t("mobile:older"), disabled: older == null, run: () => older != null && useUi.getState().openThread(older) },
+                { id: "newer", icon: ChevronUp, label: t("mobile:newer"), disabled: newer == null, run: () => newer != null && turnTo(newer, -1) },
+                { id: "older", icon: ChevronDown, label: t("mobile:older"), disabled: older == null, run: () => older != null && turnTo(older, 1) },
               ]]),
             ]}
             actions={[
@@ -161,8 +154,8 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
           {layout.short && displaySubject(detail?.thread.subject ?? "")}
         </span>
         <IconButton icon={Search} label={t("mobile:findHere")} disabled={!detail} aria-expanded={find > 0} onClick={() => setFind((n) => n + 1)} />
-        <IconButton icon={ChevronUp} label={t("mobile:newer")} disabled={newer == null} onClick={() => newer != null && useUi.getState().openThread(newer)} />
-        <IconButton icon={ChevronDown} label={t("mobile:older")} disabled={older == null} onClick={() => older != null && useUi.getState().openThread(older)} />
+        <IconButton icon={ChevronUp} label={t("mobile:newer")} disabled={newer == null} onClick={() => newer != null && turnTo(newer, -1)} />
+        <IconButton icon={ChevronDown} label={t("mobile:older")} disabled={older == null} onClick={() => older != null && turnTo(older, 1)} />
         <Button
           variant="ghost"
           aria-pressed={!!detail?.thread.isStarred}
@@ -181,7 +174,6 @@ function Conversation({ id, layout, theme, live }: { id: number; layout: Layout;
       <div
         ref={scroller}
         className="scroll min-h-0 flex-1 touch-pan-y"
-        style={{ transform: drag ? `translateX(${drag.x}px)` : undefined, opacity: drag?.armed ? 0.55 : 1, transition: drag ? "none" : "transform 240ms var(--ease-standard)" }}
       >
         <article className="mx-auto max-w-3xl px-4 pb-8" style={{ paddingRight: "max(1rem, var(--safe-right))" }}>
           {query.isError ? (

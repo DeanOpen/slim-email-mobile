@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { CalendarEvent } from "@core/ipc/types";
 import { HOUR_PX, layoutDay, msToY, packSpans, startOfDayMs } from "@core/lib/calendarGrid";
@@ -6,6 +6,7 @@ import { eventEnd, isCancelled, rsvpKind, withoutShadowedCancels } from "@core/c
 import { tint, useEventHex } from "@core/components/calendar/calendarColor";
 import { attachHoldDrag } from "../../input/holdDrag";
 import { attachTouch } from "../../input/touch";
+import { slideIn } from "../../lib/slide";
 import { clock, clockRange, fullDate, weekday } from "./dates";
 import { firstSpan, minuteOf, moved, stretched, type Span } from "./drag";
 import c from "./calendar.module.css";
@@ -135,8 +136,17 @@ export function Grid({ days, events, today, now, narrow, onOpen, onDay, onSlot, 
   const count = (day: number) =>
     t("calendar:nEvents", { count: events.filter((e) => e.startsAt < startOfDayMs(day, 1) && eventEnd(e) > day).length });
 
-  // Land on now, or on the first thing planned, with a little space above.
+  // Another day or week comes in from the side it lies on; the hours stay where they are.
   const first = days[0];
+  const before = useRef({ first, length: days.length });
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = { first, length: days.length };
+    if (was.length !== days.length || was.first === first) return;
+    scroller.current?.querySelectorAll("[data-column]").forEach((col) => slideIn(col, first - was.first));
+  }, [first, days.length]);
+
+  // Land on now, or on the first thing planned, with a little space above.
   const ready = events.length > 0;
   useEffect(() => {
     const starts = columns.flatMap((col) => col.blocks.map((b) => b.top * scale));
@@ -240,6 +250,26 @@ const eventKey = (ev: CalendarEvent) => `${ev.id}-${ev.startsAt}`;
 /** The day's own button, above, is the one for keyboards and screen readers. */
 function ColumnTap({ style, onClick }: { style?: CSSProperties; onClick: () => void }) {
   return <button type="button" tabIndex={-1} aria-hidden="true" onClick={onClick} className={c.columnTap} style={style} />;
+}
+
+/** The week above a day. One mark glides to the chosen day; another week slides in under it. */
+export function DayStrip({ week, day, today, onDay }: { week: number[]; day: number; today: number; onDay: (day: number) => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  const start = week[0];
+  const was = useRef(start);
+  useLayoutEffect(() => {
+    slideIn(row.current, start - was.current, 40);
+    was.current = start;
+  }, [start]);
+  return (
+    <div className={`${c.days} ${c.strip}`}>
+      <span aria-hidden="true" className={c.mark} style={{ transform: `translateX(${Math.max(0, week.indexOf(day)) * 100}%)` }} />
+      <div ref={row} className={c.stripDays}>
+        {/* By place, not by date: a button stays itself when the week changes. */}
+        {week.map((d, i) => <DayButton key={i} day={d} today={today} chosen={d === day} label={fullDate(d)} onClick={() => onDay(d)} />)}
+      </div>
+    </div>
+  );
 }
 
 export function DayButton({ day, today, chosen, label, onClick }: { day: number; today: number; chosen: boolean; label: string; onClick: () => void }) {
